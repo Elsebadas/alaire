@@ -1,0 +1,103 @@
+{
+  "name": "alaire",
+  "productName": "AlAire",
+  "version": "0.2.0",
+  "actualizaciones": {
+    "github": "Elsebadas/alaire"
+  },
+  "description": "Overlays, alertas y multichat para TikTok, Kick, Twitch y YouTube, con módulos descargables",
+  "main": "electron/main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "servidor": "node server.js",
+    "empaquetar": "node scripts/empaquetar.js",
+    "instalador": "electron-builder --win nsis --x64",
+    "instalador:mio": "electron-builder --win nsis --x64 -c.extraMetadata.edicion=mio -c.nsis.artifactName=\"AlAire MIO Setup ${version}.${ext}\"",
+    "instalador:mac": "electron-builder --mac dir --x64 --arm64"
+  },
+  "dependencies": {
+    "adm-zip": "^0.5.16",
+    "express": "^5.3.0",
+    "hls.js": "^1.7.4",
+    "mpegts.js": "^1.8.2",
+    "msedge-tts": "^2.1.1",
+    "qrcode": "^1.5.4",
+    "tiktok-live-connector": "^2.5.0",
+    "ws": "^8.23.1"
+  },
+  "devDependencies": {
+    "electron": "^39.0.0",
+    "electron-builder": "^26.18.0"
+  },
+  "allowScripts": {
+    "electron@39.8.10": true
+  },
+  "author": "AlAire",
+  "build": {
+    "appId": "app.alaire.desktop",
+    "productName": "AlAire",
+    "directories": {
+      "output": "dist"
+    },
+    "electronDist": "node_modules/electron/dist",
+    "files": [
+      "**/*",
+      "!dist/**",
+      "!capturas/**",
+      "!public/fondos/deadlock.jpg",
+      "!catalogo-fuente/**",
+      "!scripts/**",
+      "!*.bat",
+      "!*.command",
+      "!LEEME*",
+      "!perfil-ventana/**",
+      "!**/*.log",
+      "!config.json",
+      "!.github/**",
+      "!PUBLICAR.md",
+      "!NOVEDADES.md",
+      "!public/icono-mac.png"
+    ],
+    "asar": true,
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "public/icono.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "AlAire",
+      "installerIcon": "public/icono.ico",
+      "uninstallerIcon": "public/icono.ico",
+      "installerLanguages": [
+        "es_ES"
+      ],
+      "language": "3082",
+      "artifactName": "AlAire Setup ${version}.${ext}",
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false
+    },
+    "mac": {
+      "target": [
+        "dir"
+      ],
+      "icon": "public/icono-mac.png",
+      "category": "public.app-category.video",
+      "identity": null,
+      "extendInfo": {
+        "NSAppleEventsUsageDescription": "AlAire lee qué canción suena en Spotify o Música para enseñarla en tu directo."
+      }
+    }
+  }
+}

@@ -1,0 +1,8 @@
+node_modules/
+capturas/
+dist/
+catalogo/
+perfil-ventana/
+config.json
+*.log
+public/fondos/deadlock.jpg

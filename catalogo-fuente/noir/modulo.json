@@ -1,0 +1,11 @@
+{
+ "id": "noir",
+ "nombre": "Noir",
+ "tipo": "tema",
+ "version": "1.0.0",
+ "autor": "AlAire",
+ "premium": false,
+ "integrado": true,
+ "descripcion": "Oscuro y elegante: dorado, letra clásica con serifa y líneas finas. Gratis.",
+ "fondo": "linear-gradient(150deg,#1b1712,#0e0c09)"
+}

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overlay · Sorteo</title>
+<link rel="stylesheet" href="estilo.css">
+<style>
+  /* Sorteo en directo: el chat se apunta con una palabra (!participar) y una ruleta elige al ganador. Tamaño recomendado: 420 x 220.
+     Solo se ve mientras hay un sorteo (se crea en la página 🗳️ Encuestas de la app). */
+  body { padding: 6px; }
+  .sor { padding: 14px 16px 12px; display: flex; flex-direction: column; gap: 9px; opacity: 0; transform: translateY(10px) scale(.98); transition: opacity .4s, transform .5s var(--ease); position: relative; overflow: hidden; }
+  .sor.on { opacity: 1; transform: none; }
+  .cab { display: flex; align-items: center; gap: 8px; }
+  .cab .label { flex: 1; }
+  .reloj { font-weight: 700; font-size: .85rem; color: var(--ink-2); }
+  .tit { font-weight: 700; font-family: var(--font-display); font-size: 1.15rem; line-height: 1.2; }
+  .como { font-size: 1rem; } .como b { padding: 2px 8px; border-radius: 6px; background: var(--din-n-bg); color: var(--din-n-ink); }
+  .cuenta { display: flex; align-items: baseline; gap: 6px; } .cuenta b { font-size: 1.8rem; font-weight: 800; font-family: var(--font-display); color: var(--din-gana); }
+  .cuenta span { color: var(--ink-2); font-size: .85rem; }
+  /* como mucho dos filas de nombres, sin que asome una tercera cortada */
+  .gente { display: flex; flex-wrap: wrap; gap: 5px; }
+  .gente span { display: inline-flex; align-items: center; gap: 4px; font-size: .78rem; padding: 2px 7px 2px 3px; border-radius: 99px; background: var(--track); animation: entra .4s var(--ease); }
+  @keyframes entra { from { opacity: 0; transform: scale(.7); } }
+  /* ruleta */
+  .ruleta { height: 3.2rem; overflow: hidden; position: relative; border-radius: calc(var(--radius) * .7); background: var(--track); box-shadow: inset 0 0 0 2px var(--din-gana); }
+  .ruleta::before, .ruleta::after { content: ''; position: absolute; left: 0; right: 0; height: 30%; z-index: 1; pointer-events: none; }
+  .ruleta::before { top: 0; background: linear-gradient(rgb(var(--bg) / .9), transparent); } .ruleta::after { bottom: 0; background: linear-gradient(transparent, rgb(var(--bg) / .9)); }
+  .rollo { position: absolute; left: 0; right: 0; top: 0; }
+  .rollo div { font-family: var(--font-display); height: 3.2rem; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 1.4rem; font-weight: 800; }
+  .gan { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .gan .quien { font-size: 2rem; font-weight: 800; line-height: 1.1; display: flex; align-items: center; gap: 10px; animation: pop .6s var(--ease); }
+  @keyframes pop { from { transform: scale(.6); opacity: 0; } 60% { transform: scale(1.08); } }
+  .gan .quien img { width: 2.4rem; height: 2.4rem; border-radius: 50%; object-fit: cover; }
+  .gan .quien .mark { font-size: 1.4rem; }
+  .copo { position: absolute; top: -10px; width: 8px; height: 12px; border-radius: 2px; animation: cae linear forwards; }
+  @keyframes cae { to { transform: translateY(260px) rotate(540deg); opacity: .2; } }
+</style>
+</head>
+<body>
+<div class="sor surface" id="sor">
+  <div class="cab"><span class="label" id="lbl">Sorteo</span><span class="reloj num" id="reloj"></span></div>
+  <div id="cuerpo"></div>
+</div>
+<script src="comun.js"></script>
+<script src="fuentes-lista.js"></script>
+<script src="marca.js"></script>
+<script>
+// ?demo=1 (vista previa) · ?ocultar=30 (segundos que se queda el ganador; 0 = hasta que lo quites)
+const DEMO = param('demo', '0') === '1', OCULTAR = numParam('ocultar', 30);
+const $ = id => document.getElementById(id);
+let sor = null, tOcultar = null, girandoId = null, ganadorVisto = null;
+const EJEMPLO = { id: 'demo', palabra: '!participar', titulo: 'Sorteo de una sub', abierto: true, fin: Date.now() + 95000, total: 37,
+  ultimos: [{ user: 'valen.gg', platform: 'tiktok' }, { user: 'NicoPlays', platform: 'kick' }, { user: 'xSofii', platform: 'twitch' }, { user: 'lu_ma', platform: 'youtube' }, { user: 'Leo_Fps', platform: 'kick' }] };
+const nombre = g => `${['tiktok', 'kick', 'twitch', 'youtube'].includes(g.platform) ? mark(g.platform) : ''}${esc(g.user)}`;
+
+function pintar() {
+  const el = $('sor');
+  if (!sor) { el.classList.remove('on'); return; }
+  el.classList.add('on');
+  const c = $('cuerpo');
+  if (sor.girando) {
+    $('lbl').textContent = 'Sorteando…';
+    if (girandoId === sor.id + sor.nombres.length + sor.nombres.at(-1).user) return; // ya está girando
+    girandoId = sor.id + sor.nombres.length + sor.nombres.at(-1).user;
+    return girar(sor.nombres);
+  }
+  girandoId = null;
+  if (sor.ganador) {
+    $('lbl').textContent = '🎉 ¡Tenemos ganador!';
+    const g = sor.ganador;
+    c.innerHTML = `<div class="gan">${sor.titulo ? `<div class="tit display">${esc(sor.titulo)}</div>` : ''}
+      <div class="quien display">${g.avatar ? `<img src="${esc(g.avatar)}" alt="" onerror="this.remove()">` : ''}${nombre(g)}</div></div>`;
+    // solo la primera vez que sale este ganador: confeti y cuenta para esconderlo
+    if (ganadorVisto !== sor.id + g.k) { ganadorVisto = sor.id + g.k; confeti(); clearTimeout(tOcultar); if (OCULTAR && !DEMO) tOcultar = setTimeout(() => { sor = null; pintar(); }, OCULTAR * 1000); }
+  } else {
+    clearTimeout(tOcultar);
+    $('lbl').textContent = sor.abierto ? 'Sorteo abierto' : 'Inscripción cerrada';
+    c.innerHTML = `${sor.titulo ? `<div class="tit">${esc(sor.titulo)}</div>` : ''}
+      ${sor.abierto ? `<div class="como">Escribe <b>${esc(sor.palabra)}</b> en el chat para participar</div>` : ''}
+      <div class="cuenta"><b class="num">${fmt(sor.total)}</b><span>${sor.total === 1 ? 'participante' : 'participantes'}</span></div>
+      <div class="gente">${(sor.ultimos || []).map(g => `<span>${nombre(g)}</span>`).join('')}</div>`;
+    // se quitan los nombres que no caben en dos filas
+    const ge = c.querySelector('.gente'), filas = [...new Set([...ge.children].map(x => x.offsetTop))];
+    if (filas.length > 2) [...ge.children].forEach(x => { if (x.offsetTop > filas[1]) x.remove(); });
+  }
+  reloj();
+}
+// los nombres pasan rápido y van frenando hasta el ganador (el último de la lista)
+function girar(nombres) {
+  const c = $('cuerpo');
+  c.innerHTML = `${sor.titulo ? `<div class="tit">${esc(sor.titulo)}</div>` : ''}<div class="ruleta"><div class="rollo" id="rollo">${nombres.map(g => `<div>${nombre(g)}</div>`).join('')}</div></div>`;
+  const rollo = $('rollo'), alto = rollo.firstElementChild.offsetHeight, fin = (nombres.length - 1) * alto;
+  rollo.animate([{ transform: 'translateY(0)' }, { transform: `translateY(-${fin}px)` }], { duration: 4800, easing: 'cubic-bezier(.12,.6,.15,1)', fill: 'forwards' });
+  reloj();
+}
+function confeti() {
+  const el = $('sor'), cs = getComputedStyle(document.documentElement), colores = [cs.getPropertyValue('--din-gana').trim() || '#f5c451', cs.getPropertyValue('--din-1').trim() || '#7c5cff', '#ff4d6d', '#53fc18', '#4dabff'];
+  for (let i = 0; i < 40; i++) {
+    const p = document.createElement('i'); p.className = 'copo';
+    p.style.left = Math.random() * 100 + '%'; p.style.background = colores[i % colores.length];
+    p.style.animationDuration = 1.6 + Math.random() * 1.6 + 's'; p.style.animationDelay = Math.random() * .5 + 's';
+    el.appendChild(p); setTimeout(() => p.remove(), 4000);
+  }
+}
+function reloj() {
+  const r = $('reloj');
+  if (!sor || !sor.abierto || !sor.fin) { r.textContent = ''; return; }
+  const s = Math.max(0, Math.ceil((sor.fin - Date.now()) / 1000));
+  r.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+setInterval(reloj, 500);
+
+if (DEMO) { sor = EJEMPLO; setTimeout(pintar, 50); }
+else {
+  fetch('/api/dinamicas').then(r => r.json()).then(d => { sor = d.sorteo; pintar(); }).catch(() => {});
+  (function escuchar() {
+    const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}`);
+    ws.onmessage = m => { const d = JSON.parse(m.data); if (d.type === 'sorteo') { sor = d.sorteo; pintar(); } };
+    ws.onclose = () => setTimeout(escuchar, 2000);
+  })();
+}
+</script>
+</body>
+</html>

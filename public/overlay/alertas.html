@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overlay · Alertas</title>
+<link rel="stylesheet" href="estilo.css">
+<style>
+  /* Tamaño recomendado de la fuente de navegador: 600 x 260 (horizontal y vertical) */
+  body { height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  #stage { width: 100%; display: flex; justify-content: center; }
+
+  .zona { display: flex; justify-content: center; }
+  /* tarjeta compacta: mide lo que mide su contenido */
+  .alert { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 16px;
+    width: max-content; max-width: 100%; min-width: 18.75rem; padding: 14px 22px 16px 14px; overflow: hidden;
+    opacity: 0; }
+  /* entrada y salida: cada una es una animación (clases en-* y sa-*, abajo) */
+  .alert.show { opacity: 1; animation: var(--en, en-suave) var(--en-t, .55s) var(--en-f, cubic-bezier(.2, .9, .3, 1.1)) both; }
+  .alert.hide { animation: var(--sa, sa-suave) var(--sa-t, .45s) var(--sa-f, cubic-bezier(.5, 0, .75, 0)) both; }
+
+  /* imagen: dibujo del regalo, foto de quien dona o el logo de la plataforma */
+  .pic { position: relative; width: 4.5rem; height: 4.5rem; border-radius: calc(var(--radius) * .8); display: grid; place-items: center; flex: none;
+    background: color-mix(in srgb, var(--pc) 16%, transparent); }
+  .pic img.gift { width: 80%; height: 80%; object-fit: contain; }
+  .pic img.face { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+  .pic .mark.big-mark { font-size: 2.4rem; border-radius: .22em; }
+  .pic .who-face { position: absolute; right: -5px; bottom: -5px; width: 1.75rem; height: 1.75rem; border-radius: 50%; object-fit: cover;
+    box-shadow: 0 0 0 2.5px rgb(var(--bg)); }
+
+  .body { min-width: 0; }
+  .label { display: flex; align-items: center; gap: 6px; }
+  .label::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--pc); }
+  .user { font-size: 1.6rem; font-weight: 700; line-height: 1.15; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .what { color: var(--ink-2); font-size: 1rem; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .what b { color: var(--pc); font-weight: 700; }
+  html.claro .kick .what b, .invert.kick .what b { color: var(--ink); }
+  .msg { grid-column: 1 / -1; margin-top: 12px; padding: 9px 12px; border-radius: calc(var(--radius) * .7); background: var(--hair);
+    font-size: .98rem; line-height: 1.35; overflow-wrap: anywhere; max-width: 27.5rem; }
+  .timer { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--pc); opacity: .7; transform-origin: left; }
+
+  /* entrada escalonada */
+  .alert .pic, .alert .body > *, .alert .msg { opacity: 0; transform: translateY(5px); transition: opacity .4s var(--ease), transform .4s var(--ease); }
+  .alert .pic { transform: scale(.9); }
+  .alert.show .pic { opacity: 1; transform: none; transition-delay: .08s; }
+  .alert.show .body > :nth-child(1) { opacity: 1; transform: none; transition-delay: .14s; }
+  .alert.show .body > :nth-child(2) { opacity: 1; transform: none; transition-delay: .19s; }
+  .alert.show .body > :nth-child(3) { opacity: 1; transform: none; transition-delay: .24s; }
+  .alert.show .msg { opacity: 1; transform: none; transition-delay: .3s; }
+
+  /* ===== formatos (página 🔔 Alertas de la app) ===== */
+  .alert { --mt: 1; }
+  .pic { width: calc(4.5rem * var(--mt)); height: calc(4.5rem * var(--mt)); }
+  /* vertical: apilada y centrada, ideal para el directo vertical de TikTok */
+  .f-vertical, .f-imagen { grid-template-columns: 1fr; justify-items: center; text-align: center; padding: 20px 26px 20px; min-width: 17.5rem; }
+  .f-vertical .pic { width: calc(5.25rem * var(--mt)); height: calc(5.25rem * var(--mt)); margin-bottom: 10px; }
+  .f-vertical .label, .f-imagen .label { justify-content: center; }
+  .f-vertical .msg, .f-imagen .msg { text-align: center; }
+  /* pequeña: discreta, con la foto redonda */
+  .f-compacta { min-width: 0; padding: 10px 18px 12px 10px; column-gap: 12px; }
+  .f-compacta .pic { width: calc(3.25rem * var(--mt)); height: calc(3.25rem * var(--mt)); border-radius: 50%; }
+  .f-compacta .pic img.face { border-radius: 50%; }
+  .f-compacta .pic .mark.big-mark { font-size: 1.7rem; }
+  .f-compacta .user { font-size: 1.25rem; }
+  .f-compacta .user.frase { font-size: 1.15rem; }
+  .f-compacta .what { font-size: .92rem; }
+  /* imagen grande: tu GIF o imagen arriba, el texto debajo */
+  .f-imagen .pic { width: calc(11rem * var(--mt)); height: auto; max-height: calc(11rem * var(--mt)); background: none; margin-bottom: 10px; }
+  .f-imagen .pic img, .f-imagen .pic video { width: 100%; height: auto; max-height: calc(11rem * var(--mt)); object-fit: contain; border-radius: calc(var(--radius) * .6); }
+  .f-imagen .pic img.face { aspect-ratio: 1; object-fit: cover; }
+  .f-imagen .pic .glyph { width: 60%; height: auto; aspect-ratio: 1; }
+  .f-imagen .pic .mark.big-mark { font-size: calc(5rem * var(--mt)); }
+  .f-imagen .user { font-size: 1.9rem; }
+  /* tu imagen, GIF o vídeo */
+  .pic img.propia, .pic video.propia { width: 100%; height: 100%; object-fit: contain; }
+  .f-horizontal .pic:has(.propia), .f-vertical .pic:has(.propia), .f-compacta .pic:has(.propia) { background: none; }
+  /* sin imagen */
+  .sinpic { grid-template-columns: minmax(0, 1fr); padding-left: 22px; }
+  /* donación grande */
+  .big .user { font-size: 1.8rem; }
+  /* mensaje propio con el nombre dentro: una frase grande que puede ocupar dos líneas; el nombre, en el color de la plataforma */
+  .user.frase { font-size: 1.3rem; white-space: normal; max-width: 34rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .user.frase b { color: var(--pc); }
+  .pic .glyph { width: 52%; height: 52%; color: var(--pc); }
+
+  /* ===== fondos ===== */
+  .bg-cristal { --op: .38; backdrop-filter: blur(14px) saturate(1.3); -webkit-backdrop-filter: blur(14px) saturate(1.3); box-shadow: inset 0 0 0 1px rgba(255,255,255,.18), 0 8px 30px rgba(0,0,0,.25) !important; }
+  .bg-color { background: var(--fondo) !important; }
+  .bg-ninguno { background: none !important; box-shadow: none !important; border: 0 !important; }
+  .bg-ninguno .user, .bg-ninguno .what, .bg-ninguno .label { text-shadow: 0 2px 8px rgba(0,0,0,.85), 0 0 2px rgba(0,0,0,.9); color: #fff; }
+  .bg-ninguno .what { color: rgba(255,255,255,.92); }
+  .bg-ninguno .msg { background: rgba(0,0,0,.45); color: #fff; }
+  .bg-ninguno .pic, .alert .pic:has(.propia) { background: none !important; box-shadow: none !important; border: 0 !important; outline: 0 !important; }
+  .bg-ninguno .timer { display: none; }
+  .txt .user, .txt .what, .txt .label, .txt .msg { color: var(--txt) !important; }
+
+  /* ===== animaciones de entrada ===== */
+  .en-rebote { --en: en-rebote; --en-t: .7s; --en-f: cubic-bezier(.34, 1.7, .5, 1); }
+  .en-elastico { --en: en-elastico; --en-t: 1s; --en-f: linear; }
+  .en-lado { --en: en-lado; } .en-derecha { --en: en-derecha; } .en-arriba { --en: en-arriba; } .en-abajo { --en: en-abajo; }
+  .en-zoom { --en: en-zoom; } .en-crecer { --en: en-crecer; --en-t: .6s; --en-f: cubic-bezier(.34, 1.5, .5, 1); }
+  .en-giro { --en: en-giro; --en-t: .7s; } .en-voltear { --en: en-voltear; --en-t: .75s; }
+  .en-caer { --en: en-caer; --en-t: .9s; --en-f: linear; } .en-desenfoque { --en: en-desenfoque; --en-t: .6s; }
+  .en-ninguna { --en: none; }
+  .en-ninguna .pic, .en-ninguna .body > *, .en-ninguna .msg { transition: none !important; }
+  @keyframes en-suave { from { opacity: 0; transform: translateY(12px) scale(.985); } }
+  @keyframes en-rebote { from { opacity: 0; transform: scale(.5); } 40% { opacity: 1; } }
+  @keyframes en-elastico { 0% { opacity: 0; transform: scale(.3); } 30% { opacity: 1; transform: scale(1.15); } 45% { transform: scale(.92); } 60% { transform: scale(1.05); } 75% { transform: scale(.98); } 100% { transform: scale(1); } }
+  @keyframes en-lado { from { opacity: 0; transform: translateX(-90px); } }
+  @keyframes en-derecha { from { opacity: 0; transform: translateX(90px); } }
+  @keyframes en-arriba { from { opacity: 0; transform: translateY(-70px); } }
+  @keyframes en-abajo { from { opacity: 0; transform: translateY(70px); } }
+  @keyframes en-zoom { from { opacity: 0; transform: scale(1.5); } }
+  @keyframes en-crecer { from { opacity: 0; transform: scale(0); } }
+  @keyframes en-giro { from { opacity: 0; transform: rotate(-200deg) scale(.3); } }
+  @keyframes en-voltear { from { opacity: 0; transform: perspective(700px) rotateY(-95deg); } 60% { opacity: 1; transform: perspective(700px) rotateY(12deg); } to { transform: perspective(700px) rotateY(0); } }
+  @keyframes en-caer { 0% { opacity: 0; transform: translateY(-160px); } 45% { opacity: 1; transform: translateY(0); } 62% { transform: translateY(-22px); } 78% { transform: translateY(0); } 89% { transform: translateY(-7px); } 100% { transform: translateY(0); } }
+  @keyframes en-desenfoque { from { opacity: 0; filter: blur(18px); transform: scale(1.1); } }
+
+  /* ===== animaciones de salida ===== */
+  .sa-desvanecer { --sa: sa-desvanecer; } .sa-lado { --sa: sa-lado; } .sa-derecha { --sa: sa-derecha; } .sa-arriba { --sa: sa-arriba; } .sa-abajo { --sa: sa-abajo; }
+  .sa-encoger { --sa: sa-encoger; } .sa-explotar { --sa: sa-explotar; --sa-f: ease-out; } .sa-giro { --sa: sa-giro; --sa-t: .55s; } .sa-voltear { --sa: sa-voltear; --sa-t: .55s; }
+  .sa-ninguna { --sa: sa-ninguna; --sa-t: .01s; }
+  @keyframes sa-suave { to { opacity: 0; transform: translateY(-10px); } }
+  @keyframes sa-desvanecer { to { opacity: 0; } }
+  @keyframes sa-lado { to { opacity: 0; transform: translateX(-110px); } }
+  @keyframes sa-derecha { to { opacity: 0; transform: translateX(110px); } }
+  @keyframes sa-arriba { to { opacity: 0; transform: translateY(-80px); } }
+  @keyframes sa-abajo { to { opacity: 0; transform: translateY(80px); } }
+  @keyframes sa-encoger { to { opacity: 0; transform: scale(0); } }
+  @keyframes sa-explotar { to { opacity: 0; transform: scale(1.6); filter: blur(6px); } }
+  @keyframes sa-giro { to { opacity: 0; transform: rotate(200deg) scale(.2); } }
+  @keyframes sa-voltear { to { opacity: 0; transform: perspective(700px) rotateY(95deg); } }
+  @keyframes sa-ninguna { to { opacity: 0; } }
+
+  /* ===== efectos mientras se ve (en la .zona de fuera, para no pisar la entrada) ===== */
+  .zona.ef-pulso { animation: ef-pulso 1.1s ease-in-out .7s infinite; }
+  .zona.ef-flotar { animation: ef-flotar 3s ease-in-out .7s infinite; }
+  .zona.ef-balanceo { animation: ef-balanceo 2.4s ease-in-out .7s infinite; }
+  .zona.ef-temblor { animation: ef-temblor .5s linear .7s 3; }
+  .zona.ef-resplandor { animation: ef-resplandor 1.8s ease-in-out .6s infinite; }
+  @keyframes ef-pulso { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.06); } 30% { transform: scale(.99); } 45% { transform: scale(1.04); } 60% { transform: scale(1); } }
+  @keyframes ef-flotar { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+  @keyframes ef-balanceo { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-2.5deg); } 75% { transform: rotate(2.5deg); } }
+  @keyframes ef-temblor { 0%, 100% { transform: translate(0); } 20% { transform: translate(-5px, 2px) rotate(-1deg); } 40% { transform: translate(5px, -2px) rotate(1deg); } 60% { transform: translate(-4px, -1px); } 80% { transform: translate(4px, 1px); } }
+  @keyframes ef-resplandor { 0%, 100% { filter: drop-shadow(0 0 0 transparent); } 50% { filter: drop-shadow(0 0 16px var(--pc, #a78bfa)) drop-shadow(0 0 4px var(--pc, #a78bfa)); } }
+  /* brillo: una franja de luz que cruza la tarjeta */
+  .ef-brillo::after { content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+    background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.38) 48%, rgba(255,255,255,.08) 55%, transparent 65%) no-repeat;
+    background-size: 250% 100%; animation: ef-brillo 2.6s ease-in-out .8s infinite; background-position: 150% 0; }
+  @keyframes ef-brillo { 0% { background-position: 150% 0; } 55%, 100% { background-position: -60% 0; } }
+  /* borde arcoíris que gira */
+  .ef-arcoiris { outline: 0; }
+  .ef-arcoiris::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 3px; pointer-events: none;
+    background: conic-gradient(from var(--giro, 0deg), #ff4d6d, #ffb703, #8ac926, #1982c4, #6a4c93, #ff4d6d);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+    animation: ef-giro 3s linear infinite; }
+  @property --giro { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+  @keyframes ef-giro { to { --giro: 360deg; } }
+  /* título propio: puede ocupar dos líneas; lo que va en un hueco, en el color de detalle */
+  .user.propio { white-space: normal; max-width: 34rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .user.propio b, .what b.hueco { color: var(--pc); }
+  @keyframes shrink { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="comun.js"></script>
+<script src="fuentes-lista.js"></script>
+<script src="marca.js"></script>
+<script src="sonidos.js"></script>
+<script src="alertas-diseno.js"></script>
+<script>
+// El diseño de cada tipo de aviso (formato, tamaño, fondo, imagen o GIF, animación, sonido, duración y mensaje)
+// se hace en la página 🔔 Alertas de la app. Aquí se lee al abrir y se actualiza en vivo.
+// Parámetros que siguen valiendo: ?solo=tiktok|kick|twitch|youtube (o varias) · ?fotos=0 · ?mudo=1 · los de estilo de marca.js
+// ?vista=1: lo usa la app para enseñar cómo queda (sin sonido y sin desaparecer).
+const MUTE = param('mudo', '') === '1', PICS = param('fotos', '1') !== '0', VISTA = param('vista', '') === '1';
+let D = AlertasDiseno.porDefecto();
+const cargar = () => fetch('/api/alertas').then(r => r.json()).then(d => { D = AlertasDiseno.limpiar(d); estilo(); }).catch(() => {});
+// tema y letra: los de las alertas (página Alertas) o, si no tienen, los del enlace (los de tus overlays)
+const COLORES_URL = { c1: param('c1', ''), c2: param('c2', ''), cfondo: param('cfondo', ''), ctexto: param('ctexto', '') };
+function estilo() {
+  Marca.tema(D.tema || param('diseno', 'clasico'));
+  Marca.colores(D.tema && D.tema !== param('diseno', 'clasico') ? {} : COLORES_URL); // tus colores son de tu tema de overlays
+  Marca.fuente(D.fuente || param('fuente', ''), D.fuentet || (D.fuente ? '' : param('fuentet', '')));
+}
+
+function rellenar(plantilla, e, datos) {
+  const v = { user: e.user || '', plataforma: platName(e.platform), ...datos };
+  // lo que va en un hueco sale en negrita
+  return esc(plantilla).replace(/\{(\w+)\}/g, (m, k) => v[k] != null && v[k] !== '' ? `<b>${esc(String(v[k]))}</b>` : (k in v ? '' : m));
+}
+const queue = []; let busy = false;
+
+const GLYPH = {
+  follow: '<svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10" cy="8" r="4"/><path d="M3 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5M19 7v6M16 10h6"/></svg>',
+  host: '<svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h13M12 7l5 5-5 5"/><path d="M20 5v14"/></svg>',
+  reward: '<svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>',
+};
+const medio = f => /\.(webm|mp4)$/i.test(f) ? `<video class="propia" src="/recompensas/img/${encodeURIComponent(f)}" autoplay muted loop playsinline></video>`
+  : `<img class="propia" src="/recompensas/img/${encodeURIComponent(f)}" alt="">`;
+function picture(e, glyph, c) {
+  if (e.regla && e.regla.imagen) return `<img class="gift" src="${esc(e.regla.imagen)}" alt="">` + (PICS && e.avatar ? `<img class="who-face" src="${esc(e.avatar)}" alt="">` : '');
+  if (c.media === 'propia' && c.archivo) return medio(c.archivo);
+  const gift = PICS && e.image, faceUrl = PICS && e.avatar;
+  if (gift) return `<img class="gift" src="${esc(e.image)}" alt="">` + (faceUrl ? `<img class="who-face" src="${esc(e.avatar)}" alt="">` : '');
+  if (faceUrl) return `<img class="face" src="${esc(e.avatar)}" alt="">`;
+  if (glyph) return GLYPH[glyph];
+  return mark(e.platform).replace('class="mark', 'class="mark big-mark');
+}
+
+// qué tipo de aviso es y cómo se ve
+function describe(e) {
+  if (e.kind === 'gift') {
+    const g = giftInfo(e), sub = /sub|suscri|renov/i.test(g.kind);
+    const meses = ((e.text || '').match(/\((\d+) mes/) || [])[1] || '';
+    return { label: `${platName(e.platform)} · ${g.kind}`,
+      tipo: g.kind === 'Subs regaladas' ? 'subs' : sub ? 'sub' : (e.value || 0) >= D.grande ? 'big' : 'gift',
+      datos: { regalo: g.what, cantidad: g.qty ? `${fmt(g.qty)}${g.unit ? ' ' + g.unit : ''}` : '', meses },
+      line: g.qty && !/sub/.test(g.unit) ? `${esc(g.what)} · <b class="num">${fmt(g.qty)} ${g.unit}</b>` : `<b>${esc(g.what)}</b>`, message: g.message };
+  }
+  if (e.type === 'host') return { label: `${platName(e.platform)} · ${e.platform === 'twitch' ? 'Raid' : 'Host'}`, glyph: 'host',
+    tipo: 'host', datos: { espectadores: fmt(e.viewers || 0) },
+    line: `Te hostea con <b class="num">${fmt(e.viewers || 0)} espectadores</b>` };
+  if (e.type === 'reward') return { label: `${platName(e.platform)} · Canje`, glyph: 'reward',
+    tipo: 'reward', datos: { recompensa: e.reward || '' },
+    line: `Canjeó <b>${esc(e.reward || 'una recompensa')}</b>`, message: e.note };
+  // seguidores (si llegan varios a la vez, se juntan en un solo aviso)
+  return { label: `${platName(e.platform)} · Nuevo seguidor`, glyph: 'follow', tipo: 'follow', grupo: !!e.extra, datos: {},
+    line: e.extra ? `y <b>${e.extra} más</b> te empezaron a seguir` : 'Te empezó a seguir' };
+}
+
+// dibuja el aviso con el diseño de su tipo
+function construir(e) {
+  const d = describe(e), c = D.tipos[d.tipo], r = e.regla;
+  d.secs = c.segundos;
+  // tus textos para este tipo (la donación grande usa los de la donación si no tiene propios)
+  const deGift = d.tipo === 'big' ? D.tipos.gift : {};
+  const titulo = !d.grupo && (c.titulo || deGift.titulo || '');
+  const plantilla = !d.grupo && (c.mensaje || deGift.mensaje || '');
+  if (plantilla) { d.line = rellenar(plantilla, e, d.datos); if (/\{user\}/.test(plantilla) && !titulo) d.sinNombre = true; }
+  if (titulo) d.titulo = rellenar(titulo, e, d.datos);
+  // etiqueta de arriba: la tuya, la de siempre o ninguna
+  if (!c.verEtiqueta) d.label = '';
+  else if (c.etiqueta) d.label = rellenar(c.etiqueta, e, { ...d.datos, tipo: AlertasDiseno.ETIQUETA[d.tipo] });
+  // recompensa con regla propia (página Recompensas): su texto, su duración y su sonido
+  if (r) {
+    if (r.texto) { d.line = `<b>${esc(r.texto.replace(/{user}/g, e.user || ''))}</b>`; d.sinNombre = false; }
+    if (r.segundos) d.secs = r.segundos;
+  }
+  const conPic = c.media !== 'ninguna' || (r && r.imagen);
+  const tarjeta = c.fondo !== 'ninguno';
+  const el = document.createElement('div');
+  el.className = ['alert', e.platform, 'f-' + c.formato, 'bg-' + c.fondo, 'en-' + c.anim, 'sa-' + c.salida,
+    ['brillo', 'arcoiris'].includes(c.efecto) ? 'ef-' + c.efecto : '', tarjeta ? 'surface' : '', c.fondo === 'invertida' ? 'invert' : '',
+    d.tipo === 'big' ? 'big' : '', conPic ? '' : 'sinpic', c.texto ? 'txt' : ''].filter(Boolean).join(' ');
+  el.style.setProperty('--mt', c.mediaTam);
+  if (c.fondo === 'color') el.style.setProperty('--fondo', c.color);
+  if (c.acento) el.style.setProperty('--pc', c.acento);
+  if (c.texto) el.style.setProperty('--txt', c.texto);
+  el.innerHTML = `
+    ${conPic ? `<div class="pic">${picture(e, d.glyph, c)}</div>` : ''}
+    <div class="body">
+      ${d.label ? `<div class="label">${d.label}</div>` : ''}
+      ${d.titulo ? `<div class="user display propio">${d.titulo}</div><div class="what">${d.line}</div>` // tu título en grande y tu mensaje debajo
+        : d.sinNombre ? `<div class="user display frase">${d.line}</div>` // solo tu mensaje, con el nombre dentro: va en grande
+        : `<div class="user display">${esc(e.user)}</div><div class="what">${d.line}</div>`}
+    </div>
+    ${d.message ? `<div class="msg">${esc(d.message)}</div>` : ''}
+    ${VISTA ? '' : `<div class="timer" style="animation: shrink ${d.secs}s linear forwards"></div>`}`;
+  // si una imagen no carga, se usa el logo o el icono
+  el.querySelectorAll('img').forEach(img => img.onerror = () => {
+    if (img.classList.contains('who-face')) return img.remove();
+    img.closest('.pic').innerHTML = d.glyph ? GLYPH[d.glyph] : mark(e.platform).replace('class="mark', 'class="mark big-mark');
+  });
+  return { el, d, c };
+}
+
+// lo pone en pantalla al tamaño elegido, sin que se salga del recuadro del overlay
+function poner(el, tamano, efecto) {
+  const stage = document.getElementById('stage'), zona = document.createElement('div');
+  zona.className = 'zona' + (['pulso', 'flotar', 'balanceo', 'temblor', 'resplandor'].includes(efecto) ? ' ef-' + efecto : ''); zona.appendChild(el);
+  stage.innerHTML = ''; stage.appendChild(zona);
+  const ajustar = () => {
+    zona.style.zoom = 1;
+    const w = el.offsetWidth, h = el.offsetHeight;
+    zona.style.zoom = Math.max(.2, Math.min(tamano, (innerWidth - 24) / w, (innerHeight - 24) / h));
+  };
+  ajustar();
+  el.querySelectorAll('img, video').forEach(m => m.addEventListener(m.tagName === 'VIDEO' ? 'loadedmetadata' : 'load', ajustar, { once: true }));
+  void el.offsetWidth; setTimeout(() => el.classList.add('show'), 30);
+}
+
+function next() {
+  if (busy || !queue.length) return;
+  busy = true;
+  let e = queue.shift();
+  if (e.kind === 'follow' && e.type === 'follow') {
+    const more = queue.filter(x => x.type === 'follow' && x.platform === e.platform);
+    if (more.length >= 2) { more.forEach(x => queue.splice(queue.indexOf(x), 1)); e = { ...e, extra: more.length }; }
+  }
+  const { el, d, c } = construir(e), r = e.regla;
+  poner(el, c.tamano, c.efecto);
+  if (!MUTE) {
+    if (!r || !r.sonido) { if (c.sonido && c.sonido !== '0') Sonidos.any(c.sonido, c.volumen); } // regla sin sonido propio: el de su tipo
+    else if (r.efecto === 'ninguno') Sonidos.any(r.sonido, r.volumen ?? c.volumen); // con efecto, el sonido lo pone el overlay de efectos
+  }
+  setTimeout(() => salir(el, () => { busy = false; next(); }), d.secs * 1000);
+}
+
+// salida: espera a que termine su animación y la quita
+function salir(el, luego) {
+  el.closest('.zona').style.animation = 'none'; // el efecto se para para que la salida se vea limpia
+  el.classList.add('hide');
+  const ms = (parseFloat(getComputedStyle(el).animationDuration) || .45) * 1000;
+  setTimeout(() => { el.closest('.zona')?.remove(); luego && luego(); }, ms + 30);
+}
+
+// ---------- vista previa de la app: un aviso de muestra que no desaparece ----------
+const MUESTRA = {
+  follow: { platform: 'tiktok', kind: 'follow', type: 'follow', user: 'valen.gg', text: 'te empezó a seguir' },
+  gift: { platform: 'tiktok', kind: 'gift', user: 'NicoPlays', regalo: 'Rosa', cantidad: 5, text: 'envió 5× Rosa', amount: '5 💎', value: 5 },
+  big: { platform: 'tiktok', kind: 'gift', user: 'xSofii', regalo: 'Universo', cantidad: 1, text: 'envió 1× Universo', amount: '34999 💎', value: 1e9 },
+  sub: { platform: 'kick', kind: 'gift', user: 'Leo_Fps', sub: 1, text: 'se suscribió (3 meses)', value: 500 },
+  subs: { platform: 'kick', kind: 'gift', user: 'camii', sub: 5, regaladas: true, text: 'regaló 5 subs', value: 2500 },
+  host: { platform: 'twitch', kind: 'follow', type: 'host', user: 'ElTioRata', viewers: 25, text: 'te hace raid con 25 espectadores' },
+  reward: { platform: 'kick', kind: 'follow', type: 'reward', user: 'mafe_23', reward: 'Elige el siguiente juego', note: 'Minecraft' },
+};
+let vistaT = null;
+if (VISTA) {
+  addEventListener('message', m => {
+    if (m.origin !== location.origin || !m.data || !m.data.alertas) return;
+    D = AlertasDiseno.limpiar(m.data.alertas); estilo();
+    const e = { ...MUESTRA[m.data.tipo] || MUESTRA.gift };
+    if (m.data.tipo === 'big') e.value = Math.max(D.grande, 1);
+    if (m.data.tipo === 'gift') e.value = Math.min(5, D.grande - 1);
+    const { el, c } = construir(e);
+    clearTimeout(vistaT);
+    if (m.data.ciclo) { // «Ver animación»: entra, se queda un poco, sale y vuelve a entrar
+      poner(el, c.tamano, c.efecto);
+      vistaT = setTimeout(() => salir(el, () => { vistaT = setTimeout(() => { const n = construir(e); poner(n.el, c.tamano, c.efecto); }, 500); }), 2600);
+    } else poner(el, c.tamano, c.efecto);
+    if (m.data.sonar && !MUTE && c.sonido && c.sonido !== '0') Sonidos.any(c.sonido, c.volumen);
+  });
+  parent.postMessage({ alertasVista: 'lista' }, location.origin);
+} else {
+  // ?solo=tiktok | kick | twitch (o varias: kick,twitch): solo avisos de esa plataforma
+  const SOLO = param('solo', '').split(',').filter(p => ['tiktok', 'kick', 'twitch', 'youtube'].includes(p));
+  cargar();
+  conectar({
+    onInit: cargar, // al volver a conectar, por si cambió mientras tanto
+    onAlertas: a => { D = AlertasDiseno.limpiar(a); estilo(); },
+    onEvent: e => {
+      if (SOLO.length && !SOLO.includes(e.platform) && !e.test) return;
+      if (e.regla && e.regla.tarjeta === false) return; // esa recompensa sale solo como efecto a pantalla completa
+      if (e.kind === 'gift') { if ((e.value || 0) < D.min) return; }
+      else if (!(e.kind === 'follow' && ['follow', 'host', 'reward'].includes(e.type))) return;
+      if (!D.tipos[describe(e).tipo].on) return; // ese tipo de aviso está apagado
+      // si se acumulan muchos seguidores (p. ej. una lluvia en TikTok), no dejamos que tapen las donaciones
+      if (e.kind === 'follow' && queue.filter(x => x.kind === 'follow').length > 20) return;
+      queue.push(e); next();
+    },
+  });
+}
+</script>
+</body>
+</html>

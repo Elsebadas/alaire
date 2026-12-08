@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overlay · Marco de la cámara</title>
+<link rel="stylesheet" href="estilo.css">
+<style>
+  /* Marco para tu cámara: el centro es transparente. Pon tu cámara en OBS / TikTok LIVE Studio justo detrás.
+     La forma (horizontal, vertical, cuadrada, círculo) y el sitio se eligen en 🎨 Overlays → Cámara, para cada formato. */
+  @property --ang { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: transparent !important; }
+  :root { --c1: #7c5cff; --c2: #22d3ee; --g: 6px; --r: 18px; }
+  .marco { position: absolute; inset: calc(var(--g) * 3 + 26px); /* margen: que el brillo y la sombra no se corten */ border-radius: var(--r); pointer-events: none; }
+  .circulo .marco { border-radius: 50%; }
+  /* estilos */
+  .e-tema .marco { border: var(--g) solid var(--c1); box-shadow: 0 0 0 1px rgba(0,0,0,.35), 0 8px 26px rgba(0,0,0,.45), inset 0 0 0 1px rgba(0,0,0,.35); }
+  .e-minimo .marco { border: max(2px, calc(var(--g) * .45)) solid rgba(255,255,255,.92); box-shadow: 0 4px 18px rgba(0,0,0,.4); }
+  .e-doble .marco { border: max(2px, calc(var(--g) * .5)) solid var(--c1); outline: max(2px, calc(var(--g) * .5)) solid var(--c2); outline-offset: calc(var(--g) * .9); }
+  .e-doble.circulo .marco { outline: none; box-shadow: 0 0 0 calc(var(--g) * .9) transparent, 0 0 0 calc(var(--g) * 1.4) var(--c2); }
+  .e-neon .marco { border: max(2px, calc(var(--g) * .5)) solid #fff; box-shadow: 0 0 calc(var(--g) * 1.2) var(--c1), 0 0 calc(var(--g) * 3) var(--c1), inset 0 0 calc(var(--g) * 1.5) var(--c1); }
+  .e-neon.animar .marco { animation: parpadeo 5s infinite; }
+  @keyframes parpadeo { 0%, 92%, 96%, 100% { opacity: 1; } 94% { opacity: .55; } 95% { opacity: .9; } }
+  .e-cristal .marco { border: var(--g) solid rgba(255,255,255,.28); box-shadow: inset 0 0 0 1px rgba(255,255,255,.55), 0 0 0 1px rgba(255,255,255,.4), 0 10px 30px rgba(0,0,0,.35); }
+  .e-retro .marco { border: var(--g) solid var(--c1); box-shadow: calc(var(--g) * .9) calc(var(--g) * .9) 0 var(--c2), calc(var(--g) * 1.8) calc(var(--g) * 1.8) 0 rgba(0,0,0,.55); border-radius: 0 !important; }
+  /* degradado que gira por el borde */
+  .e-degradado .marco::before, .halo::before { content: ''; position: absolute; inset: calc(var(--g) * -1); border-radius: inherit; padding: var(--g);
+    background: conic-gradient(from var(--ang), var(--c1), var(--c2), var(--c1), var(--c2), var(--c1));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+  .e-degradado.animar .marco::before, .e-degradado.animar .halo::before { animation: gira 4s linear infinite; }
+  /* resplandor: una copia del borde, difuminada, con sus mismos colores (sigue la forma y gira con él) */
+  .marco { isolation: isolate; }
+  .halo { display: none; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1; }
+  .e-degradado.brillo .halo { display: block; filter: blur(calc(var(--g) + 5px)); opacity: .75; }
+  .e-degradado.brillo .halo::before { padding: calc(var(--g) * 1.4); inset: calc(var(--g) * -1.2); }
+  @keyframes gira { to { --ang: 360deg; } }
+  /* solo las esquinas (estilo mira / táctico) */
+  .e-esquinas .marco i { position: absolute; width: 18%; height: 18%; border: 0 solid var(--c1); filter: drop-shadow(0 0 3px rgba(0,0,0,.6)); }
+  .e-esquinas .marco i:nth-of-type(1) { left: 0; top: 0; border-left-width: var(--g); border-top-width: var(--g); border-top-left-radius: var(--r); }
+  .e-esquinas .marco i:nth-of-type(2) { right: 0; top: 0; border-right-width: var(--g); border-top-width: var(--g); border-top-right-radius: var(--r); }
+  .e-esquinas .marco i:nth-of-type(3) { left: 0; bottom: 0; border-left-width: var(--g); border-bottom-width: var(--g); border-bottom-left-radius: var(--r); }
+  .e-esquinas .marco i:nth-of-type(4) { right: 0; bottom: 0; border-right-width: var(--g); border-bottom-width: var(--g); border-bottom-right-radius: var(--r); }
+  .e-esquinas.animar .marco i { animation: respira 2.4s ease-in-out infinite; }
+  @keyframes respira { 50% { transform: scale(1.06); opacity: .85; } }
+  .e-esquinas .marco i:nth-of-type(1) { transform-origin: 0 0; } .e-esquinas .marco i:nth-of-type(2) { transform-origin: 100% 0; }
+  .e-esquinas .marco i:nth-of-type(3) { transform-origin: 0 100%; } .e-esquinas .marco i:nth-of-type(4) { transform-origin: 100% 100%; }
+  .brillo:not(.e-degradado):not(.e-neon) .marco { filter: drop-shadow(0 0 calc(var(--g) * 1.2 + 3px) color-mix(in srgb, var(--c1) 55%, transparent)); }
+  /* destello al recibir una donación, sub o follow */
+  .marco.flash { animation: flash .9s ease-out !important; }
+  @keyframes flash { 0% { filter: brightness(2.4) drop-shadow(0 0 30px var(--c2)); transform: scale(1.025); } 100% { filter: none; transform: none; } }
+  /* el nombre y «en vivo» */
+  .chip { position: absolute; display: flex; align-items: center; gap: .5em; font: 700 clamp(12px, 5.2vmin, 34px)/1 var(--font-display); letter-spacing: .04em;
+    padding: .45em .8em; border-radius: calc(var(--r) * .6); background: var(--c1); color: var(--tinta, #0d0e12); box-shadow: 0 6px 18px rgba(0,0,0,.45); white-space: nowrap; max-width: 80%; overflow: hidden; text-overflow: ellipsis; }
+  .e-minimo .chip, .e-cristal .chip { background: rgba(10,11,15,.72); color: #fff; backdrop-filter: blur(6px); }
+  .e-neon .chip { background: rgba(8,6,20,.85); color: #fff; box-shadow: 0 0 0 2px var(--c1), 0 0 14px var(--c1); }
+  .e-degradado .chip { background: linear-gradient(90deg, var(--c1), var(--c2)); }
+  .e-retro .chip { border-radius: 0; box-shadow: 4px 4px 0 var(--c2); }
+  .p-abajo-izq { left: 0; bottom: 0; } .p-abajo-der { right: 0; bottom: 0; } .p-arriba-izq { left: 0; top: 0; } .p-arriba-der { right: 0; top: 0; }
+  .p-abajo { left: 50%; bottom: 0; transform: translateX(-50%); } .p-arriba { left: 50%; top: 0; transform: translateX(-50%); }
+  .circulo .p-abajo-izq, .circulo .p-abajo-der { left: 50%; right: auto; transform: translateX(-50%); }
+  .vivo { position: absolute; top: calc(var(--g) * 2.6); right: calc(var(--g) * 2.6); display: flex; align-items: center; gap: .45em; font: 800 clamp(10px, 4vmin, 26px)/1 var(--font-display);
+    letter-spacing: .08em; color: #fff; background: rgba(220, 20, 50, .92); padding: .4em .7em; border-radius: 999px; box-shadow: 0 4px 14px rgba(0,0,0,.4); }
+  .vivo::before { content: ''; width: .6em; height: .6em; border-radius: 50%; background: #fff; animation: late 1.4s ease-in-out infinite; }
+  .circulo .vivo { right: 50%; transform: translateX(50%); top: calc(var(--g) * 1.5); }
+  @keyframes late { 50% { opacity: .25; } }
+</style>
+</head>
+<body>
+<div class="marco" id="marco"><b class="halo"></b><i></i><i></i><i></i><i></i></div>
+<script src="comun.js"></script>
+<script src="fuentes-lista.js"></script>
+<script src="marca.js"></script>
+<script>
+// ?forma=horizontal|vertical|cuadrada|clasica|circulo · ?estilo=tema|degradado|neon|esquinas|doble|minimo|cristal|retro
+// ?color=7c5cff ?color2=22d3ee (si no, los del diseño elegido) · ?grosor=6 · ?redondeo=18
+// ?nombre=@tucanal ?donde=abajo-izq|abajo|abajo-der|arriba-izq|arriba|arriba-der · ?envivo=1 · ?brillo=1 · ?reaccion=1
+const B = document.body, M = document.getElementById('marco');
+// colores de cada diseño (si no eliges los tuyos)
+const DIS = { clasico: ['#7c5cff', '#22d3ee'], lcd: ['#98ffde', '#d5903f'], neon: ['#22e4ff', '#ff2bd6'], pop: ['#7b2ff7', '#ff4fa3'], tactico: ['#ff4655', '#ece8e1'], heroe: ['#ff9c1a', '#3aa0ff'], noir: ['#d4a64a', '#efe4cc'] };
+const [d1, d2] = DIS[param('diseno', 'clasico')] || DIS.clasico;
+const hex = (k, d) => { const v = param(k, ''); return /^[0-9a-f]{6}$/i.test(v) ? '#' + v : d; };
+const acento = hex('acento', ''), c1 = hex('color', acento || d1), c2 = hex('color2', acento ? '#ffffff' : d2);
+const st = document.documentElement.style;
+st.setProperty('--c1', c1); st.setProperty('--c2', c2);
+st.setProperty('--g', Math.max(1, Math.min(30, numParam('grosor', 6))) + 'px');
+st.setProperty('--r', Math.max(0, Math.min(80, numParam('redondeo', 18))) + 'px');
+// texto oscuro o claro sobre el color del nombre, según lo claro que sea
+const luz = h => { const n = parseInt(h.slice(1), 16); return ((n >> 16) * .3 + ((n >> 8) & 255) * .59 + (n & 255) * .11) / 255; };
+st.setProperty('--tinta', luz(c1) > .6 ? '#0d0e12' : '#ffffff');
+B.className = ['e-' + param('estilo', 'degradado'), param('forma', 'horizontal') === 'circulo' ? 'circulo' : '', param('animar', '1') !== '0' ? 'animar' : '', param('brillo', '1') === '1' ? 'brillo' : ''].join(' ');
+const nombre = param('nombre', '').slice(0, 40), donde = param('donde', 'abajo-izq');
+if (nombre && donde !== 'ninguno') M.insertAdjacentHTML('beforeend', `<div class="chip p-${esc(donde)}">${esc(nombre)}</div>`);
+if (param('envivo', '0') === '1') M.insertAdjacentHTML('beforeend', '<div class="vivo">EN VIVO</div>');
+// destello con cada donación, sub o follow
+if (param('reaccion', '1') === '1' && param('demo', '0') !== '1') conectar({ onEvent: () => { M.classList.remove('flash'); void M.offsetWidth; M.classList.add('flash'); } });
+</script>
+</body>
+</html>

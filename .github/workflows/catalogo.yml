@@ -1,0 +1,30 @@
+# Sube el catálogo de Módulos (temas, overlays, paquetes…) a internet, sin sacar versión nueva de la app.
+# Se lanza solo cuando cambias algo en catalogo-fuente/, o a mano: Actions → «Publicar catálogo» → Run workflow.
+# Va a la versión «catalogo» de Releases (marcada como pre-release, para que no cuente como versión de la app).
+name: Publicar catálogo
+
+on:
+  workflow_dispatch:
+  push:
+    paths: ['catalogo-fuente/**']
+
+permissions:
+  contents: write
+
+jobs:
+  catalogo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci --ignore-scripts
+      - run: npm run empaquetar
+      - name: Subir
+        env:
+          GH_TOKEN: ${{ secrets.TOKEN_DESCARGAS || github.token }}
+          DESTINO: ${{ vars.REPO_DESCARGAS || github.repository }}
+        run: |
+          gh release view catalogo --repo "$DESTINO" >/dev/null 2>&1 || \
+            gh release create catalogo --repo "$DESTINO" --prerelease --title "Catálogo de módulos" --notes "Lo que sale en Módulos dentro de AlAire. No lo borres."
+          gh release upload catalogo catalogo/catalogo.json catalogo/paquetes/* catalogo/vistas/* --repo "$DESTINO" --clobber

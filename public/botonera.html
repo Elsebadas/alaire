@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0e0f13">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Botonera · AlAire</title>
+<style>
+  /* Botonera para el móvil: botones grandes para manejar el directo sin salir del juego. Misma WiFi que el PC. */
+  :root { --bg: #0e0f13; --card: #171920; --card-2: #1f222b; --line: #2a2e3a; --txt: #eef0f4; --mut: #9aa0ad; --acc: #7c5cff; --gold: #f5c451; --bad: #f87171; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; background: var(--bg); color: var(--txt); font: 15px/1.35 "Segoe UI", system-ui, -apple-system, sans-serif;
+    padding: max(14px, env(safe-area-inset-top)) 14px max(20px, env(safe-area-inset-bottom)); user-select: none; }
+  header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  header h1 { font-size: 20px; margin: 0; flex: 1; }
+  header a { color: var(--mut); font-size: 13px; text-decoration: none; padding: 6px 10px; border: 1px solid var(--line); border-radius: 9px; }
+  .vivo { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .vivo span { font-size: 12.5px; padding: 4px 10px; border-radius: 99px; background: var(--card-2); color: var(--mut); }
+  .vivo span.on { background: rgba(255, 77, 109, .16); color: #ff9aae; }
+  h2 { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--mut); margin: 18px 2px 8px; }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .grid.tres { grid-template-columns: repeat(3, 1fr); }
+  button { font: inherit; color: var(--txt); background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 10px; min-height: 64px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-weight: 650; transition: transform .08s, background .15s; touch-action: manipulation; }
+  button .e { font-size: 24px; line-height: 1; }
+  button small { font-weight: 500; color: var(--mut); font-size: 11.5px; }
+  button:active { transform: scale(.95); background: var(--card-2); }
+  button.on { border-color: var(--acc); background: rgba(124, 92, 255, .18); }
+  button.pri { background: var(--acc); border-color: var(--acc); }
+  button.gold { background: linear-gradient(135deg, #f5c451, #e9a23b); border-color: transparent; color: #241a05; }
+  button.gold small { color: #5a4413; }
+  button.bad { color: var(--bad); }
+  button[disabled] { opacity: .4; }
+  .sonidos button { min-height: 52px; padding: 10px 6px; font-size: 13.5px; }
+  .toast { position: fixed; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); transform: translate(-50%, 20px); opacity: 0; transition: .25s; background: #252936;
+    border: 1px solid var(--line); padding: 10px 16px; border-radius: 12px; font-weight: 600; pointer-events: none; white-space: nowrap; }
+  .toast.on { opacity: 1; transform: translate(-50%, 0); }
+  .cola-tx { font-size: 13px; color: var(--mut); margin: 6px 2px 0; }
+  .pie { color: var(--mut); font-size: 12.5px; text-align: center; margin: 22px 0 0; }
+  button.con-color { border-color: var(--c); background: color-mix(in srgb, var(--c) 22%, var(--card)); }
+  .vol { display: flex; align-items: center; gap: 10px; margin: 4px 2px 8px; color: var(--mut); font-size: 13px; } .vol input { flex: 1; accent-color: var(--acc); }
+</style>
+</head>
+<body>
+<header><h1>🎛️ Botonera</h1><a href="/">💬 Chat</a></header>
+<div class="vivo" id="vivo"></div>
+
+<div id="botones"></div>
+<p class="pie">Cambia, añade o quita botones en la app: <b>🎬 Directo → Botonera</b>.</p>
+
+<div class="toast" id="toast"></div>
+<script src="/overlay/sonidos.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const toast = t => { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), 1600); };
+// si cambiaste el PIN en el PC, este móvil tiene que ponerlo otra vez
+const pedirPin = () => location.replace('/pin.html?volver=' + encodeURIComponent(location.pathname));
+const PANT = { empezando: 'Empezando pronto', pausa: 'Vuelvo enseguida', fin: 'Fin del directo' };
+let botones = [], cola = null, pant = null, estado = null, lector = null;
+
+// tus botones, por secciones (se editan en la app: 🎬 Directo → Botonera)
+function pintarBotones() {
+  const grupos = new Map();
+  botones.filter(b => !b.oculto).forEach(b => { if (!grupos.has(b.grupo)) grupos.set(b.grupo, []); grupos.get(b.grupo).push(b); });
+  $('botones').innerHTML = grupos.size ? [...grupos].map(([g, bs]) => `<h2>${esc(g)}</h2><div class="grid ${bs.length % 3 === 0 || bs.length > 4 ? 'tres' : ''}">${bs.map(b =>
+    `<button data-id="${esc(b.id)}" class="${b.color ? 'con-color' : ''}" style="${b.color ? `--c:${esc(b.color)}` : ''}"><span class="e">${esc(b.emoji)}</span>${esc(b.nombre)}<small></small></button>`).join('')}</div>`).join('')
+    : '<p class="pie">No tienes botones. Créalos en la app: 🎬 Directo → Botonera.</p>';
+  document.querySelectorAll('[data-id]').forEach(el => el.onclick = () => pulsar(el.dataset.id, el));
+  pintar();
+}
+async function pulsar(id, el) {
+  navigator.vibrate?.(15);
+  try {
+    const r = await (await fetch('/api/botonera/pulsar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) })).json();
+    if (r.pin) return pedirPin();
+    toast(r.error ? '⚠ ' + r.error : '✓ ' + el.textContent.trim());
+  } catch { toast('⚠ No llega al PC: ¿está abierta la app?'); }
+}
+
+// estado en vivo: qué pantalla hay, la cola y el lector
+function pintar() {
+  botones.forEach(b => {
+    const el = document.querySelector(`[data-id="${CSS.escape(b.id)}"]`); if (!el) return;
+    el.classList.toggle('on', !!pant && b.pantalla === pant.modo);
+    const small = el.querySelector('small');
+    small.textContent = b.cola === 'siguiente' && cola ? `${cola.total} en cola` : b.cola === 'alternar' && cola ? (cola.abierta ? 'abierta' : 'cerrada')
+      : b.lector === 'silenciar' && lector ? (lector.silenciado ? 'silenciado' : 'leyendo') : '';
+  });
+  const v = estado ? ['tiktok', 'kick', 'twitch', 'youtube'].reduce((n, p) => n + (Number(estado[p]?.viewers) || 0), 0) : 0;
+  $('vivo').innerHTML = `<span class="${pant ? 'on' : ''}">${pant ? '● ' + PANT[pant.modo] : 'Sin pantalla'}</span><span>👀 ${v} viendo</span>${cola?.abierta ? `<span class="on">🎮 Cola abierta · ${cola.total}</span>` : ''}${cola?.jugando?.length ? `<span>Juegan: ${esc(cola.jugando.map(x => x.user).join(', '))}</span>` : ''}`;
+}
+Promise.all(['/api/botonera', '/api/pantalla', '/api/cola'].map(u => fetch(u).then(r => r.json()))).then(([b, p, c]) => { if (b.pin) return pedirPin(); botones = b.botones; pant = p.pantalla; cola = c; pintarBotones(); }).catch(() => toast('⚠ No llega al PC: ¿está abierta la app?'));
+(function escuchar() {
+  const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}`);
+  ws.onmessage = m => {
+    const d = JSON.parse(m.data);
+    if (d.type === 'botonera') { botones = d.botones; return pintarBotones(); }
+    if (d.type === 'pantalla') pant = d.pantalla;
+    else if (d.type === 'cola') cola = d.cola;
+    else if (d.type === 'init' || d.type === 'state') estado = d.state;
+    else if (d.type === 'lector-estado') lector = d.estado;
+    else return;
+    pintar();
+  };
+  ws.onclose = () => setTimeout(escuchar, 2000);
+})();
+</script>
+</body>
+</html>

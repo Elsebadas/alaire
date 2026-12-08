@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overlay · Tu imagen, GIF o vídeo</title>
+<style>
+  /* Tu imagen, GIF o vídeo encima del directo, con efectos. Se coloca y se ajusta en 🎨 Overlays → Tus imágenes.
+     Sin fondo: PNG, GIF, WebP o vídeo WebM con transparencia. Con fondo verde, negro o blanco: «Quitar fondo». */
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; }
+  #vis, #rot, #anim, #reac { position: absolute; inset: 0; }
+  #vis { transition: opacity .6s ease, transform .7s cubic-bezier(.2, 1.4, .4, 1); }
+  #vis.fuera { opacity: 0; }
+  #vis.fuera.e-pop { transform: scale(.3); }
+  #vis.fuera.e-zoom { transform: scale(1.6); }
+  #vis.fuera.e-izq { transform: translateX(-110%); }
+  #vis.fuera.e-der { transform: translateX(110%); }
+  #vis.fuera.e-arriba { transform: translateY(-110%); }
+  #vis.fuera.e-abajo { transform: translateY(110%); }
+  #vis.fuera.e-girar { transform: rotate(-200deg) scale(.2); }
+  .medio { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
+  .rellenar .medio { object-fit: cover; }
+  /* animaciones (velocidad: --v) */
+  #anim { animation: var(--a, none) calc(var(--d, 4s) / var(--v, 1)) var(--t, ease-in-out) infinite; transform-origin: 50% 50%; }
+  .a-flotar { --a: flotar; --d: 4s; } @keyframes flotar { 50% { transform: translateY(-5%); } }
+  .a-latido { --a: latido; --d: 1.3s; } @keyframes latido { 0%, 40%, 100% { transform: scale(1); } 15% { transform: scale(1.09); } 28% { transform: scale(1.04); } }
+  .a-balanceo { --a: balanceo; --d: 3s; } @keyframes balanceo { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+  .a-girar { --a: girar; --d: 6s; --t: linear; } @keyframes girar { to { transform: rotate(360deg); } }
+  .a-moneda { --a: moneda; --d: 3.5s; --t: linear; } @keyframes moneda { to { transform: perspective(800px) rotateY(360deg); } }
+  .a-rebote { --a: rebote; --d: 1.5s; --t: cubic-bezier(.3, 0, .7, 1); } @keyframes rebote { 0%, 100% { transform: translateY(0) scale(1, 1); } 45% { transform: translateY(-14%) scale(.97, 1.03); } 90% { transform: translateY(0) scale(1.06, .94); } }
+  .a-temblor { --a: temblor; --d: .3s; --t: linear; } @keyframes temblor { 25% { transform: translate(1.2%, -1%) rotate(.6deg); } 50% { transform: translate(-1%, 1.2%) rotate(-.6deg); } 75% { transform: translate(-1.2%, -.6%); } }
+  .a-respirar { --a: respirar; --d: 4s; } @keyframes respirar { 50% { transform: scale(1.05); filter: brightness(1.15); } }
+  .a-arcoiris { --a: arcoiris; --d: 5s; --t: linear; } @keyframes arcoiris { to { filter: hue-rotate(360deg); } }
+  .a-destello { --a: destello; --d: 3s; } @keyframes destello { 0%, 80%, 100% { filter: brightness(1); } 88% { filter: brightness(1.9) saturate(1.3); } }
+  .a-glitch { --a: glitch; --d: 2.6s; --t: steps(1); }
+  @keyframes glitch { 0%, 72%, 100% { transform: none; filter: none; } 74% { transform: translate(-3%, 1%) skewX(8deg); filter: hue-rotate(90deg); } 76% { transform: translate(3%, -1%); filter: hue-rotate(-90deg) saturate(2); } 78% { transform: translate(-1%, 0) skewX(-6deg); } 80% { transform: none; filter: none; } 90% { transform: translate(2%, 0); clip-path: inset(30% 0 40% 0); } 92% { clip-path: none; transform: none; } }
+  .a-orbita { --a: orbita; --d: 5s; --t: linear; } @keyframes orbita { 0% { transform: translate(4%, 0); } 25% { transform: translate(0, 4%); } 50% { transform: translate(-4%, 0); } 75% { transform: translate(0, -4%); } 100% { transform: translate(4%, 0); } }
+  /* reaccionar a donaciones, subs y follows: un salto */
+  #reac.salta { animation: salta .7s cubic-bezier(.2, 1.6, .4, 1); }
+  @keyframes salta { 0% { transform: scale(1); } 30% { transform: scale(1.22) rotate(-4deg); } 60% { transform: scale(.94) rotate(2deg); } 100% { transform: scale(1); } }
+</style>
+</head>
+<body>
+<div id="vis"><div id="rot"><div id="anim"><div id="reac"></div></div></div></div>
+<script src="comun.js"></script>
+<script>
+// ?src=/recompensas/img/x.webm  ·  ?anim=flotar|latido|balanceo|girar|moneda|rebote|temblor|respirar|arcoiris|destello|glitch|orbita  ·  ?vel=1
+// ?brillo=ff2bd6 (resplandor de ese color) ?brillon=18  ·  ?sombra=1  ·  ?opa=1  ·  ?rot=0  ·  ?espejo=1  ·  ?redondo=0 (%)  ·  ?ajuste=rellenar
+// ?croma=verde|azul|negro|blanco|<hex> (quitar el fondo) ?tol=0.3  ·  ?cada=60 (aparece cada 60 s) ?dura=8 ?entrada=pop|zoom|izq|der|arriba|abajo|girar|suave
+// ?reaccion=1 (salta con cada donación, sub o follow)  ·  ?sonido=1 ?vol=0.6 (vídeos)
+const src = param('src', '');
+const VIDEO = /\.(webm|mp4|mov|m4v)$/i.test(src);
+const $ = id => document.getElementById(id), H = document.documentElement;
+if (!/^\/recompensas\/img\/[^/]+$/.test(src)) document.body.innerHTML = '';
+else {
+  // transformaciones fijas: girada y en espejo
+  $('rot').style.transform = `rotate(${numParam('rot', 0)}deg)${param('espejo', '0') === '1' ? ' scaleX(-1)' : ''}`;
+  $('vis').style.opacity = ''; document.body.style.opacity = Math.max(.05, Math.min(1, numParam('opa', 1)));
+  if (param('ajuste', '') === 'rellenar') document.body.classList.add('rellenar');
+  const anim = param('anim', 'ninguna');
+  if (anim !== 'ninguna' && param('animar', '1') !== '0') { $('anim').className = 'a-' + anim; $('anim').style.setProperty('--v', Math.max(.2, Math.min(4, numParam('vel', 1)))); }
+
+  // el archivo: imagen/GIF o vídeo (en bucle, sin sonido salvo que lo pidas)
+  let medio;
+  if (VIDEO) {
+    medio = document.createElement('video');
+    Object.assign(medio, { src, loop: true, autoplay: true, playsInline: true, muted: param('sonido', '0') !== '1' });
+    medio.volume = Math.max(0, Math.min(1, numParam('vol', .6)));
+    medio.play().catch(() => { medio.muted = true; medio.play().catch(() => {}); });
+  } else { medio = document.createElement('img'); medio.src = src; }
+  medio.className = 'medio';
+  // resplandor y sombra: siguen la forma (los PNG/GIF/WebM sin fondo brillan por su silueta)
+  const filtros = [];
+  const brillo = param('brillo', ''); if (/^[0-9a-f]{6}$/i.test(brillo)) { const n = Math.max(2, Math.min(60, numParam('brillon', 18))); filtros.push(`drop-shadow(0 0 ${n / 2}px #${brillo}) drop-shadow(0 0 ${n}px #${brillo})`); }
+  if (param('sombra', '0') === '1') filtros.push('drop-shadow(0 12px 18px rgba(0,0,0,.55))');
+  const redondo = Math.max(0, Math.min(50, numParam('redondo', 0)));
+  $('reac').style.filter = filtros.join(' ');
+  // deja un margen para que el resplandor, la sombra o el latido no se corten en el borde del recuadro
+  let margen = 0;
+  if (filtros.length) margen = Math.max(margen, /^[0-9a-f]{6}$/i.test(brillo) ? Math.max(2, Math.min(60, numParam('brillon', 18))) * 1.6 : 30);
+  if (anim !== 'ninguna') margen = Math.max(margen, Math.min(innerWidth, innerHeight) * .07);
+  $('vis').style.inset = Math.round(margen) + 'px';
+
+  // quitar el fondo (croma): verde/azul como en los vídeos de pantalla verde, o negro/blanco
+  const croma = param('croma', '');
+  if (croma) cromaKey(medio, croma, Math.max(0, Math.min(1, numParam('tol', .3))));
+  else { if (redondo) medio.style.borderRadius = redondo + '%'; $('reac').appendChild(medio); }
+
+  // aparecer cada X segundos (y quedarse «dura» segundos), con su entrada
+  const cada = numParam('cada', 0), dura = Math.max(1, numParam('dura', 8)), entrada = param('entrada', 'pop');
+  if (cada > 0) {
+    const vis = $('vis'); vis.className = 'fuera e-' + entrada;
+    const salir = () => vis.classList.add('fuera'), entrar = () => { vis.classList.remove('fuera'); if (VIDEO) { medio.currentTime = 0; medio.play().catch(() => {}); } setTimeout(salir, dura * 1000); };
+    setTimeout(entrar, param('demo', '0') === '1' ? 400 : 1500); setInterval(entrar, Math.max(cada, dura + 2) * 1000);
+  }
+  // reaccionar: salta con cada donación, sub, follow o canje
+  if (param('reaccion', '0') === '1') conectar({ onEvent: () => { const r = $('reac'); r.classList.remove('salta'); void r.offsetWidth; r.classList.add('salta'); } });
+}
+
+// ---------- croma con WebGL: transparente lo que se parece al color elegido ----------
+function cromaKey(medio, croma, tol) {
+  const cv = document.createElement('canvas'); cv.className = 'medio'; $('reac').appendChild(cv);
+  const gl = cv.getContext('webgl', { premultipliedAlpha: true, alpha: true });
+  if (!gl) { $('reac').replaceChild(medio, cv); return; }
+  const COL = { verde: [0, 1, 0], azul: [0, 0, 1] };
+  const hex = h => [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
+  const modo = croma === 'negro' ? 1 : croma === 'blanco' ? 2 : 0, key = COL[croma] || (/^[0-9a-f]{6}$/i.test(croma) ? hex(croma) : [0, 1, 0]);
+  const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; };
+  const p = gl.createProgram();
+  gl.attachShader(p, sh(gl.VERTEX_SHADER, 'attribute vec2 a;varying vec2 u;void main(){u=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0,1);}'));
+  gl.attachShader(p, sh(gl.FRAGMENT_SHADER, `precision mediump float;varying vec2 u;uniform sampler2D t;uniform vec3 k;uniform float s;uniform int m;
+    vec2 uv(vec3 c){return vec2(c.r*-.169+c.g*-.331+c.b*.5+.5,c.r*.5+c.g*-.419+c.b*-.081+.5);}
+    void main(){vec4 c=texture2D(t,u);float a;
+      if(m==1){a=smoothstep(s*.5,s*.5+.12,max(c.r,max(c.g,c.b)));}
+      else if(m==2){a=smoothstep(s*.5,s*.5+.12,1.-min(c.r,min(c.g,c.b)));}
+      else{float d=distance(uv(c.rgb),uv(k));a=smoothstep(s*.35,s*.35+.08,d);
+        float l=dot(c.rgb,vec3(.3,.59,.11));c.rgb=mix(vec3(l),c.rgb,clamp(a*1.4-.2,0.,1.));}
+      a*=c.a;gl_FragColor=vec4(c.rgb*a,a);}`));
+  gl.linkProgram(p); gl.useProgram(p);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  const a = gl.getAttribLocation(p, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+  gl.uniform3fv(gl.getUniformLocation(p, 'k'), key); gl.uniform1f(gl.getUniformLocation(p, 's'), tol); gl.uniform1i(gl.getUniformLocation(p, 'm'), modo);
+  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+  for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+  const pintar = () => {
+    const w = medio.videoWidth || medio.naturalWidth, h = medio.videoHeight || medio.naturalHeight;
+    if (w && h) {
+      const k = Math.min(1, 1280 / Math.max(w, h)); // tope de tamaño: no gasta de más
+      if (cv.width !== Math.round(w * k)) { cv.width = Math.round(w * k); cv.height = Math.round(h * k); gl.viewport(0, 0, cv.width, cv.height); }
+      try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, medio); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); } catch {}
+    }
+    requestAnimationFrame(pintar); // vídeos y GIF cambian en cada fotograma
+  };
+  requestAnimationFrame(pintar);
+}
+</script>
+</body>
+</html>

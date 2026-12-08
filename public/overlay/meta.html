@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overlay · Meta</title>
+<link rel="stylesheet" href="estilo.css">
+<style>
+  /* Tamaño recomendado de la fuente de navegador: 600 x 150 */
+  body { padding: 14px; }
+  .goal { padding: 16px 20px 16px; }
+  .row { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+  .title { font-size: 1.35rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+  .nums { white-space: nowrap; color: var(--ink-3); font-size: 1rem; }
+  .nums b { color: var(--ink); font-size: 1.35rem; font-weight: 700; }
+  .bar { display: flex; gap: 2px; height: 8px; margin-top: 12px; border-radius: 4px; background: var(--track); overflow: hidden; }
+  .seg { height: 100%; width: 0; transition: width 1s var(--ease); }
+  .seg { background: var(--pc); }
+  .seg:first-child { border-radius: 4px 0 0 4px; }
+  .legend { display: flex; gap: 16px; margin-top: 9px; font-size: .8rem; color: var(--ink-2); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend .mark { font-size: .95em; }
+  .legend b { color: var(--ink); font-weight: 600; }
+  .legend .pct { margin-left: auto; color: var(--ink); font-weight: 600; }
+  .done .label#lbl { color: var(--ink); }
+</style>
+</head>
+<body>
+<div class="goal surface" id="goal">
+  <div class="row"><span class="label" id="lbl">Meta</span></div>
+  <div class="row"><div class="title display" id="title">Meta del directo</div><div class="nums num"><b id="cur">0</b> / <span id="tar">0</span></div></div>
+  <div class="bar"><div class="seg tiktok" id="sTT"></div><div class="seg kick" id="sKK"></div><div class="seg twitch" id="sTW"></div><div class="seg youtube" id="sYT"></div></div>
+  <div class="legend num"></div>
+</div>
+<script src="comun.js"></script>
+<script src="fuentes-lista.js"></script>
+<script src="marca.js"></script>
+<script>
+// Parámetros: ?titulo=Nueva webcam (sustituye al título del panel) · ?leyenda=0 (sin el reparto TikTok/Kick)
+// ?solo=tiktok | kick: la meta solo cuenta lo de esa plataforma
+const SOLO = param('solo', '').split(',').filter(p => ['tiktok', 'kick', 'twitch', 'youtube'].includes(p));
+if (param('leyenda', '1') === '0') document.querySelector('.legend').remove();
+const $ = id => document.getElementById(id);
+if (document.querySelector('.legend')) document.querySelector('.legend').innerHTML = SOLO.length === 1
+  ? `<span>${mark(SOLO[0])} Solo ${platName(SOLO[0])}</span><span class="pct" id="pct">0%</span>`
+  : `<span>${mark('tiktok')} TikTok <b id="lTT">0</b></span><span>${mark('kick')} Kick <b id="lKK">0</b></span><span id="lTWs" style="display:none">${mark('twitch')} Twitch <b id="lTW">0</b></span><span id="lYTs" style="display:none">${mark('youtube')} YouTube <b id="lYT">0</b></span><span class="pct" id="pct">0%</span>`;
+let last = null;
+conectar({
+  onState: s => {
+    const g = s.goal; if (!g) return;
+    let tt = g.tiktok || 0, kk = g.kick || 0, tw = g.twitch || 0, yt = g.youtube || 0;
+    if (SOLO.length) { if (!SOLO.includes('tiktok')) tt = 0; if (!SOLO.includes('kick')) kk = 0; if (!SOLO.includes('twitch')) tw = 0; if (!SOLO.includes('youtube')) yt = 0; }
+    const cur = SOLO.length ? tt + kk + tw + yt : g.current, tot = Math.max(cur, tt + kk + tw + yt);
+    const pct = Math.min(100, cur / g.target * 100);
+    // si se pasa de la meta, la barra se reparte igual en proporción
+    const scale = tot > g.target ? 100 / tot : 100 / g.target;
+    $('sTT').style.width = (tt * scale) + '%';
+    $('sKK').style.width = (kk * scale) + '%';
+    $('sTT').style.display = tt || !(kk || tw || yt) ? '' : 'none';
+    $('sKK').style.display = kk ? '' : 'none';
+    $('sTW').style.width = (tw * scale) + '%'; $('sTW').style.display = tw ? '' : 'none';
+    $('sYT').style.width = (yt * scale) + '%'; $('sYT').style.display = yt ? '' : 'none';
+    $('title').textContent = param('titulo', g.title);
+    $('tar').textContent = fmt(g.target);
+    if (last === null || cur !== last) countUp($('cur'), cur, 800, last || 0);
+    if ($('lTT')) { $('lTT').textContent = fmt(tt); $('lKK').textContent = fmt(kk); $('lTW').textContent = fmt(tw); $('lTWs').style.display = tw ? '' : 'none'; $('lYT').textContent = fmt(yt); $('lYTs').style.display = yt ? '' : 'none'; }
+    if ($('pct')) $('pct').textContent = Math.floor(pct) + '%';
+    const done = cur >= g.target;
+    $('goal').classList.toggle('done', done);
+    $('lbl').textContent = done ? 'Meta cumplida' : 'Meta';
+    last = cur;
+  },
+});
+</script>
+</body>
+</html>

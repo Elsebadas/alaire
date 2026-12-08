@@ -1,0 +1,3 @@
+{ "id": "sakura", "nombre": "Sakura", "tipo": "tema", "version": "1.0.0", "autor": "AlAire", "premium": false,
+  "descripcion": "Rosa pastel, letra redondeada y tarjetas suaves. Ideal para directos chill y de charla.",
+  "fondo": "linear-gradient(135deg,#ffd1e3,#ff8ab8 60%,#c86dd7)" }

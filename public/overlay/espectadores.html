@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overlay · Contador de espectadores</title>
+<link rel="stylesheet" href="estilo.css">
+<style>
+  /* Parámetros:
+     ?modo=fila | total | digital | pastilla | barras | anillo | marcador
+     ?dir=v (fila y digital en columna) · ?texto=Espectadores · ?etiqueta=0 (sin texto) · ?vivo=0 (sin punto rojo)
+     ?total=1 (en «fila», una casilla más con la suma) · ?ceros=0 (esconde las plataformas en 0) · ?cambio=0 (sin «▲ 12»)
+     ?color=ff3b30 (color del contador) · ?cifras=4 (dígitos fijos en «digital») · ?solo=tiktok,kick */
+  :root { --vc: var(--c1, #fff); --vivo: #ff3b30; }
+  html.d-lcd { --vc: var(--c1, var(--lcd)); } html.d-neon { --vc: var(--c1, var(--n1)); } html.d-pop { --vc: var(--c1, var(--pop-3)); }
+  html.d-tactico { --vc: var(--c1, var(--vr)); } html.d-heroe { --vc: var(--c1, var(--ow)); } html.d-noir { --vc: var(--c1, var(--oro)); }
+  html.m-digital:not(.d-lcd):not(.d-neon):not(.d-pop):not(.d-tactico):not(.d-heroe):not(.d-noir) { --vc: var(--c1, #ff4a3d); }
+  html.color { --vc: var(--color) !important; }
+  body { padding: 14px; }
+  #app { display: inline-flex; position: relative; }
+  .dot { width: .5em; height: .5em; border-radius: 50%; background: var(--vivo); flex: none; animation: latido 1.8s ease-in-out infinite; box-shadow: 0 0 .6em var(--vivo); }
+  @keyframes latido { 50% { opacity: .35; transform: scale(.8); } }
+  .lab { display: flex; align-items: center; gap: .5em; }
+  .delta { position: absolute; font: 700 .8rem/1 var(--font-display); padding: .3em .5em; border-radius: 99px; white-space: nowrap; pointer-events: none;
+    animation: delta 2.6s var(--ease) both; text-shadow: none; }
+  .delta.up { background: #19c37d; color: #04140c; } .delta.down { background: #ff4d4f; color: #fff; }
+  @keyframes delta { 0% { opacity: 0; transform: translateY(6px) scale(.8); } 12% { opacity: 1; transform: none; } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-10px); } }
+  .num { font-variant-numeric: tabular-nums; }
+  .pop { animation: popn .45s var(--ease); }
+  @keyframes popn { 40% { transform: scale(1.12); } }
+
+  /* ---- fila: logos con el número debajo ---- */
+  .fila { display: flex; gap: 1.6rem; align-items: flex-start; }
+  .fila .it { display: flex; flex-direction: column; align-items: center; gap: .45rem; min-width: 3.6rem; }
+  .fila .mark, .fila .tot-ic { width: 3rem; height: 3rem; border-radius: 50%; font-size: 1rem; vertical-align: 0; }
+  .fila .mark svg { width: 58%; height: 58%; }
+  .fila .tot-ic { display: grid; place-items: center; background: var(--vc); color: #111; text-shadow: none; }
+  .fila .tot-ic svg { width: 58%; height: 58%; }
+  .fila b { font: 700 1.55rem/1 var(--font-display); }
+  html.dir-v .fila { flex-direction: column; gap: .7rem; }
+  html.dir-v .fila .it { flex-direction: row; gap: .7rem; }
+  html.dir-v .fila .mark, html.dir-v .fila .tot-ic { width: 2.4rem; height: 2.4rem; }
+
+  /* ---- total: el número grande y el reparto debajo ---- */
+  .total { display: flex; flex-direction: column; gap: .2rem; }
+  .total .n { font: 700 4.2rem/1 var(--font-display); letter-spacing: -.02em; color: var(--vc); }
+  .total .rep { display: flex; gap: .9rem; font-size: .95rem; color: var(--ink-2); font-weight: 600; margin-top: .25rem; }
+  .total .rep span { display: inline-flex; align-items: center; gap: .35em; }
+
+  /* ---- digital: reloj de 7 segmentos ---- */
+  .digital { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.3rem; border-radius: 18px; text-shadow: none;
+    background: linear-gradient(160deg, #17181c, #0a0a0c); box-shadow: inset 0 1px 0 rgba(255,255,255,.08), inset 0 -2px 6px rgba(0,0,0,.7), 0 10px 26px rgba(0,0,0,.45); }
+  .digital .side { display: flex; flex-direction: column; gap: .35rem; align-items: flex-start; color: var(--vc); font: 700 .62rem/1 var(--font-display); letter-spacing: .14em; text-transform: uppercase; }
+  .digital .side .mini { display: flex; gap: .3rem; }
+  .digital .side .mini .mark { width: 1rem; height: 1rem; }
+  .digital .side .lit { opacity: .9; text-shadow: 0 0 6px var(--vc); }
+  .digital .digs { display: flex; gap: .3rem; }
+  .digital svg.d { height: 4.4rem; width: auto; overflow: visible; }
+  .digital svg.d polygon { fill: var(--vc); transition: opacity .25s; }
+  .digital svg.d polygon.off { opacity: .07; }
+  .digital svg.d .on { filter: drop-shadow(0 0 3px var(--vc)) drop-shadow(0 0 10px color-mix(in srgb, var(--vc) 60%, transparent)); }
+  html.dir-v .digital { flex-direction: column; }
+
+  /* ---- pastilla: EN VIVO · 1.630 ---- */
+  .pastilla { display: inline-flex; align-items: stretch; border-radius: 99px; overflow: hidden; font: 700 1.05rem/1 var(--font-display); text-shadow: none;
+    box-shadow: 0 6px 18px rgba(0,0,0,.35); }
+  .pastilla .vivo { display: flex; align-items: center; gap: .45em; background: var(--vivo); color: #fff; padding: .55em .85em .55em .8em; letter-spacing: .08em; font-size: .85em; }
+  .pastilla .vivo .dot { background: #fff; box-shadow: 0 0 .5em #fff; }
+  .pastilla .cnt { display: flex; align-items: center; gap: .45em; background: rgba(14,15,18,.92); color: #fff; padding: .55em 1em .55em .8em; }
+  .pastilla .cnt svg { width: 1.15em; height: 1.15em; color: var(--vc); }
+  .pastilla .cnt .mark { width: 1em; height: 1em; }
+  .pastilla .cnt i { font-style: normal; opacity: .7; font-weight: 600; font-size: .85em; display: inline-flex; align-items: center; gap: .3em; margin-left: .35em; }
+
+  /* ---- barras: cuánto pone cada plataforma ---- */
+  .barras { display: flex; flex-direction: column; gap: .55rem; min-width: 20rem; }
+  .barras .head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+  .barras .head b { font: 700 2rem/1 var(--font-display); color: var(--vc); }
+  .barras .row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .6rem; font-weight: 600; }
+  .barras .tr { height: .65rem; border-radius: 99px; background: var(--track); overflow: hidden; }
+  .barras .fi { height: 100%; border-radius: inherit; background: var(--pc); transition: width .8s var(--ease); box-shadow: 0 0 10px color-mix(in srgb, var(--pc) 50%, transparent); }
+  .barras .tiktok .fi { background: linear-gradient(90deg, #25f4ee, #fe2c55); }
+  .barras .v { min-width: 4.6em; text-align: right; }
+  .barras .v small { color: var(--ink-3); font-size: .75em; margin-left: .3em; }
+
+  /* ---- anillo: dónut con el total en el centro ---- */
+  .anillo { display: flex; align-items: center; gap: 1.1rem; }
+  .anillo .ring { position: relative; width: 8.5rem; height: 8.5rem; flex: none; }
+  .anillo .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); filter: drop-shadow(0 2px 6px rgba(0,0,0,.4)); }
+  .anillo circle { fill: none; stroke-width: 11; transition: stroke-dasharray .8s var(--ease), stroke-dashoffset .8s var(--ease); }
+  .anillo circle.bg { stroke: var(--track); }
+  .anillo circle.tiktok { stroke: #25f4ee; } /* el rosa de TikTok se confunde con el rojo de YouTube */
+  .anillo .c { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .anillo .c b { font: 700 1.9rem/1 var(--font-display); }
+  .anillo .c small { font-size: .58rem; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); margin-top: .25rem; font-weight: 700; }
+  .anillo .ley { display: flex; flex-direction: column; gap: .4rem; font-weight: 600; }
+  .anillo .ley span { display: flex; align-items: center; gap: .45em; }
+  .anillo .ley small { color: var(--ink-3); font-size: .78em; }
+
+  /* ---- marcador: cifras que ruedan ---- */
+  .marcador { display: flex; flex-direction: column; gap: .5rem; align-items: flex-start; }
+  .marcador .tiles { display: flex; gap: .3rem; align-items: flex-end; }
+  .marcador .tile { position: relative; width: 2.6rem; height: 3.5rem; border-radius: 10px; overflow: hidden; text-shadow: none;
+    background: linear-gradient(#24262d 0 49.5%, #1b1d22 50.5%); box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 6px 14px rgba(0,0,0,.4); }
+  .marcador .tile::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: rgba(0,0,0,.6); }
+  .marcador .strip { display: flex; flex-direction: column; transition: transform .9s cubic-bezier(.3, 1.3, .5, 1); }
+  .marcador .strip span { height: 3.5rem; display: grid; place-items: center; font: 700 2.3rem/1 var(--font-display); color: var(--vc); }
+  .marcador .sep { font: 700 2rem/1 var(--font-display); color: var(--ink-2); padding-bottom: .2rem; }
+  .marcador .rep { display: flex; gap: .8rem; font-size: .85rem; color: var(--ink-2); font-weight: 600; }
+  .marcador .rep span { display: inline-flex; align-items: center; gap: .3em; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="comun.js"></script>
+<script src="fuentes-lista.js"></script>
+<script src="marca.js"></script>
+<script>
+const MODOS = ['fila', 'total', 'digital', 'pastilla', 'barras', 'anillo', 'marcador'];
+const MODO = MODOS.includes(param('modo', '')) ? param('modo', '') : 'fila';
+const H = document.documentElement, app = document.getElementById('app');
+H.classList.add('m-' + MODO);
+if (param('dir', 'h') === 'v') H.classList.add('dir-v');
+const col = param('color', ''); if (/^[0-9a-f]{6}$/i.test(col)) { H.style.setProperty('--color', '#' + col); H.classList.add('color'); }
+const TXT = param('etiqueta', '1') === '0' ? '' : param('texto', 'Espectadores').slice(0, 30);
+const VIVO = param('vivo', '1') !== '0', CEROS = param('ceros', '1') !== '0', CAMBIO = param('cambio', '1') !== '0';
+const TOTAL = param('total', '0') === '1', CIFRAS = Math.max(1, Math.min(7, numParam('cifras', 4)));
+const ANIMAR = param('animar', '1') !== '0';
+const PLATS = ['tiktok', 'kick', 'twitch', 'youtube'];
+const SOLO = param('solo', '').split(',').filter(p => PLATS.includes(p));
+const OJO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const lab = (cls = '') => TXT || VIVO ? `<span class="lab label ${cls}">${VIVO ? '<span class="dot"></span>' : ''}${esc(TXT)}</span>` : '';
+const pct = (v, t) => t ? Math.round(v * 100 / t) : 0;
+
+// número que sube o baja poco a poco desde el valor anterior
+function poner(el, v) {
+  if (!el) return;
+  const antes = el._v; el._v = v;
+  if (v == null) { el.textContent = '–'; return; }
+  if (antes == null || !ANIMAR) { el.textContent = fmt(v); return; }
+  if (antes !== v) { countUp(el, v, 900, antes); el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
+}
+
+// ---------- reloj de 7 segmentos ----------
+const SEG = { 0: 'abcdef', 1: 'bc', 2: 'abged', 3: 'abgcd', 4: 'fgbc', 5: 'afgcd', 6: 'afgedc', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg' };
+function digito(ch, apagado) {
+  const t = 9, g = 2.2, L = 6, R = 50, T = 6, M = 52, B = 98;
+  const hz = (y, x1, x2) => `${x1},${y} ${x1 + t / 2},${y - t / 2} ${x2 - t / 2},${y - t / 2} ${x2},${y} ${x2 - t / 2},${y + t / 2} ${x1 + t / 2},${y + t / 2}`;
+  const vt = (x, y1, y2) => `${x},${y1} ${x + t / 2},${y1 + t / 2} ${x + t / 2},${y2 - t / 2} ${x},${y2} ${x - t / 2},${y2 - t / 2} ${x - t / 2},${y1 + t / 2}`;
+  const P = { a: hz(T, L + g, R - g), g: hz(M, L + g, R - g), d: hz(B, L + g, R - g), f: vt(L, T + g, M - g), b: vt(R, T + g, M - g), e: vt(L, M + g, B - g), c: vt(R, M + g, B - g) };
+  const on = apagado ? '' : SEG[ch] || '';
+  return `<svg class="d" viewBox="-2 0 60 104"><g transform="skewX(-7) translate(8 0)">${'abcdefg'.split('').map(s =>
+    `<polygon class="${on.includes(s) ? 'on' : 'off'}" points="${P[s]}"/>`).join('')}</g></svg>`;
+}
+function relojDigital(v) {
+  const s = v == null ? '' : String(v), n = Math.max(CIFRAS, s.length), pad = s.padStart(n, ' ');
+  return [...pad].map(c => digito(c, c === ' ')).join('');
+}
+
+// ---------- cifras que ruedan ----------
+function marcador(el, v) {
+  const s = v == null ? '0' : fmt(v);
+  if (el._s && el._s.length === s.length) {
+    [...s].forEach((c, i) => { const st = el.children[i].querySelector('.strip'); if (st) st.style.transform = `translateY(${-c * 3.5}rem)`; });
+  } else {
+    el.innerHTML = [...s].map(c => /\d/.test(c)
+      ? `<div class="tile"><div class="strip" style="transform:translateY(0)">${[...'0123456789'].map(d => `<span>${d}</span>`).join('')}</div></div>`
+      : `<span class="sep">${c}</span>`).join('');
+    requestAnimationFrame(() => requestAnimationFrame(() => marcador(el, v))); // que ruede desde 0 la primera vez
+  }
+  el._s = s;
+}
+
+// ---------- el aviso «▲ 12» ----------
+let ultimo = null;
+function avisarCambio(tot) {
+  if (!CAMBIO || tot == null) return;
+  if (ultimo != null && tot !== ultimo) {
+    const d = tot - ultimo, el = document.createElement('span');
+    el.className = 'delta ' + (d > 0 ? 'up' : 'down'); el.textContent = (d > 0 ? '▲ ' : '▼ ') + fmt(Math.abs(d));
+    const r = app.getBoundingClientRect();
+    el.style.left = (r.width - 8) + 'px'; el.style.top = '-8px';
+    app.appendChild(el); setTimeout(() => el.remove(), 2700);
+  }
+  ultimo = tot;
+}
+
+// ---------- montar cada modo ----------
+let firma = '';
+function dibujar(lista, tot) {
+  const f = MODO + lista.map(d => d.p).join(',');
+  const nuevo = f !== firma; firma = f;
+  const rep = () => lista.map(d => `<span class="${d.p}">${mark(d.p)}<b class="num" data-p="${d.p}">–</b></span>`).join('');
+  if (MODO === 'fila') {
+    if (nuevo) app.innerHTML = `<div class="fila">${lista.map(d => `<div class="it ${d.p}">${mark(d.p)}<b class="num" data-p="${d.p}">–</b></div>`).join('')}
+      ${TOTAL ? `<div class="it"><span class="tot-ic">${OJO}</span><b class="num" data-p="total">–</b></div>` : ''}</div>`;
+  } else if (MODO === 'total') {
+    if (nuevo) app.innerHTML = `<div class="total">${lab()}<div class="n num" data-p="total">–</div>${lista.length > 1 ? `<div class="rep num">${rep()}</div>` : ''}</div>`;
+  } else if (MODO === 'digital') {
+    if (nuevo) app.innerHTML = `<div class="digital"><div class="side">${TXT ? `<span class="lit">${esc(TXT)}</span>` : ''}${VIVO ? '<span class="lit" style="color:var(--vivo);text-shadow:0 0 6px var(--vivo)">● En vivo</span>' : ''}
+      <span class="mini">${lista.map(d => mark(d.p)).join('')}</span></div><div class="digs"></div></div>`;
+    app.querySelector('.digs').innerHTML = relojDigital(tot);
+  } else if (MODO === 'pastilla') {
+    if (nuevo) app.innerHTML = `<div class="pastilla">${VIVO ? '<span class="vivo"><span class="dot"></span>EN VIVO</span>' : ''}
+      <span class="cnt">${OJO}<b class="num" data-p="total">–</b>${TXT && TXT !== 'Espectadores' ? `<i>${esc(TXT)}</i>` : ''}</span></div>`;
+  } else if (MODO === 'barras') {
+    if (nuevo) app.innerHTML = `<div class="barras"><div class="head">${lab()}<b class="num" data-p="total">–</b></div>
+      ${lista.map(d => `<div class="row ${d.p}">${mark(d.p)}<div class="tr"><div class="fi" style="width:0"></div></div><span class="v num"><b data-p="${d.p}">–</b><small data-pc="${d.p}"></small></span></div>`).join('')}</div>`;
+    const max = Math.max(1, ...lista.map(d => d.v || 0));
+    lista.forEach(d => { const r = app.querySelector(`.row.${d.p}`); r.querySelector('.fi').style.width = (d.v || 0) * 100 / max + '%'; r.querySelector('small').textContent = pct(d.v || 0, tot) + '%'; });
+  } else if (MODO === 'anillo') {
+    const R = 40, C = 2 * Math.PI * R;
+    if (nuevo) app.innerHTML = `<div class="anillo"><div class="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="${R}"/>
+      ${lista.map(d => `<circle class="${d.p}" data-a="${d.p}" cx="50" cy="50" r="${R}" stroke="var(--pc)" stroke-dasharray="0 ${C}"/>`).join('')}</svg>
+      <div class="c"><b class="num" data-p="total">–</b>${TXT ? `<small>${esc(TXT)}</small>` : ''}</div></div>
+      ${lista.length > 1 ? `<div class="ley num">${lista.map(d => `<span class="${d.p}">${mark(d.p)}<b data-p="${d.p}">–</b><small data-pc="${d.p}"></small></span>`).join('')}</div>` : ''}</div>`;
+    let ac = 0; const hueco = lista.length > 1 ? 1.6 : 0;
+    lista.forEach(d => {
+      const c = app.querySelector(`[data-a="${d.p}"]`), l = tot ? (d.v || 0) / tot * C : 0;
+      c.setAttribute('stroke-dasharray', `${Math.max(0, l - hueco)} ${C}`); c.setAttribute('stroke-dashoffset', -ac); ac += l;
+      const pc = app.querySelector(`[data-pc="${d.p}"]`); if (pc) pc.textContent = pct(d.v || 0, tot) + '%';
+    });
+  } else if (MODO === 'marcador') {
+    if (nuevo) app.innerHTML = `<div class="marcador">${lab()}<div class="tiles num"></div>${lista.length > 1 ? `<div class="rep num">${rep()}</div>` : ''}</div>`;
+    marcador(app.querySelector('.tiles'), tot);
+  }
+  lista.forEach(d => poner(app.querySelector(`[data-p="${d.p}"]`), d.v));
+  poner(app.querySelector('[data-p="total"]'), tot);
+}
+
+let ESTADO = null;
+function actualizar(s) {
+  ESTADO = s;
+  const quiero = SOLO.length ? SOLO : PLATS;
+  let lista = quiero.map(p => ({ p, v: s[p]?.viewers })).filter(d => SOLO.length ? true : d.v != null);
+  if (!CEROS) lista = lista.filter(d => d.v);
+  if (!lista.length) lista = [{ p: SOLO[0] || 'tiktok', v: null }];
+  const vs = lista.map(d => d.v).filter(v => v != null), tot = vs.length ? vs.reduce((a, b) => a + b, 0) : null;
+  dibujar(lista, tot);
+  avisarCambio(tot);
+}
+conectar({ onState: actualizar });
+
+// en la vista de ejemplo los números se mueven un poco, para ver las animaciones
+if (param('demo', '0') === '1') setInterval(() => {
+  if (!ESTADO) return;
+  const s = JSON.parse(JSON.stringify(ESTADO));
+  if (param('todas', '0') === '1') { s.twitch ||= { viewers: 96 }; s.youtube ||= { viewers: 214 }; }
+  for (const p of PLATS) if (s[p]?.viewers != null) s[p].viewers = Math.max(0, s[p].viewers + Math.round((Math.random() - .35) * (p === 'tiktok' ? 40 : 12)));
+  actualizar(s);
+}, 3500);
+if (param('demo', '0') === '1' && param('todas', '0') === '1') setTimeout(() => ESTADO && actualizar({ ...ESTADO, twitch: { viewers: 96 }, youtube: { viewers: 214 } }), 120);
+</script>
+</body>
+</html>

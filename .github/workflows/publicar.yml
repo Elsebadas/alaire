@@ -1,0 +1,73 @@
+# Publica una versión nueva de AlAire para Windows y Mac.
+# Cómo: sube el número en package.json ("version"), escribe las novedades en NOVEDADES.md
+# y en GitHub → Actions → «Publicar versión» → Run workflow. Queda como BORRADOR en Releases:
+# lo revisas y pulsas «Publish release». En ese momento les sale el aviso a todos.
+name: Publicar versión
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npm run empaquetar
+      - run: npx electron-builder --win nsis --x64 --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: dist/*.exe
+
+  mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npm run empaquetar
+      # en Mac, Electron se baja para cada procesador (Intel y Apple), no se usa el de node_modules
+      - run: node -e "const f=require('fs');const p=JSON.parse(f.readFileSync('package.json'));delete p.build.electronDist;f.writeFileSync('package.json',JSON.stringify(p,null,2))"
+      - run: npx electron-builder --mac dir --x64 --arm64 --publish never
+      # sin cuenta de Apple Developer: firma «ad hoc» (si no, en los Mac con chip Apple sale «la app está dañada»)
+      - name: Firmar y comprimir
+        run: |
+          V=$(node -p "require('./package.json').version")
+          mkdir -p salida
+          for d in mac mac-arm64; do
+            [ -d "dist/$d/AlAire.app" ] || continue
+            codesign --force --deep --sign - "dist/$d/AlAire.app"
+            A=$([ "$d" = "mac" ] && echo x64 || echo arm64)
+            ditto -c -k --keepParent "dist/$d/AlAire.app" "salida/AlAire-$V-mac-$A.zip"
+          done
+          ls -la salida
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac
+          path: salida/*.zip
+
+  release:
+    needs: [windows, mac]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: archivos, merge-multiple: true }
+      - name: Crear la versión (borrador)
+        env:
+          # si publicas las descargas en OTRO repositorio (público), pon su nombre en la variable REPO_DESCARGAS
+          # y un token con permiso de escritura en el secreto TOKEN_DESCARGAS
+          GH_TOKEN: ${{ secrets.TOKEN_DESCARGAS || github.token }}
+          DESTINO: ${{ vars.REPO_DESCARGAS || github.repository }}
+        run: |
+          V=$(node -p "require('./package.json').version")
+          [ -f NOVEDADES.md ] && cp NOVEDADES.md notas.md || echo "Mejoras y arreglos." > notas.md
+          ls -la archivos
+          gh release create "v$V" archivos/* --repo "$DESTINO" --draft --title "AlAire $V" --notes-file notas.md

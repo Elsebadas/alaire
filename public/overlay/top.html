@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overlay · Top donadores y espectadores</title>
+<link rel="stylesheet" href="estilo.css">
+<style>
+  /* Tamaño recomendado de la fuente de navegador: 360 x 420 */
+  body { padding: 14px; }
+  .box { padding: 18px 20px 16px; }
+  section + section { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--hair); }
+  .live { display: flex; align-items: center; gap: 7px; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: #ff3b30; animation: pulse 2s ease-in-out infinite; }
+  .views { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: 6px; }
+  .views .n { font-size: 2.4rem; font-weight: 700; line-height: 1; }
+  .split { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; font-size: .85rem; color: var(--ink-2); }
+  .split span { display: inline-flex; align-items: center; gap: 6px; }
+  ol { list-style: none; margin: 8px 0 0; padding: 0; }
+  li { display: grid; grid-template-columns: 30px auto 1fr auto; align-items: center; gap: 9px; padding: 6px 0; font-size: .95rem; }
+  li.new { animation: in .35s var(--ease) both; }
+  li .face { font-size: 1.05em; margin: 0 2px; }
+  .rk { color: var(--ink-3); font-size: .78rem; font-weight: 600; }
+  li:first-child .rk { color: var(--ink); }
+  /* medallas para los 3 primeros (?medallas=0 para volver a 01 02 03) */
+  .medal { width: 30px; height: 32.5px; display: block; margin: -6px 0 -2px; filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, .45)); text-shadow: none; }
+  .medal text { font: 700 9.5px var(--font-display); fill: rgba(40, 26, 8, .85); }
+  li.new .medal { animation: medal .6s var(--ease) both; }
+  @keyframes medal { from { transform: scale(.4) rotate(-25deg); opacity: 0; } 60% { transform: scale(1.12); opacity: 1; } to { transform: none; } }
+  li:first-child .name { font-weight: 700; }
+  .name { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pts { font-weight: 600; }
+  .pts small { color: var(--ink-3); font-weight: 400; font-size: .75em; margin-left: 3px; }
+  .empty { color: var(--ink-3); font-size: .9rem; padding: 6px 0 0; }
+  .last { display: flex; align-items: baseline; gap: 10px; font-size: .88rem; white-space: nowrap; overflow: hidden; }
+  .last .txt { overflow: hidden; text-overflow: ellipsis; color: var(--ink-2); }
+  .last b { color: var(--ink); font-weight: 600; }
+  @keyframes in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  @keyframes pulse { 50% { opacity: .35; } }
+</style>
+</head>
+<body>
+<div class="box surface">
+  <section id="views">
+    <div class="live"><span class="dot"></span><span class="label">Espectadores</span></div>
+    <div class="views"><div class="n display num" id="total">–</div><div class="split num" id="split"></div></div>
+  </section>
+  <section id="topWrap"><span class="label">Top donadores</span><ol id="top"></ol></section>
+  <section id="likesWrap"><span class="label">Top likes · TikTok</span><ol id="likes"></ol></section>
+  <section class="last" id="last"></section>
+</div>
+<script src="comun.js"></script>
+<script src="fuentes-lista.js"></script>
+<script src="marca.js"></script>
+<script>
+// Parámetros: ?n=5 (cuántos en el top) · ?espectadores=0 · ?top=0 · ?ultimo=0 · ?likes=1 (top de likes de TikTok)
+// ?nlikes=5 · ?fotos=0 · ?escala=1.2
+const N = numParam('n', 5), NL = numParam('nlikes', 5);
+if (param('likes', '0') !== '1') document.getElementById('likesWrap').remove();
+if (param('espectadores', '1') === '0') document.getElementById('views').remove();
+if (param('top', '1') === '0') document.getElementById('topWrap').remove();
+if (param('ultimo', '1') === '0') document.getElementById('last').remove();
+const $ = id => document.getElementById(id);
+const prev = {}, sigs = {};
+// oro, plata y bronce: [claro, oscuro, cinta]
+const MEDAL = [['#ffe58a', '#d79a12', '#c0392b'], ['#f4f6f9', '#9aa3af', '#2f6fd6'], ['#f3b27a', '#a8592a', '#2e8b57']];
+const MEDALS = param('medallas', '1') !== '0';
+// ?solo=tiktok | kick: el top y el «último» solo cuentan esa plataforma
+const SOLO = param('solo', '').split(',').filter(p => ['tiktok', 'kick', 'twitch', 'youtube'].includes(p));
+function medal(i) {
+  const [a, b, r] = MEDAL[i];
+  return `<svg class="medal" viewBox="0 0 24 26" aria-label="${i + 1}">
+    <defs><linearGradient id="mg${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>
+    <path d="M6 0h5l3 8H9z" fill="${r}"/><path d="M18 0h-5l-3 8h5z" fill="${r}" opacity=".8"/>
+    <circle cx="12" cy="16.5" r="8.5" fill="url(#mg${i})"/><circle cx="12" cy="16.5" r="6.3" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width=".8"/>
+    <text x="12" y="19.9" text-anchor="middle">${i + 1}</text></svg>`;
+}
+const rk = i => MEDALS && i < 3 ? medal(i) : `<span class="rk num">${String(i + 1).padStart(2, '0')}</span>`;
+function rank(id, list, valueHtml, empty) {
+  const sig = JSON.stringify(list);
+  if (sig === sigs[id]) return; sigs[id] = sig;
+  const before = prev[id] || new Set();
+  $(id).innerHTML = list.map((d, i) => `
+    <li class="${before.has(d.platform + d.user) ? '' : 'new'}">${rk(i)}${face(d)}
+      <span class="name">${esc(d.user)}</span><span class="pts num">${valueHtml(d)}</span></li>`).join('')
+    || `<div class="empty">${empty}</div>`;
+  prev[id] = new Set(list.map(d => d.platform + d.user));
+}
+conectar({
+  onState: s => {
+    if ($('views')) {
+      const t = s.tiktok.viewers, k = s.kick.viewers, w = s.twitch?.viewers, y = s.youtube?.viewers;
+      if (SOLO.length) { // solo los espectadores de esas plataformas
+        const vs = SOLO.map(p => s[p]?.viewers).filter(v => v != null);
+        $('total').textContent = vs.length ? fmt(vs.reduce((a, b) => a + b, 0)) : '–';
+        $('split').innerHTML = SOLO.length === 1 ? `<span>${mark(SOLO[0])}${platName(SOLO[0])}</span>`
+          : SOLO.map(p => `<span>${mark(p)}${s[p]?.viewers == null ? '–' : fmt(s[p].viewers)}</span>`).join('');
+      } else {
+        const vs = [t, k, w, y].filter(v => v != null);
+        $('total').textContent = vs.length ? fmt(vs.reduce((a, b) => a + b, 0)) : '–';
+        $('split').innerHTML = `<span>${mark('tiktok')}${t == null ? '–' : fmt(t)}</span><span>${mark('kick')}${k == null ? '–' : fmt(k)}</span>${w == null ? '' : `<span>${mark('twitch')}${fmt(w)}</span>`}${y == null ? '' : `<span>${mark('youtube')}${fmt(y)}</span>`}`;
+      }
+    }
+    if ($('top')) rank('top', (SOLO.length ? (s.top || []).filter(d => SOLO.includes(d.platform)) : (s.top || [])).slice(0, N), d => `${fmt(d.points)}<small>pts</small>`, 'Todavía no hay donaciones');
+    if ($('likes')) rank('likes', (s.topLikes || []).slice(0, NL), d => `${fmt(d.likes)}<small>likes</small>`, 'Todavía no hay likes');
+    if ($('last')) {
+      const l = SOLO.length ? (s.lastBy ? SOLO.map(p => s.lastBy[p]).filter(Boolean).sort((a, b) => (b.time || 0) - (a.time || 0))[0] : (SOLO.includes(s.last?.platform) ? s.last : null)) : s.last;
+      if (!l) { $('last').style.display = 'none'; }
+      else {
+        const g = giftInfo(l);
+        const extra = g.qty && !/sub/.test(g.unit) ? ` · ${fmt(g.qty)} ${g.unit}` : '';
+        $('last').style.display = '';
+        $('last').innerHTML = `<span class="label">Último</span><span class="txt"><b>${esc(l.user)}</b> ${esc(giftPhrase(g))}${extra}</span>`;
+      }
+    }
+  },
+});
+</script>
+</body>
+</html>

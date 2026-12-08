@@ -1,0 +1,284 @@
+/* Overlays · estilo minimalista oscuro (personalizable con parámetros en el enlace). Fondo transparente para OBS / TikTok LIVE Studio */
+:root {
+  --bg: 13 14 17;            /* color de las tarjetas (r g b) */
+  --op: .9;                  /* opacidad de las tarjetas  ?opacidad= */
+  --ink: #f3f4f6;            /* texto principal */
+  --ink-2: rgba(243, 244, 246, .62);
+  --ink-3: rgba(243, 244, 246, .38);
+  --hair: rgba(255, 255, 255, .08);
+  --track: rgba(255, 255, 255, .08);
+  --tt: #fe2c55;
+  --kick: #53fc18;
+  --twitch: #9146ff;
+  --yt: #ff0033;
+  --accent: #ffffff;         /* ?acento= */
+  --radius: 10px;            /* ?esquinas= */
+  --shadow: 0 0 0 1px rgba(255, 255, 255, .06), 0 10px 30px rgba(0, 0, 0, .35);
+  --font: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --ease: cubic-bezier(.22, .9, .25, 1);
+}
+/* tema claro: ?tema=claro */
+html.claro, .invert {
+  --bg: 255 255 255; --ink: #101216; --ink-2: rgba(16, 18, 22, .6); --ink-3: rgba(16, 18, 22, .4);
+  --hair: rgba(16, 18, 22, .08); --track: rgba(16, 18, 22, .08);
+  --shadow: 0 0 0 1px rgba(16, 18, 22, .05), 0 10px 28px rgba(16, 18, 22, .18);
+}
+html.claro .invert {
+  --bg: 13 14 17; --ink: #f3f4f6; --ink-2: rgba(243, 244, 246, .62); --ink-3: rgba(243, 244, 246, .38);
+  --hair: rgba(255, 255, 255, .08); --track: rgba(255, 255, 255, .1);
+}
+/* sin tarjeta (por defecto en meta y tops): texto blanco con sombra, como el chat · ?tarjetas=1 vuelve a poner el fondo */
+html.transparente {
+  --ink: #fff; --ink-2: rgba(255, 255, 255, .86); --ink-3: rgba(255, 255, 255, .7);
+  --hair: rgba(255, 255, 255, .28); --track: rgba(0, 0, 0, .45);
+}
+html.transparente body { text-shadow: 0 0 2px rgba(0, 0, 0, .9), 0 1px 3px rgba(0, 0, 0, .8), 0 0 12px rgba(0, 0, 0, .55); }
+html.transparente .surface { background: transparent; box-shadow: none; }
+html.transparente .mark, html.transparente .face { filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .5)); }
+/* tipografías: ?fuente=tecnica | mono */
+html.f-tecnica { --font: "Bahnschrift", "Segoe UI", sans-serif; --font-display: "Bahnschrift", "Segoe UI", sans-serif; }
+html.f-mono { --font: "Cascadia Mono", "Cascadia Code", Consolas, monospace; --font-display: "Cascadia Mono", Consolas, monospace; }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; background: transparent; color: var(--ink); overflow: hidden;
+  font: 400 16px/1.4 var(--font); -webkit-font-smoothing: antialiased; }
+.surface { background: rgb(var(--bg) / var(--op)); border-radius: var(--radius); box-shadow: var(--shadow); color: var(--ink); }
+/* sin borde ni sombra (por defecto): las tarjetas se funden con el juego · ?bordes=1 los vuelve a poner */
+html:not(.bordes) .surface { box-shadow: none; }
+.display { font-family: var(--font-display); letter-spacing: -.015em; }
+html.f-mono .display { letter-spacing: -.03em; }
+.label { font-size: .6875rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
+.num { font-variant-numeric: tabular-nums; }
+
+/* color de plataforma (o el de acento si se elige uno) */
+.tiktok { --pc: var(--tt); } .kick { --pc: var(--kick); } .twitch { --pc: var(--twitch); } .youtube { --pc: var(--yt); }
+html.acento .tiktok, html.acento .kick, html.acento .twitch, html.acento .youtube { --pc: var(--accent); }
+
+/* logo de plataforma */
+.mark { display: inline-grid; place-items: center; width: 1.125em; height: 1.125em; border-radius: .28em; flex: none; vertical-align: -.18em; }
+.mark svg { width: 72%; height: 72%; }
+.mark.tiktok { background: #fff; color: #0d0e11; }
+html.claro .mark.tiktok, .invert .mark.tiktok { background: #0d0e11; color: #fff; }
+html.claro .invert .mark.tiktok { background: #fff; color: #0d0e11; }
+.mark.kick { background: var(--kick); color: #0b0d0a; }
+.mark.twitch { background: var(--twitch); color: #fff; }
+.mark.youtube { background: var(--yt); color: #fff; }
+html.sinlogos .mark { display: none; }
+.face { display: inline-block; width: 1.35em; height: 1.35em; border-radius: 50%; object-fit: cover; flex: none; vertical-align: -.32em;
+  background: var(--hair); box-shadow: 0 0 0 1.5px rgb(var(--bg)), 0 0 0 3px var(--pc); }
+
+.emo { height: 1.3em; vertical-align: -.3em; }
+.temo { background: var(--hair); color: var(--ink-2); border-radius: 4px; padding: 0 4px; font-size: .8em; }
+
+/* ?animar=0 quita las animaciones */
+html.quieto *, html.quieto *::before, html.quieto *::after { animation: none !important; transition: none !important; }
+
+/* ===================== DISEÑOS (?diseno=lcd | neon | pop) =====================
+   Cambian letra, colores y forma de todos los overlays. «Clásico» es lo de arriba. */
+
+/* ---------- LCD: como la web de la Liga Clandestina Deadlock ---------- */
+html.d-lcd {
+  --font: "Barlow", "Segoe UI", sans-serif; --font-display: "Barlow Condensed", "Bahnschrift", sans-serif;
+  --bg: 18 17 21; --ink: #f4f4f6; --ink-2: rgba(244, 244, 246, .66); --ink-3: rgba(244, 244, 246, .45);
+  --hair: rgba(244, 244, 246, .09); --track: rgba(244, 244, 246, .1); --lcd: #98ffde; --lcd-2: #d5903f;
+}
+html.d-lcd.transparente { --ink-3: rgba(255, 255, 255, .78); --track: rgba(0, 0, 0, .5); }
+html.d-lcd .display, html.d-lcd .title, html.d-lcd .user, html.d-lcd .views .n, html.d-lcd .nums b, html.d-lcd .name, html.d-lcd .pts {
+  font-family: var(--font-display); font-weight: 800; font-style: italic; text-transform: uppercase; letter-spacing: .04em; }
+html.d-lcd .label { font-family: var(--font-display); font-weight: 700; letter-spacing: .16em; color: var(--lcd); }
+html.d-lcd:not(.transparente) .surface { border-radius: 0; border-left: 4px solid var(--pc, var(--lcd)); border-bottom: 2px solid var(--lcd);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%); padding-right: 30px; }
+html.d-lcd .bar { border-radius: 0; height: 10px; transform: skewX(-14deg); }
+html.d-lcd .bar .seg { border-radius: 0 !important; }
+html.d-lcd .label::before { border-radius: 0 !important; transform: rotate(45deg); background: var(--lcd) !important; }
+html.d-lcd .dot { border-radius: 0; transform: rotate(45deg); }
+html.d-lcd .timer { height: 3px; background: var(--lcd); opacity: 1; }
+html.d-lcd .pic, html.d-lcd .ico, html.d-lcd .cover, html.d-lcd .msg { border-radius: 0 !important; }
+html.d-lcd .what b, html.d-lcd .legend .pct, html.d-lcd .bar div#bar { color: var(--lcd); }
+html.d-lcd .np .bar div { background: var(--lcd); }
+html.d-lcd .np .label, html.d-lcd .np .eq { color: var(--lcd); }
+html.d-lcd .pedir b { border-radius: 0; background: var(--lcd); color: #0e0e11; }
+
+/* ---------- NEÓN: cian y magenta con brillo ---------- */
+html.d-neon {
+  --font: "Rajdhani", "Bahnschrift", sans-serif; --font-display: "Orbitron", "Bahnschrift", sans-serif;
+  --bg: 9 6 22; --ink: #eef7ff; --ink-2: rgba(238, 247, 255, .7); --ink-3: rgba(238, 247, 255, .5);
+  --hair: rgba(34, 228, 255, .16); --track: rgba(34, 228, 255, .12); --n1: #22e4ff; --n2: #ff2bd6;
+}
+html.d-neon body { font-weight: 600; }
+html.d-neon .display, html.d-neon .title, html.d-neon .user, html.d-neon .views .n, html.d-neon .nums b {
+  font-family: var(--font-display); font-weight: 700; letter-spacing: .03em; text-shadow: 0 0 10px rgba(34, 228, 255, .65), 0 0 2px rgba(0, 0, 0, .9); }
+html.d-neon .label { font-family: var(--font); font-weight: 700; letter-spacing: .18em; color: var(--n2); text-shadow: 0 0 8px rgba(255, 43, 214, .7); }
+html.d-neon:not(.transparente) .surface { border-radius: 14px;
+  box-shadow: 0 0 0 1.5px var(--n1), 0 0 18px rgba(34, 228, 255, .45), inset 0 0 22px rgba(34, 228, 255, .12); }
+html.d-neon .bar { overflow: visible; }
+html.d-neon .seg, html.d-neon .np .bar div { box-shadow: 0 0 10px var(--pc, var(--n1)), 0 0 2px var(--pc, var(--n1)); }
+html.d-neon .np .bar div { background: var(--n1); }
+html.d-neon .np .label, html.d-neon .np .eq { color: var(--n2); }
+html.d-neon .timer { box-shadow: 0 0 8px var(--pc); opacity: 1; }
+html.d-neon .msg .name { text-shadow: 0 0 8px rgba(34, 228, 255, .7), 0 1px 2px rgba(0, 0, 0, .9); }
+html.d-neon .ico { box-shadow: 0 0 12px rgba(34, 228, 255, .5) !important; }
+html.d-neon .pedir b { background: transparent; box-shadow: 0 0 0 1px var(--n2), 0 0 8px rgba(255, 43, 214, .6); }
+
+/* ---------- POP: tarjetas de colores tipo pegatina ---------- */
+html.d-pop {
+  --font: "Fredoka", "Segoe UI", sans-serif; --font-display: "Fredoka", "Segoe UI", sans-serif;
+  --ink: #fff; --ink-2: rgba(255, 255, 255, .88); --ink-3: rgba(255, 255, 255, .78);
+  --hair: rgba(255, 255, 255, .22); --track: rgba(255, 255, 255, .28); --pop-1: #7b2ff7; --pop-2: #f107a3; --pop-3: #ffd23f;
+}
+html.d-pop body { font-weight: 500; }
+html.d-pop .display, html.d-pop .title, html.d-pop .user, html.d-pop .views .n, html.d-pop .nums b, html.d-pop .name { font-weight: 700; letter-spacing: 0; }
+html.d-pop .label { font-weight: 700; letter-spacing: .08em; color: var(--pop-3); }
+html.d-pop:not(.transparente) .surface { border-radius: 20px; color: #fff;
+  background: linear-gradient(135deg, var(--pop-1), var(--pop-2)); box-shadow: 0 0 0 3px #fff, 0 4px 0 3px rgba(40, 8, 70, .45); }
+html.d-pop .bar { height: 12px; border-radius: 99px; box-shadow: 0 0 0 2px #fff; }
+html.d-pop .seg:last-child { border-radius: 0 99px 99px 0; }
+html.d-pop .timer { height: 4px; background: var(--pop-3); opacity: 1; }
+html.d-pop .what b, html.d-pop .qty { color: var(--pop-3) !important; }
+html.d-pop .msg .text { color: #fff; }
+html.d-pop .np .bar div, html.d-pop .np .label, html.d-pop .np .eq { background-color: var(--pop-3); color: var(--pop-3); }
+html.d-pop .np .label { background: none; }
+html.d-pop .pedir b { background: #fff; color: var(--pop-1); border-radius: 99px; }
+
+/* ---------- TÁCTICO (inspirado en Valorant): rojo, blanco roto, esquinas rectas y marcas de esquina ---------- */
+html.d-tactico {
+  --font: "Inter", "Segoe UI", sans-serif; --font-display: "Bebas Neue", "Bahnschrift", sans-serif;
+  --bg: 15 25 35; --ink: #ece8e1; --ink-2: rgba(236, 232, 225, .7); --ink-3: rgba(236, 232, 225, .5);
+  --hair: rgba(236, 232, 225, .12); --track: rgba(236, 232, 225, .14); --vr: #ff4655;
+}
+html.d-tactico.transparente { --ink: #fff; --ink-3: rgba(255, 255, 255, .8); --track: rgba(0, 0, 0, .5); }
+html.d-tactico .display, html.d-tactico .title, html.d-tactico .user, html.d-tactico .views .n, html.d-tactico .nums b, html.d-tactico .name, html.d-tactico .pts {
+  font-family: var(--font-display); font-weight: 400; text-transform: uppercase; letter-spacing: .05em; }
+html.d-tactico .views .n { font-size: 2.9rem; }
+html.d-tactico .label { font-weight: 700; letter-spacing: .22em; color: var(--vr); }
+html.d-tactico:not(.transparente) .surface { border-radius: 0; box-shadow: inset 0 0 0 1px rgba(236, 232, 225, .12);
+  background: linear-gradient(var(--vr), var(--vr)) top left / 22px 3px no-repeat, linear-gradient(var(--vr), var(--vr)) top left / 3px 22px no-repeat,
+    linear-gradient(#ece8e1, #ece8e1) bottom right / 14px 2px no-repeat, linear-gradient(#ece8e1, #ece8e1) bottom right / 2px 14px no-repeat,
+    rgb(var(--bg) / var(--op)); }
+html.d-tactico .bar { border-radius: 0; height: 6px; }
+html.d-tactico .bar .seg { border-radius: 0 !important; }
+html.d-tactico .label::before, html.d-tactico .dot { border-radius: 0 !important; background: var(--vr) !important; }
+html.d-tactico .timer { height: 3px; background: var(--vr); opacity: 1; }
+html.d-tactico .pic, html.d-tactico .ico, html.d-tactico .cover, html.d-tactico .msg { border-radius: 0 !important; }
+html.d-tactico .np .bar div { background: var(--vr); }
+html.d-tactico .np .label, html.d-tactico .np .eq { color: var(--vr); }
+html.d-tactico .pedir b { border-radius: 0; background: var(--vr); color: #fff; }
+
+/* ---------- HÉROE (inspirado en Overwatch): naranja y azul, letra alta en cursiva, paneles inclinados ---------- */
+html.d-heroe {
+  --font: "Exo 2", "Segoe UI", sans-serif; --font-display: "Teko", "Bahnschrift", sans-serif;
+  --bg: 20 30 50; --ink: #ffffff; --ink-2: rgba(255, 255, 255, .78); --ink-3: rgba(220, 232, 255, .6);
+  --hair: rgba(255, 255, 255, .14); --track: rgba(255, 255, 255, .2); --ow: #f99e1a; --ow-2: #218ffe;
+}
+html.d-heroe body { font-weight: 600; }
+html.d-heroe .display, html.d-heroe .title, html.d-heroe .user, html.d-heroe .views .n, html.d-heroe .nums b, html.d-heroe .name, html.d-heroe .pts {
+  font-family: var(--font-display); font-weight: 600; font-style: italic; text-transform: uppercase; letter-spacing: .02em; line-height: 1.05; }
+html.d-heroe .views .n { font-size: 3rem; }
+html.d-heroe .label { font-weight: 800; font-style: italic; letter-spacing: .14em; color: var(--ow); }
+html.d-heroe:not(.transparente) .surface { border-radius: 0; padding-left: 26px; padding-right: 30px;
+  clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+  background: linear-gradient(180deg, rgb(44 66 104 / var(--op)), rgb(16 24 42 / var(--op)));
+  box-shadow: inset 0 3px 0 var(--ow), inset 0 -2px 0 rgba(33, 143, 254, .7); }
+html.d-heroe .bar { border-radius: 0; height: 10px; transform: skewX(-20deg); }
+html.d-heroe .bar .seg { border-radius: 0 !important; }
+html.d-heroe .label::before { border-radius: 0 !important; transform: skewX(-20deg); background: var(--ow) !important; }
+html.d-heroe .timer { height: 3px; background: var(--ow); opacity: 1; }
+html.d-heroe .pic, html.d-heroe .ico, html.d-heroe .cover { border-radius: 0 !important; }
+html.d-heroe .ico, html.d-heroe .cover { clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
+html.d-heroe .what b { color: var(--ow); }
+html.d-heroe .np .bar div { background: var(--ow); }
+html.d-heroe .np .label, html.d-heroe .np .eq { color: var(--ow); }
+html.d-heroe .pedir b { border-radius: 0; background: var(--ow); color: #1a1208; transform: skewX(-12deg); display: inline-block; }
+
+/* ---------- NOIR (inspirado en Deadlock): Nueva York ocultista de los años 30, dorado y crema con letra de serifa ---------- */
+html.d-noir {
+  --font: "Spectral", Georgia, serif; --font-display: "Cinzel", Georgia, serif;
+  --bg: 24 19 14; --ink: #efe4cc; --ink-2: rgba(239, 228, 204, .72); --ink-3: rgba(239, 228, 204, .5);
+  --hair: rgba(212, 166, 74, .22); --track: rgba(212, 166, 74, .18); --oro: #d4a64a; --alma: #3fd9b3;
+}
+html.d-noir.transparente { --ink: #f6ecd6; --ink-3: rgba(246, 236, 214, .82); --track: rgba(0, 0, 0, .5); }
+html.d-noir body { font-weight: 500; }
+html.d-noir .display, html.d-noir .title, html.d-noir .user, html.d-noir .views .n, html.d-noir .nums b, html.d-noir .name, html.d-noir .pts {
+  font-family: var(--font-display); font-weight: 700; letter-spacing: .03em; }
+html.d-noir .label { font-family: var(--font-display); font-weight: 700; letter-spacing: .2em; color: var(--oro); }
+html.d-noir:not(.transparente) .surface { border-radius: 3px;
+  background: radial-gradient(120% 140% at 0% 0%, rgb(46 36 24 / var(--op)), rgb(var(--bg) / var(--op)) 60%);
+  box-shadow: inset 0 0 0 1px rgba(212, 166, 74, .95), inset 0 0 0 4px rgb(var(--bg) / var(--op)), inset 0 0 0 5px rgba(212, 166, 74, .45); }
+html.d-noir .bar { border-radius: 0; height: 7px; box-shadow: 0 0 0 1px rgba(212, 166, 74, .6); }
+html.d-noir .bar .seg { border-radius: 0 !important; }
+html.d-noir .label::before, html.d-noir .dot { border-radius: 0 !important; transform: rotate(45deg); background: var(--oro) !important; }
+html.d-noir .timer { height: 2px; background: var(--oro); opacity: 1; }
+html.d-noir .pic, html.d-noir .ico, html.d-noir .cover { border-radius: 2px !important; box-shadow: 0 0 0 1px rgba(212, 166, 74, .7); }
+html.d-noir .what b { color: var(--alma); }
+html.d-noir .np .bar div { background: var(--oro); }
+html.d-noir .np .label, html.d-noir .np .eq { color: var(--oro); }
+html.d-noir .pedir b { border-radius: 2px; background: var(--oro); color: #1d160e; }
+
+/* ===================== ENCUESTA Y SORTEO en cada diseño =====================
+   --din-1: color de las barras · --din-gana: la ganadora / el ganador · .op = fila de opción · .n = «!1» */
+:root { --din-1: #7c5cff; --din-fill: color-mix(in srgb, var(--din-1) 45%, transparent); --din-gana: #f5c451; --din-n-bg: rgba(255, 255, 255, .14); --din-n-ink: inherit; }
+html.claro { --din-n-bg: rgba(16, 18, 22, .1); }
+html.acento { --din-1: var(--accent); }
+.op, .ruleta, .gente span { transition: box-shadow .3s; }
+
+html.d-lcd { --din-1: var(--lcd); --din-fill: color-mix(in srgb, var(--lcd) 30%, transparent); --din-gana: var(--lcd-2); --din-n-bg: var(--lcd); --din-n-ink: #0e0e11; }
+html.d-lcd .op, html.d-lcd .ruleta, html.d-lcd .gente span, html.d-lcd .como b, html.d-lcd .op .n { border-radius: 0 !important; }
+html.d-lcd .op { clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%); border-left: 3px solid var(--lcd); }
+html.d-lcd .op .t, html.d-lcd .op .p, html.d-lcd .rollo div, html.d-lcd .cuenta b { font-family: var(--font-display); font-style: italic; text-transform: uppercase; letter-spacing: .04em; }
+html.d-lcd .op .n { transform: skewX(-12deg); }
+
+html.d-neon { --din-1: var(--n1); --din-fill: linear-gradient(90deg, rgba(34, 228, 255, .45), rgba(255, 43, 214, .45)); --din-gana: var(--n2); --din-n-bg: transparent; --din-n-ink: var(--n1); }
+html.d-neon .op { box-shadow: inset 0 0 0 1px rgba(34, 228, 255, .45); border-radius: 10px; }
+html.d-neon .op .fill { box-shadow: 0 0 14px rgba(34, 228, 255, .55); }
+html.d-neon .op .n { box-shadow: 0 0 0 1px var(--n1), 0 0 8px rgba(34, 228, 255, .6); text-shadow: 0 0 6px var(--n1); }
+html.d-neon .op.gana { box-shadow: 0 0 0 1.5px var(--n2), 0 0 16px rgba(255, 43, 214, .6); }
+html.d-neon .op.gana .fill { background: linear-gradient(90deg, rgba(255, 43, 214, .55), rgba(255, 43, 214, .25)); }
+html.d-neon .op .p, html.d-neon .cuenta b, html.d-neon .rollo div { font-family: var(--font-display); text-shadow: 0 0 10px rgba(34, 228, 255, .7); }
+html.d-neon .ruleta { box-shadow: 0 0 0 1.5px var(--n2), 0 0 16px rgba(255, 43, 214, .5); }
+html.d-neon .como b { box-shadow: 0 0 0 1px var(--n2), 0 0 8px rgba(255, 43, 214, .6); color: #fff; }
+
+html.d-pop { --din-1: var(--pop-3); --din-fill: color-mix(in srgb, var(--pop-3) 70%, transparent); --din-gana: var(--pop-3); --din-n-bg: #fff; --din-n-ink: var(--pop-1); --track: rgba(40, 8, 70, .35); }
+html.d-pop .op { border-radius: 99px; box-shadow: 0 0 0 2px rgba(255, 255, 255, .85); }
+html.d-pop .op .fill { border-radius: 99px; }
+html.d-pop .op .t, html.d-pop .op .p { text-shadow: 0 1px 2px rgba(40, 8, 70, .6); }
+html.d-pop .op .n, html.d-pop .como b, html.d-pop .gente span { border-radius: 99px; }
+html.d-pop .op.gana { box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--pop-3); }
+html.d-pop .op.gana .fill { background: var(--pop-3); } html.d-pop .op.gana .t, html.d-pop .op.gana .p { color: #2a0b4d; text-shadow: none; }
+html.d-pop .ruleta { border-radius: 99px; box-shadow: 0 0 0 3px #fff; }
+html.d-pop .cuenta b { color: var(--pop-3); }
+
+html.d-tactico { --din-1: var(--vr); --din-fill: color-mix(in srgb, var(--vr) 42%, transparent); --din-gana: #ece8e1; --din-n-bg: var(--vr); --din-n-ink: #fff; }
+html.d-tactico .op, html.d-tactico .ruleta, html.d-tactico .gente span, html.d-tactico .como b, html.d-tactico .op .n { border-radius: 0 !important; }
+html.d-tactico .op .t, html.d-tactico .op .p, html.d-tactico .rollo div, html.d-tactico .cuenta b { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; letter-spacing: .05em; font-size: 1.15em; }
+html.d-tactico .op.gana .fill { background: rgba(255, 70, 85, .6); }
+html.d-tactico .cuenta b { color: var(--vr); }
+
+html.d-heroe { --din-1: var(--ow); --din-fill: linear-gradient(90deg, rgba(249, 158, 26, .75), rgba(249, 158, 26, .35)); --din-gana: var(--ow); --din-n-bg: var(--ow-2); --din-n-ink: #fff; }
+html.d-heroe .op, html.d-heroe .ruleta { border-radius: 0; clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); padding-left: 16px; }
+html.d-heroe .op .n { border-radius: 0; transform: skewX(-14deg); }
+html.d-heroe .como b, html.d-heroe .gente span { border-radius: 0; }
+html.d-heroe .op .t, html.d-heroe .op .p, html.d-heroe .rollo div, html.d-heroe .cuenta b { font-family: var(--font-display); font-style: italic; text-transform: uppercase; font-size: 1.15em; line-height: 1; }
+html.d-heroe .op.gana { box-shadow: inset 0 -3px 0 var(--ow), inset 0 3px 0 var(--ow); }
+html.d-heroe .op.gana .fill { background: rgba(249, 158, 26, .85); }
+
+html.d-noir { --din-1: var(--oro); --din-fill: linear-gradient(90deg, rgba(212, 166, 74, .5), rgba(212, 166, 74, .2)); --din-gana: var(--alma); --din-n-bg: transparent; --din-n-ink: var(--oro); }
+html.d-noir .op, html.d-noir .ruleta, html.d-noir .gente span, html.d-noir .como b { border-radius: 2px; }
+html.d-noir .op { box-shadow: inset 0 0 0 1px rgba(212, 166, 74, .45); }
+html.d-noir .op .n { border-radius: 0; box-shadow: 0 0 0 1px var(--oro); font-family: var(--font-display); }
+html.d-noir .op .t { font-family: var(--font-display); font-weight: 600; letter-spacing: .02em; }
+html.d-noir .op .p, html.d-noir .rollo div, html.d-noir .cuenta b { font-family: var(--font-display); }
+html.d-noir .op.gana .fill { background: linear-gradient(90deg, rgba(63, 217, 179, .5), rgba(63, 217, 179, .18)); }
+html.d-noir .como b { box-shadow: 0 0 0 1px var(--oro); color: var(--oro); }
+
+/* ===================== PANTALLAS (empezando / pausa / fin) en cada diseño =====================
+   --pan-bg: fondo · --pan-a y --pan-b: los dos colores de las manchas, el reloj y la barra */
+:root { --pan-bg: #0b0c11; --pan-a: #7c5cff; --pan-b: #ff4d8d; }
+html.claro { --pan-bg: #eef0f5; }
+html.acento { --pan-a: var(--accent); }
+html.d-lcd { --pan-bg: #121115; --pan-a: var(--lcd); --pan-b: var(--lcd-2); }
+html.d-neon { --pan-bg: #07041a; --pan-a: var(--n1); --pan-b: var(--n2); }
+html.d-pop { --pan-bg: #2a0b4d; --pan-a: var(--pop-2); --pan-b: var(--pop-3); }
+html.d-tactico { --pan-bg: #0f1923; --pan-a: var(--vr); --pan-b: #ece8e1; }
+html.d-heroe { --pan-bg: #141e32; --pan-a: var(--ow); --pan-b: var(--ow-2); }
+html.d-noir { --pan-bg: #18130e; --pan-a: var(--oro); --pan-b: var(--alma); }

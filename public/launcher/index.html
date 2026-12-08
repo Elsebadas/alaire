@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AlAire</title>
+<style>
+  :root {
+    --bg: #0b0c10; --bg-2: #111318; --card: #161920; --card-2: #1c2029; --line: #262a35; --line-2: #323745;
+    --txt: #eef0f5; --mut: #8b91a1; --mut-2: #5d6373;
+    --acc: #7c5cff; --acc-2: #a78bfa; --ok: #34d399; --warn: #fbbf24; --bad: #f87171;
+    --tt: #fe2c55; --kick: #53fc18; --twitch: #9146ff; --yt: #ff0033; --gold: #f5c451;
+    --r: 12px; --ease: cubic-bezier(.22, .9, .25, 1);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--txt); font: 14px/1.45 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  a { color: var(--acc-2); }
+  .app { display: grid; grid-template-columns: 232px 1fr; height: 100vh; }
+
+  /* ---------- barra lateral ---------- */
+  aside { background: var(--bg-2); border-right: 1px solid var(--line); display: flex; flex-direction: column; padding: 18px 12px 14px; }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 0 8px 20px; }
+  .brand .logo { width: 36px; height: 36px; flex: none; border-radius: 10px; background: url(/icono.png) center / cover; box-shadow: 0 6px 18px rgba(139, 108, 255, .3); }
+  .brand .aire { background: linear-gradient(135deg, #8b6cff, #e0459b); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .brand b { display: block; font-size: 15px; letter-spacing: .01em; }
+  .brand small { color: var(--mut); font-size: 11.5px; }
+  nav { display: flex; flex-direction: column; gap: 2px; }
+  nav button { display: flex; align-items: center; gap: 11px; padding: 9px 12px; border: 0; background: none; border-radius: 9px; color: var(--mut); text-align: left; font-weight: 500; }
+  nav button svg { width: 18px; height: 18px; flex: none; }
+  nav button:hover { background: #171a22; color: var(--txt); }
+  nav button.on { background: #1d2130; color: var(--txt); box-shadow: inset 3px 0 0 var(--acc); }
+  nav .count { margin-left: auto; font-size: 11px; background: var(--card-2); color: var(--mut); padding: 1px 7px; border-radius: 99px; }
+  .side-foot { margin-top: auto; display: flex; flex-direction: column; gap: 10px; }
+  .act { display: block; width: 100%; text-align: left; padding: 11px 12px; margin-bottom: 8px; border-radius: 11px; cursor: pointer; color: var(--txt); font: inherit; position: relative; overflow: hidden;
+    background: linear-gradient(135deg, rgba(52, 211, 153, .2), rgba(91, 141, 255, .14)); border: 1px solid rgba(52, 211, 153, .45); }
+  .act:hover { border-color: rgba(52, 211, 153, .8); } .act b { display: block; font-size: 13px; } .act span { display: block; color: var(--mut); font-size: 12px; margin-top: 2px; }
+  .act i { position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: #34d399; transition: width .4s; }
+  .act-notas { white-space: pre-wrap; background: rgba(0, 0, 0, .25); border-radius: 10px; padding: 12px 14px; max-height: 300px; overflow: auto; font-size: 13px; line-height: 1.5; color: #d6d8e0; margin: 10px 0 14px; }
+  .apoyo { display: block; padding: 12px; border-radius: 11px; text-decoration: none; color: var(--txt); cursor: pointer;
+    background: linear-gradient(135deg, rgba(255, 94, 122, .16), rgba(124, 92, 255, .12)); border: 1px solid rgba(255, 94, 122, .32); transition: transform .15s, border-color .15s; }
+  .apoyo:hover { transform: translateY(-1px); border-color: rgba(255, 94, 122, .6); }
+  .apoyo b { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+  .apoyo span { display: block; color: var(--mut); font-size: 12px; margin-top: 3px; }
+  .live-dot { display: flex; align-items: center; gap: 8px; color: var(--mut); font-size: 12px; padding: 0 6px; }
+  .live-dot i { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 3px rgba(52, 211, 153, .18); }
+
+  /* ---------- contenido ---------- */
+  main { position: relative; overflow: hidden; }
+  .page { position: absolute; inset: 0; overflow: auto; padding: 28px 32px 40px; display: none; }
+  .page.on { display: block; animation: fade .25s var(--ease); }
+  .page.full { padding: 0; overflow: hidden; }
+  .page.full iframe { width: 100%; height: 100%; border: 0; display: block; background: var(--bg); }
+  @keyframes fade { from { opacity: 0; transform: translateY(4px); } }
+  h1 { font-size: 22px; margin: 0 0 4px; letter-spacing: -.01em; }
+  .sub { color: var(--mut); margin: 0 0 22px; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .1em; color: var(--mut); margin: 26px 0 12px; font-weight: 600; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; }
+  .btn { text-decoration: none; color: inherit; display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 8px 14px; border-radius: 9px; border: 1px solid var(--line-2); background: var(--card-2); font-weight: 600; font-size: 13px; transition: background .15s, border-color .15s, transform .1s; white-space: nowrap; }
+  .btn:hover { border-color: #444a5c; background: #232835; } .btn:active { transform: scale(.98); }
+  .btn.pri { background: var(--acc); border-color: var(--acc); color: #fff; } .btn.pri:hover { background: #6c4cf0; }
+  .btn.gold { background: linear-gradient(135deg, #f5c451, #e9a23b); border-color: transparent; color: #241a05; }
+  .btn.ghost { background: none; } .btn.danger:hover { border-color: var(--bad); color: var(--bad); }
+  .btn[disabled] { opacity: .5; cursor: default; }
+  input[type=text], input[type=password], input[type=url] { background: var(--bg); border: 1px solid var(--line-2); color: var(--txt); padding: 8px 11px; border-radius: 9px; font: inherit; width: 100%; }
+  input[type=text]:focus, input[type=password]:focus, input[type=url]:focus { outline: none; border-color: var(--acc); }
+
+  /* ---------- inicio ---------- */
+  .grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .plat { position: relative; overflow: hidden; }
+  .plat::before { content: ''; position: absolute; inset: 0 0 auto; height: 3px; background: var(--pc); }
+  .plat .top { display: flex; align-items: center; gap: 10px; }
+  .plat .ico { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; background: var(--pc); color: #fff; flex: none; }
+  .plat .ico svg { width: 60%; height: 60%; }
+  .plat.kick .ico { color: #0b0d0a; } .plat.tiktok .ico { background: #000; box-shadow: inset 0 0 0 1px #333; }
+  .plat .nm { font-weight: 700; } .plat .st { font-size: 12px; color: var(--mut); }
+  .plat .st.on { color: var(--ok); } .plat .st.err { color: var(--warn); }
+  .plat .v { font-size: 26px; font-weight: 700; margin: 12px 0 2px; font-variant-numeric: tabular-nums; }
+  .plat .vl { color: var(--mut); font-size: 12px; }
+  .plat .row { display: flex; gap: 6px; margin-top: 12px; }
+  .plat.soon { opacity: .75; } .plat.soon .v { color: var(--mut-2); }
+  .tag { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 2px 7px; border-radius: 99px; }
+  .tag.premium { background: rgba(245, 196, 81, .15); color: var(--gold); }
+  .tag.soon { background: var(--card-2); color: var(--mut); } .tag.free { background: rgba(52, 211, 153, .12); color: var(--ok); }
+  .tag.inst { background: rgba(124, 92, 255, .16); color: var(--acc-2); }
+  .two { display: grid; grid-template-columns: 1.15fr 1fr; gap: 12px; }
+  .goal .t { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .goal .t b { font-size: 18px; } .goal .t span { color: var(--mut); }
+  .gbar { height: 10px; border-radius: 99px; background: var(--card-2); overflow: hidden; display: flex; margin: 12px 0 8px; }
+  .gbar i { height: 100%; transition: width .8s var(--ease); }
+  .legend { display: flex; gap: 14px; color: var(--mut); font-size: 12px; } .legend b { color: var(--txt); }
+  .link { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
+  .link code { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: var(--bg); border: 1px solid var(--line); padding: 8px 10px; border-radius: 8px; font: 12.5px Consolas, monospace; color: #cfd3de; }
+  .link .lb { width: 120px; color: var(--mut); font-size: 12.5px; flex: none; }
+  .quick { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+
+  /* ---------- módulos ---------- */
+  .mods-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chips button { border: 1px solid var(--line); background: var(--card); color: var(--mut); padding: 6px 12px; border-radius: 99px; font-weight: 600; font-size: 12.5px; }
+  .chips button.on { background: var(--txt); color: var(--bg); border-color: var(--txt); }
+  .mods-head .sp { flex: 1; }
+  .mods { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+  .mod { padding: 0; overflow: hidden; display: flex; flex-direction: column; transition: border-color .15s, transform .15s; }
+  .mod:hover { border-color: var(--line-2); transform: translateY(-2px); }
+  .mod .pv { height: 128px; position: relative; display: grid; place-items: center; background: var(--pv, linear-gradient(135deg, #2a2f3d, #171a22)); overflow: hidden; }
+  .mod .pv img { width: 100%; height: 100%; object-fit: cover; }
+  .mod .pv .big { font-size: 42px; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .4)); }
+  .mod .pv .tags { position: absolute; top: 10px; left: 10px; display: flex; gap: 5px; }
+  .mod .pv .tags .tag { backdrop-filter: blur(6px); background: rgba(10, 11, 15, .72); }
+  .mod .pv .tags .tag.premium { color: var(--gold); }
+  .mod .bd { padding: 13px 14px 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .mod .nm { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; }
+  .mod .tp { color: var(--mut); font-size: 11.5px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
+  .mod .ds { color: #b5bac7; font-size: 13px; flex: 1; }
+  .mod .ft { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+  .mod .ft .ver { color: var(--mut-2); font-size: 12px; margin-right: auto; }
+  .empty-mods { color: var(--mut); padding: 30px; text-align: center; }
+
+  /* ---------- ajustes ---------- */
+  .set { display: flex; align-items: center; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .set:last-child { border-bottom: 0; } .set .tx { flex: 1; } .set .tx b { display: block; } .set .tx span b, .set .tx span span { display: inline; } .set .tx span { color: var(--mut); font-size: 13px; }
+  /* ventana de usar un paquete */
+  .pd { padding: 20px 22px; display: grid; gap: 14px; }
+  .pd-cab { display: flex; gap: 14px; align-items: flex-start; } .pd-emo { font-size: 34px; line-height: 1; }
+  .pd-cab h3 { margin: 2px 0 4px; font-size: 21px; } .pd-cab p { margin: 0; color: #b5bac7; }
+  .pd-ok { display: inline-block; font-size: 11.5px; font-weight: 700; color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, transparent); padding: 2px 8px; border-radius: 99px; }
+  .pd-intro { margin: 0; color: var(--mut); font-size: 13px; }
+  .pd-sec { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: grid; gap: 12px; }
+  .pd-scab, .pd-fcab { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+  .pd-scab input, .pd-fcab input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--acc); flex: none; }
+  .pd-scab span { display: grid; gap: 3px; } .pd-scab b { font-size: 15px; } .pd-scab small { color: #b5bac7; font-size: 12.5px; line-height: 1.45; }
+  .pd-ovs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; align-items: start; padding: 10px; border-radius: 10px; background: radial-gradient(ellipse at 30% 20%, #3b4a6b, #141824 70%); }
+  .pd-ovs.uno { grid-template-columns: minmax(0, 420px); justify-content: center; }
+  .pd-mini { position: relative; width: 100%; overflow: hidden; border-radius: 8px; }
+  .pd-mini iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; pointer-events: none; background: transparent; }
+  .pd-mini.vacia { display: grid; place-items: center; background: repeating-linear-gradient(45deg, #1b1e26 0 10px, #171a21 10px 20px); color: var(--mut); font-size: 12px; border: 1px dashed var(--line-2); }
+  .pd-fmt { border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: grid; gap: 10px; transition: opacity .2s; }
+  .pd-fmt.apagado { opacity: .4; } .pd-fmt.vacio { opacity: .75; }
+  .pd-fcab b { font-size: 14px; } .pd-fcab small { color: var(--mut); font-size: 12px; margin-left: 6px; align-self: center; }
+  .pd-nota { margin: 0; color: var(--mut); font-size: 12.5px; }
+  .pd-pants { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; } .pd-pants.v { grid-template-columns: repeat(3, minmax(0, 170px)); }
+  .pd-pant { display: grid; gap: 4px; align-content: start; } .pd-pant > b { font-size: 13px; margin-top: 4px; } .pd-pant > small { color: var(--mut); font-size: 12px; }
+  .pd-pant.sin { opacity: .7; }
+  .pd-boton { font-size: 11.5px; color: #c9cede; background: var(--bg-2); border-radius: 8px; padding: 6px 8px; line-height: 1.4; }
+  .pd { padding-bottom: 0; }
+  .pd-pie { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; position: sticky; bottom: 0; background: var(--bg-2); padding: 12px 0 16px; border-top: 1px solid var(--line); margin-top: -2px; z-index: 2; }
+  .pd-res { color: var(--mut); font-size: 12.5px; margin-left: 6px; }
+  .paq-uso { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin: 0 0 14px; padding: 12px 14px; border-radius: 12px;
+    background: color-mix(in srgb, var(--acc) 12%, var(--card)); border: 1px solid color-mix(in srgb, var(--acc) 45%, transparent); }
+  .pant-diseno { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 0 0 12px; } .pant-diseno:empty { display: none; }
+  .seg { display: inline-flex; background: var(--bg); border: 1px solid var(--line-2); border-radius: 9px; padding: 3px; }
+  .seg button { border: 0; background: none; color: var(--mut); padding: 6px 12px; border-radius: 6px; font-weight: 600; }
+  .seg button.on { background: var(--card-2); color: var(--txt); }
+  .road { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .road .card b { display: block; margin-bottom: 4px; } .road .card span { color: var(--mut); font-size: 13px; }
+
+  /* ---------- vista previa de un módulo ---------- */
+  .mod .pv { cursor: pointer; }
+  .mod .pv .ver { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(8, 9, 13, .55); opacity: 0; transition: opacity .15s; font-weight: 700; }
+  .mod .pv:hover .ver { opacity: 1; }
+  .velo { position: fixed; inset: 0; background: rgba(5, 6, 9, .72); backdrop-filter: blur(4px); display: none; place-items: center; z-index: 8; padding: 24px; }
+  .velo.on { display: grid; }
+  .ficha { width: min(1040px, 100%); max-height: calc(100vh - 48px); overflow: auto; background: var(--bg-2); border: 1px solid var(--line-2); border-radius: 16px; box-shadow: 0 30px 80px rgba(0, 0, 0, .5); }
+  .ficha .esc { position: relative; aspect-ratio: 16 / 9; background: radial-gradient(ellipse at 72% 38%, rgba(255, 170, 80, .28), transparent 50%), radial-gradient(ellipse at 22% 82%, rgba(60, 120, 210, .42), transparent 55%), linear-gradient(160deg, #3a4a5e, #1a212c 55%, #2a2134); overflow: hidden; border-radius: 16px 16px 0 0; }
+  .ficha .esc iframe { position: absolute; border: 0; background: transparent; transform-origin: 0 0; }
+  .ficha .esc .nota { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; bottom: 10px; background: rgba(8, 9, 13, .75); padding: 5px 10px; border-radius: 8px; font-size: 12px; color: #cfd3dc; }
+  .ficha .esc.plano { aspect-ratio: auto; height: 190px; display: grid; place-items: center; background: var(--pv, linear-gradient(135deg, #2a2f3d, #171a22)); font-size: 64px; }
+  .ficha .cuerpo { padding: 18px 22px 20px; display: grid; grid-template-columns: 1fr 300px; gap: 22px; }
+  .ficha h3 { margin: 4px 0 6px; font-size: 20px; }
+  .ficha .ds { color: #b5bac7; margin: 0 0 12px; }
+  .ficha .info { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: grid; gap: 10px; align-content: start; }
+  .ficha .info b { display: block; font-size: 11.5px; color: var(--mut); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 2px; }
+  .ficha .info span { font-size: 13px; }
+  .ficha .snds { display: grid; gap: 6px; margin-top: 4px; }
+  .ficha .snds button { display: flex; align-items: center; gap: 10px; text-align: left; background: var(--card); border: 1px solid var(--line); color: var(--txt); border-radius: 9px; padding: 8px 12px; cursor: pointer; font: inherit; }
+  .ficha .snds button:hover { border-color: var(--acc); }
+  .ficha .acc { display: flex; gap: 8px; margin-top: 6px; }
+  [hidden] { display: none !important; }
+  /* ---------- lector de chat ---------- */
+  .lec-head { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+  .lec-head .tx { flex: 1; }
+  .lec-head .tx h1 { margin: 0; } .lec-head .tx p { margin: 2px 0 0; color: var(--mut); }
+  .interruptor { position: relative; width: 52px; height: 30px; border-radius: 99px; background: var(--card-2); border: 1px solid var(--line-2); cursor: pointer; transition: background .2s; flex: none; }
+  .interruptor::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #9aa0ae; transition: transform .2s var(--ease), background .2s; }
+  .interruptor.on { background: var(--acc); border-color: var(--acc); } .interruptor.on::after { transform: translateX(22px); background: #fff; }
+  .ahora { display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: center; }
+  .ahora .leyendo { font-size: 15px; } .ahora .leyendo small { display: block; color: var(--mut); font-size: 12px; margin-top: 2px; }
+  .ahora .botones { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .btn.activo { background: rgba(248, 113, 113, .15); border-color: var(--bad); color: var(--bad); }
+  .probar { display: grid; grid-template-columns: 1fr 180px auto auto; gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .lec select, .lec input[type=number], .lec textarea, .lec input[type=password] { background: var(--bg); border: 1px solid var(--line-2); color: var(--txt); padding: 8px 10px; border-radius: 9px; font: inherit; }
+  .lec select:focus, .lec textarea:focus, .lec input:focus { outline: none; border-color: var(--acc); }
+  .lec input[type=number] { width: 90px; } .lec textarea { width: 100%; min-height: 64px; resize: vertical; }
+  .lec input[type=checkbox] { width: 17px; height: 17px; accent-color: var(--acc); }
+  .lec input[type=range] { accent-color: var(--acc); width: 140px; }
+  .lec .set .ctl { display: flex; align-items: center; gap: 8px; }
+  .lec .set output { color: var(--mut); min-width: 38px; text-align: right; font-variant-numeric: tabular-nums; }
+  .voces { display: grid; gap: 10px; }
+  .voz { display: grid; grid-template-columns: 150px 150px 1fr 130px 150px auto; gap: 8px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+  .voz .nombre { display: grid; gap: 4px; } .voz .nombre input { padding: 6px 9px; }
+  .voz .cmd { font: 12px Consolas, monospace; color: var(--acc-2); }
+  .voz select, .voz input { width: 100%; min-width: 0; }
+  .voz .vel { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--mut); } .voz .vel input { width: 90px; }
+  .voz .acc { display: flex; gap: 6px; }
+  .voz .btn { padding: 7px 10px; }
+  .voz-head { display: grid; grid-template-columns: 150px 150px 1fr 130px 150px auto; gap: 8px; padding: 0 13px 4px; color: var(--mut-2); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
+  .lec details.card summary { cursor: pointer; font-weight: 700; }
+  .lec details.card[open] summary { margin-bottom: 6px; }
+  .aviso-inst { display: flex; align-items: center; gap: 16px; border-color: rgba(124, 92, 255, .45); background: linear-gradient(135deg, rgba(124, 92, 255, .12), var(--card)); margin-bottom: 18px; }
+  .aviso-inst .tx { flex: 1; } .aviso-inst .tx span { color: var(--mut); display: block; font-size: 13px; }
+  .lec-err { color: var(--warn); font-size: 12.5px; margin-top: 8px; }
+  /* ---------- recompensas ---------- */
+  .rec .seg button { white-space: nowrap; }
+  .reglas { display: grid; gap: 10px; }
+  .regla { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: grid; gap: 10px; }
+  .regla.off { opacity: .55; }
+  .regla .fila { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .regla .fila > span.lb { color: var(--mut); font-size: 12px; }
+  .regla .fila.dos { padding-top: 10px; border-top: 1px dashed var(--line); }
+  .regla input[type=text] { background: var(--bg); border: 1px solid var(--line-2); color: var(--txt); padding: 8px 10px; border-radius: 9px; font: inherit; }
+  .regla .cuando { font-weight: 700; }
+  .cinta-reg { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 8px; scrollbar-width: thin; }
+  .cinta-reg .rg { flex: 0 0 96px; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 6px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); color: var(--txt); cursor: pointer; font: inherit; }
+  .cinta-reg .rg:hover { border-color: var(--line-2); }
+  .cinta-reg .rg.on { border-color: var(--acc); background: rgba(124, 92, 255, .14); box-shadow: 0 0 0 1px var(--acc); }
+  .cinta-reg .rg .ic { width: 44px; height: 44px; display: grid; place-items: center; font-size: 30px; line-height: 1; }
+  .cinta-reg .rg .ic img { max-width: 44px; max-height: 44px; }
+  .cinta-reg .rg b { font-size: 12px; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cinta-reg .rg small { font-size: 11px; color: var(--mut); }
+  .regla .elegido { font-weight: 700; color: var(--acc-2); }
+  .nota-cinta { margin: -4px 0 0; color: var(--mut-2); font-size: 11.5px; }
+  .buscar-reg { display: flex; align-items: center; gap: 8px; } .buscar-reg input { width: 380px; } .buscar-reg .nota-cinta { margin: 0; }
+  .regla .temp { margin-left: auto; }
+  .regla .tag-t { font-size: 12px; padding: 3px 8px; border-radius: 99px; background: rgba(255, 140, 66, .15); color: #ffb37a; }
+  .regla .mini { width: 40px; height: 40px; border-radius: 8px; object-fit: contain; background: var(--bg); border: 1px solid var(--line); }
+  .galeria { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 0; }
+  .galeria .it { position: relative; width: 84px; height: 84px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); display: grid; place-items: center; }
+  .galeria .it img { max-width: 76px; max-height: 76px; }
+  .galeria .it button { position: absolute; top: 3px; right: 3px; border: 0; background: rgba(0,0,0,.6); color: #fff; border-radius: 6px; cursor: pointer; font-size: 11px; padding: 2px 5px; }
+  .rec .vacio, .rec .nota { color: var(--mut); font-size: 13px; }
+  .rec .nota code { font-size: 12px; color: var(--acc-2); }
+  /* ---------- directo ---------- */
+  .pants { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .pant { display: grid; gap: 7px; padding: 12px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); }
+  .pant.on { border-color: var(--acc); box-shadow: 0 0 0 1px var(--acc); }
+  .pant select { width: 100%; }
+  .dir .bot { display: flex; gap: 18px; align-items: center; } .dir .bot .tx { flex: 1; } .dir .bot p { color: var(--mut); margin: 6px 0 10px; font-size: 13px; }
+  .dir .bot code { color: var(--acc-2); font-size: 13px; }
+  .dir .qr svg { width: 150px; height: 150px; border-radius: 10px; display: block; }
+  /* QR, IP y PIN difuminados: no se ven en el directo si enseñas la app. Clic para verlos (se tapan solos a los 30 s) */
+  .secreto { filter: blur(9px); cursor: pointer; transition: filter .25s; user-select: none; }
+  .ver .secreto { filter: none; user-select: text; }
+  .dir .qrw { position: relative; cursor: pointer; } .dir .qrw .mira { position: absolute; inset: 0; display: grid; place-items: center; font-size: 13.5px; font-weight: 650;
+    color: #fff; text-shadow: 0 1px 6px #000, 0 0 2px #000; pointer-events: none; }
+  .dir .bot.ver .qrw .mira { display: none; }
+  .dir .pinl { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 13px; color: var(--mut); flex-wrap: wrap; }
+  .dir .pinl b.secreto, .dir .pinl b { color: var(--txt); font-size: 17px; letter-spacing: .25em; font-family: ui-monospace, Consolas, monospace; }
+  .dir .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 6px; }
+  .dir .lb { display: block; color: var(--mut); font-size: 12px; font-weight: 700; margin-bottom: 6px; }
+  .cfila { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px; background: var(--bg); margin-bottom: 4px; font-size: 13.5px; }
+  .cfila .sp { flex: 1; } .cfila .btn { padding: 3px 8px; } .cfila small { color: var(--mut); } .cfila .pos { font-weight: 800; color: var(--acc-2); min-width: 16px; }
+  .lista-cola { max-height: 260px; overflow: auto; }
+  .dir .cifras { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .dir .cifra { padding: 10px 12px; border-radius: 10px; background: var(--bg); } .dir .cifra b { display: block; font-size: 22px; } .dir .cifra span { color: var(--mut); font-size: 12.5px; }
+  .res-plat { display: grid; gap: 4px; margin: 12px 0; font-size: 13px; color: var(--mut); } .res-plat b { color: var(--txt); margin-right: 6px; }
+  .res-hist { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+  /* ---------- editor de la botonera ---------- */
+  .bed-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; } .bed-bar .tx { flex: 1; } .bed-bar .tx span { display: block; color: var(--mut); font-size: 13px; }
+  .bgrupo { margin-bottom: 10px; } .bgrupo .lb { display: block; color: var(--mut); font-size: 12px; font-weight: 700; margin-bottom: 6px; }
+  .btiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+  .btile { display: grid; justify-items: center; gap: 2px; padding: 10px 8px; border-radius: 12px; background: var(--bg); border: 1px solid var(--c, var(--line)); color: var(--txt); font: inherit; cursor: pointer; text-align: center; }
+  .btile[style*="--c"] { background: color-mix(in srgb, var(--c) 16%, var(--bg)); }
+  .btile:hover { border-color: var(--line-2); } .btile.sel { box-shadow: 0 0 0 2px var(--acc); }
+  .btile.oculto { opacity: .45; } .btile .e { font-size: 22px; line-height: 1.2; } .btile b { font-size: 13px; }
+  .btile small { color: var(--mut); font-size: 11px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .bed { margin-top: 12px; padding: 14px; border-radius: 12px; border: 1px solid var(--acc); background: rgba(124, 92, 255, .06); }
+  .bed-cab { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; } .bed-cab .e { font-size: 24px; } .bed-cab b { font-size: 16px; } .bed-cab .sp { flex: 1; } .bed-cab .btn { padding: 6px 10px; }
+  .bed h3 { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--mut); margin: 14px 0 8px; }
+  .bed-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px 14px; }
+  .bed-grid > label { display: grid; gap: 5px; font-size: 12.5px; color: var(--mut); } .bed-grid .ancho { grid-column: 1 / -1; }
+  .bed-grid select, .bed-grid input[type=number] { width: 100%; }
+  .bed .fila { display: flex; align-items: center; gap: 8px; } .bed .fila select { flex: 1; min-width: 0; } .bed .fila .btn { padding: 6px 10px; }
+  .bed .chk { display: flex !important; align-items: center; gap: 7px; color: var(--txt); font-size: 13px; }
+  .bed input[type=color] { width: 44px; height: 34px; padding: 2px; border-radius: 8px; border: 1px solid var(--line-2); background: var(--bg); }
+  /* ---------- encuestas y sorteos ---------- */
+  .din .vacio, .din .nota { color: var(--mut); font-size: 13px; } .din .nota code { font-size: 12px; color: var(--acc-2); }
+  .din .set .tx { flex: 1; } .din .set .tx span { display: block; color: var(--mut); font-size: 13px; }
+  .din-op { display: flex; align-items: center; gap: 8px; } .din-op .n { min-width: 30px; font-weight: 800; color: var(--acc-2); } .din-op .btn { padding: 6px 9px; }
+  .din-bts { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 0 4px; }
+  .din-vivo { margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--line); display: grid; gap: 7px; }
+  .din-estado { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; } .din-estado b { font-size: 15px; }
+  .din-estado .tag { font-size: 12px; padding: 3px 9px; border-radius: 99px; background: var(--card-2); color: var(--mut); }
+  .din-estado .tag.vivo { background: rgba(255, 77, 109, .15); color: #ff8fa3; }
+  .din-estado .reloj { font-variant-numeric: tabular-nums; color: var(--mut); font-size: 13px; } .din-estado .tot { margin-left: auto; color: var(--mut); font-size: 13px; }
+  .din-barra { position: relative; display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 9px; background: var(--bg); overflow: hidden; }
+  .din-barra > i { position: absolute; inset: 0 auto 0 0; background: rgba(124, 92, 255, .28); transition: width .5s var(--ease); }
+  .din-barra > :not(i) { position: relative; } .din-barra .n { font-weight: 800; color: var(--acc-2); } .din-barra .t { flex: 1; font-weight: 600; }
+  .din-barra small { color: var(--mut); min-width: 34px; text-align: right; font-variant-numeric: tabular-nums; }
+  .din-barra.gana { box-shadow: inset 0 0 0 2px #f5c451; } .din-barra.gana > i { background: rgba(245, 196, 81, .3); }
+  .din-barra .pl { display: flex; gap: 4px; } .din-barra .pl span { font-size: 11px; }
+  .pl-tiktok { color: #ff4d8d; } .pl-kick { color: #53fc18; } .pl-twitch { color: #b48cff; } .pl-youtube { color: #ff5b5b; }
+  .din-gente { display: flex; flex-wrap: wrap; gap: 6px; max-height: 180px; overflow: auto; }
+  .din-gente > span { font-size: 12.5px; padding: 3px 9px; border-radius: 99px; background: var(--bg); border: 1px solid var(--line); }
+  .din-gan { padding: 12px 14px; border-radius: 10px; background: rgba(245, 196, 81, .1); border: 1px solid rgba(245, 196, 81, .4); display: grid; gap: 6px; }
+  .din-gan > span { font-size: 12px; color: #f5c451; font-weight: 700; } .din-gan > b { font-size: 20px; }
+  .din-gan .msgs { display: grid; gap: 3px; font-size: 13px; }
+  .toast { position: fixed; bottom: 22px; left: 50%; transform: translate(-50%, 20px); background: #1f2330; border: 1px solid var(--line-2); padding: 10px 16px; border-radius: 10px; opacity: 0; transition: .3s var(--ease); pointer-events: none; font-weight: 600; z-index: 9; }
+  .toast.on { opacity: 1; transform: translate(-50%, 0); }
+.guias { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; } .guias .gt { color: var(--mut); font-size: 12.5px; } .guias .btn { padding: 5px 12px; }
+.guia { border: 1px solid var(--line-2, #2a2e3a); border-radius: 12px; padding: 10px 14px; background: rgba(255, 255, 255, .02); }
+.guia[open] { border-color: rgba(91, 141, 255, .45); background: rgba(91, 141, 255, .05); }
+.guia summary { font-size: 13px; } .guia .gi { color: var(--mut); font-size: 12.5px; margin: 8px 0; }
+.guia ol li { margin-bottom: 8px; color: var(--txt, #e8e9ee); } .guia ol .btn { margin-top: 5px; padding: 4px 12px; font-size: 12.5px; }
+.falla { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: rgba(0, 0, 0, .2); font-size: 12.5px; }
+.falla dl { margin: 6px 0 0; display: grid; grid-template-columns: max-content 1fr; gap: 5px 12px; } .falla dt { color: #ffb4b4; font-weight: 600; } .falla dd { margin: 0; color: var(--mut); }
+#kcOk.si { color: #7ee2a0; font-weight: 600; } #kcOk.no { color: #ffb4b4; }
+.guiaYT { color: var(--mut); font-size: 12.5px; } .guiaYT summary { cursor: pointer; color: var(--txt, #e8e9ee); } .guiaYT ol { margin: 8px 0 6px; padding-left: 20px; line-height: 1.6; } .guiaYT p { margin: 0; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand"><div class="logo" role="img" aria-label="AlAire"></div><div><b>Al<span class="aire">Aire</span></b><small id="verApp">beta</small></div></div>
+    <nav id="nav">
+      <button data-p="inicio" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Inicio</button>
+      <button data-p="panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Multichat</button>
+      <button data-p="overlays"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 21h10M7 9h5M7 13h8"/></svg>Overlays</button>
+      <button data-p="alertas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>Alertas</button>
+      <button data-p="bots"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M9.5 16.5h5M2 13v3M22 13v3"/></svg>Bots</button>
+      <button data-p="recompensas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="8" width="18" height="5" rx="1"/><path d="M5 13v8h14v-8M12 8v13M12 8c-1.5-4-6-4-6-1.5S10 8 12 8zM12 8c1.5-4 6-4 6-1.5S14 8 12 8z"/></svg>Recompensas</button>
+      <button data-p="directo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg>Directo</button>
+      <button data-p="dinamicas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>Encuestas</button>
+      <button data-p="modulos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/></svg>Módulos <span class="count" id="nInst">0</span></button>
+      <button data-p="ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Ajustes</button>
+    </nav>
+    <div class="side-foot">
+      <button class="act" id="actCard" hidden onclick="verActualizacion()"><b id="actTit">✨ Versión nueva</b><span id="actSub">Pulsa para ver qué trae</span><i id="actBarra"></i></button>
+      <a class="apoyo" id="apoyo" target="_blank" rel="noopener" hidden><b>❤️ Apoya el proyecto</b><span>La app es gratis gracias a tus donaciones</span></a>
+      <div class="live-dot"><i></i><span id="host">Overlays activos</span></div>
+    </div>
+  </aside>
+
+  <main>
+    <!-- INICIO -->
+    <section class="page on" id="p-inicio">
+      <h1>Hola 👋</h1>
+      <p class="sub">Conecta tus plataformas y pega el enlace «Todo en uno» en OBS. Lo demás se cambia desde aquí.</p>
+      <div class="grid4" id="plats"></div>
+
+      <div class="two" style="margin-top:12px">
+        <div class="card goal">
+          <div class="t"><b id="gTitle">Meta</b><span><b id="gCur" style="font-size:16px">0</b> / <span id="gTar">0</span></span></div>
+          <div class="gbar"><i id="gTT" style="background:var(--tt);width:0"></i><i id="gKK" style="background:var(--kick);width:0"></i><i id="gTW" style="background:var(--twitch);width:0"></i><i id="gYT" style="background:var(--yt);width:0"></i></div>
+          <div class="legend"><span>TikTok <b id="gT">0</b></span><span>Kick <b id="gK">0</b></span><span>Twitch <b id="gW">0</b></span><span>YouTube <b id="gY">0</b></span><span style="margin-left:auto"><b id="gPct">0%</b></span></div>
+          <div class="quick">
+            <button class="btn" onclick="api('/api/test-alert',{})">🔔 Probar una alerta</button>
+          </div>
+        </div>
+        <div class="card">
+          <b>Enlaces para OBS / TikTok LIVE Studio</b>
+          <div class="link"><span class="lb">Horizontal · 1920×1080</span><code id="lH"></code><button class="btn" onclick="copiar('lH')">Copiar</button></div>
+          <div class="link"><span class="lb">Vertical · 1080×1920</span><code id="lV"></code><button class="btn" onclick="copiar('lV')">Copiar</button></div>
+          <p style="color:var(--mut);font-size:12.5px;margin:12px 0 0">Una sola fuente de navegador. Lo que actives en Overlays o en Módulos aparece solo.</p>
+        </div>
+      </div>
+
+      <h2>Conectar canales</h2>
+      <div class="card" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;align-items:end">
+        <label>TikTok<input type="text" id="cTT" placeholder="usuario (sin @)"></label>
+        <label>Kick<input type="text" id="cKK" placeholder="canal"></label>
+        <label>Twitch<input type="text" id="cTW" placeholder="canal"></label>
+        <label>YouTube<input type="text" id="cYT" placeholder="@canal o enlace del directo"></label>
+        <label>Clave de API de YouTube<input type="password" id="cYK" placeholder="AIza…" autocomplete="off"></label>
+        <button class="btn pri" onclick="conectar()">Conectar</button>
+        <div class="guias" style="grid-column:1/-1">
+          <span class="gt">❓ Ayuda para conectar:</span>
+          <button class="btn" onclick="abrirGuia('guiaYTk')">📺 YouTube</button>
+          <button class="btn" onclick="abrirGuia('guiaKK')">🟩 Kick</button>
+          <button class="btn" onclick="irBot('musica')">🎧 Spotify</button>
+          <span class="gt">TikTok y Twitch: solo tu usuario.</span>
+        </div>
+        <details class="guiaYT guia" id="guiaYTk" style="grid-column:1/-1">
+          <summary><b>📺 YouTube: conseguir tu clave de API</b> · gratis, unos 3 minutos, una sola vez</summary>
+          <p class="gi">YouTube no deja leer el chat sin una «clave» tuya de Google. Es gratis y no hace falta tarjeta.</p>
+          <ol>
+            <li>Crea un proyecto en Google Cloud con tu cuenta de Google. Ponle el nombre que quieras y pulsa <b>Crear</b>.<br>
+              <button class="btn" onclick="abrirWeb('https://console.cloud.google.com/projectcreate')">↗ Crear el proyecto</button></li>
+            <li>Activa la API de YouTube: comprueba que arriba está elegido tu proyecto y pulsa <b>Habilitar</b>.<br>
+              <button class="btn" onclick="abrirWeb('https://console.cloud.google.com/apis/library/youtube.googleapis.com')">↗ Abrir YouTube Data API v3</button></li>
+            <li>Crea la clave: <b>+ Crear credenciales</b> → <b>Clave de API</b>. Cópiala (empieza por «AIza»).<br>
+              <button class="btn" onclick="abrirWeb('https://console.cloud.google.com/apis/credentials')">↗ Abrir Credenciales</button></li>
+            <li>Pégala arriba, en <b>Clave de API de YouTube</b>; en <b>YouTube</b> pon tu <b>@canal</b> y pulsa <b>Conectar</b>.</li>
+          </ol>
+          <p class="gi">Opcional: en la clave, «Restricciones de API» → solo <b>YouTube Data API v3</b>. La clave se queda en este PC: no va a los overlays ni al móvil.
+            Google da un cupo gratis al día que llega para unas 4 horas de directo; si se acerca al límite, el chat va un poco más lento en vez de cortarse. <span id="cuotaYT"></span></p>
+          <div class="falla"><b>¿No funciona? Mira lo que pone en la tarjeta de YouTube:</b>
+            <dl>
+              <dt>«falta la clave de API»</dt><dd>Pega la clave arriba y pulsa Conectar.</dd>
+              <dt>«la clave de API no es válida»</dt><dd>Cópiala otra vez entera desde Credenciales (sin espacios al principio ni al final).</dd>
+              <dt>«activa YouTube Data API v3…»</dt><dd>Te falta el paso 2, o lo hiciste en otro proyecto: mira qué proyecto está elegido arriba.</dd>
+              <dt>«la clave no tiene permiso»</dt><dd>En la clave, «Restricciones de API» tiene que incluir YouTube Data API v3. «Restricciones de aplicación»: déjalo en «Ninguna».</dd>
+              <dt>«ese canal no existe»</dt><dd>Escribe tu @canal tal cual sale en youtube.com/@tucanal, o pega el enlace de tu directo.</dd>
+              <dt>«no está en vivo»</dt><dd>Es normal antes de empezar: lo mira cada 2 minutos y se conecta solo cuando empiezas.</dd>
+              <dt>«límite diario… (vuelve mañana)»</dt><dd>Se acabó el cupo gratis de hoy. Se renueva cada día a medianoche de California (EE. UU.).</dd>
+            </dl>
+          </div>
+        </details>
+        <details class="guiaYT guia" id="guiaKK" style="grid-column:1/-1">
+          <summary><b>🟩 Kick: ¿pone «falta el ID del chat»?</b> · se arregla en 1 minuto, una sola vez</summary>
+          <p class="gi">A veces kick.com no deja a los programas pedir los datos de tu canal. El chat funciona igual si pones el número de tu chat:</p>
+          <ol>
+            <li>Escribe arriba tu canal de Kick y pulsa este botón (se abre en tu navegador; si sale «comprobando que eres humano», espera unos segundos):<br>
+              <button class="btn" onclick="abrirKickApi()">↗ Abrir los datos de <span id="kkApi">tu canal</span></button></li>
+            <li>Sale una página con mucho texto. Pulsa <b>Ctrl + A</b> y luego <b>Ctrl + C</b> para copiarlo todo.</li>
+            <li>Pégalo aquí (Ctrl + V): la app busca el número sola. Luego pulsa <b>Conectar</b>.<br>
+              <span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:4px"><input type="text" id="cKC" placeholder="pega aquí todo el texto, o solo el número" style="max-width:320px" oninput="pegarIdKick()" autocomplete="off"><span id="kcOk" class="gi"></span></span></li>
+          </ol>
+          <p class="gi">¿Prefieres buscarlo a mano? Pulsa Ctrl + F, busca <b>"chatroom":{"id":</b> y el número es el que va justo detrás.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- MULTICHAT (el panel de siempre) -->
+    <section class="page full" id="p-panel"><iframe data-src="/" title="Multichat"></iframe></section>
+    <!-- OVERLAYS (la herramienta de siempre) -->
+    <section class="page full" id="p-overlays"><iframe data-src="/overlays.html" title="Overlays"></iframe></section>
+
+    <!-- BOTS: ayudantes que trabajan solos en el directo (lector de chat, pedidos de música…) -->
+    <section class="page lec din" id="p-bots">
+      <div class="lec-head"><div class="tx"><h1>🤖 Bots</h1><p>Ayudantes que trabajan solos durante el directo. Elige uno para configurarlo.</p></div></div>
+      <div class="bots-sel" id="botsSel">
+        <button data-b="musica"><span class="ic">🎵</span><span class="tx"><b>Bot de música</b><small>El chat pide canciones con !play</small><i id="botEstMusica"></i></span></button>
+        <button data-b="lector"><span class="ic">🔊</span><span class="tx"><b>Lector de chat</b><small>Lee el chat en voz alta</small><i id="botEstLector"></i></span></button>
+      </div>
+      <div class="bot-pag" id="bot-musica" hidden>
+      <h2>🎵 Bot de música</h2>
+      <div class="card">
+        <div class="din-estado" id="pedEstado" style="margin-bottom:6px"></div>
+        <div class="set" id="sisSet" hidden style="padding-top:0"><div class="tx"><b>🎵 «Ahora suena» en tu directo · gratis</b><span>Enseña en el overlay de Música la canción que suena en este PC. Funciona con <b>Spotify gratis</b> (o Premium) sin conectar nada: solo ten abierta la app de Spotify. <i id="sisAhora" style="display:block;font-style:normal;margin-top:3px"></i></span></div>
+          <select id="sisModo" onchange="modoSistema(this.value)" style="max-width:220px"><option value="spotify">Solo Spotify</option><option value="todo">Cualquier música del PC</option><option value="no">Apagado</option></select></div>
+        <div id="spBloque" hidden>
+          <div id="spConectado" class="set" style="padding-top:0" hidden><div class="tx"><b>🟢 Spotify conectado</b><span>Ten Spotify abierto y sonando (en el PC o en el móvil): ahí entran los pedidos.</span></div><button class="btn" onclick="salirSpotify()">Desconectar</button></div>
+          <details id="spGuia" class="sp-guia">
+            <summary><b>Que el chat pida canciones con !play: conectar Spotify</b> · una sola vez, unos 5 minutos. Necesitas Spotify Premium.</summary>
+            <p class="nota" style="margin:8px 0 0">Spotify solo deja poner canciones en la cola desde otros programas con <b>Premium</b>, y desde 2026 también pide Premium para crear la app del paso 2. Para enseñar qué suena no hace falta: eso va solo (arriba).</p>
+            <ol>
+              <li>Abre el panel de desarrolladores de Spotify e inicia sesión con tu cuenta Premium.<br><button class="btn" onclick="window.open('https://developer.spotify.com/dashboard','_blank')">↗ Abrir developer.spotify.com</button></li>
+              <li>Pulsa <b>Create app</b>. Nombre y descripción: lo que quieras (por ejemplo «Mi AlAire»).</li>
+              <li>En <b>Redirect URIs</b> pega esta dirección exacta y pulsa <b>Add</b>:<br><code id="spVuelta"></code> <button class="btn" onclick="copiarVuelta()">📋 Copiar</button></li>
+              <li>En <b>Which API/SDKs are you planning to use?</b> marca <b>Web API</b>. Acepta las condiciones y pulsa <b>Save</b>.</li>
+              <li>Dentro de tu app, en <b>Settings</b>, copia el <b>Client ID</b> y pégalo aquí:<br>
+                <span style="display:flex;gap:6px;margin-top:4px"><input type="text" id="spClient" maxlength="40" placeholder="32 letras y números" style="max-width:300px;font-family:monospace"><button class="btn" onclick="guardarClient()">Guardar</button></span></li>
+              <li>Pulsa el botón y acepta en la página de Spotify que se abre:<br><button class="btn pri" id="spEntrar" onclick="entrarSpotify()">🎧 Iniciar sesión con Spotify</button></li>
+            </ol>
+            <p class="nota">No hace falta el «Client secret»: no lo copies ni se lo des a nadie. El permiso se guarda solo en este PC.</p>
+            <div class="falla"><b>¿No funciona? Mira lo que pone arriba en rojo:</b>
+              <dl>
+                <dt>«INVALID_CLIENT: Invalid redirect URI»</dt><dd>(sale en la página de Spotify) La dirección del paso 3 no está igual. En tu app: <b>Settings</b> → <b>Edit</b> → <b>Redirect URIs</b>, pégala con 📋 Copiar, <b>Add</b> y <b>Save</b>.</dd>
+                <dt>«INVALID_CLIENT: Invalid client»</dt><dd>El Client ID está mal copiado: cópialo otra vez (son 32 letras y números) y pulsa Guardar.</dd>
+                <dt>«…User Management…» (error 403)</dt><dd>En tu app: <b>Settings</b> → <b>User Management</b>, añade tu nombre y el correo de tu cuenta de Spotify, y vuelve a iniciar sesión.</dd>
+                <dt>«Tu cuenta de Spotify no es Premium»</dt><dd>Spotify solo deja poner canciones desde otros programas con Premium. Sin Premium, usa ytm-rs.</dd>
+                <dt>«Abre Spotify y dale play a algo»</dt><dd>Abre Spotify (PC o móvil), pon cualquier canción y vuelve a probar: los pedidos entran donde esté sonando.</dd>
+              </dl>
+            </div>
+          </details>
+        </div>
+        <div class="set" style="padding-top:0"><div class="tx"><b>Pedidos encendidos</b><span>El chat de todas tus plataformas pide canciones con <b>!play canción</b> y suenan en <span class="pedDonde" style="display:inline">ytm-rs</span>.</span></div><input type="checkbox" id="pedActivo" onchange="ajustesPedidos()"></div>
+        <div class="set"><div class="tx"><b>Comandos para pedir</b><span>Separados por comas.</span></div><input type="text" id="pedPlay" maxlength="60" style="max-width:180px" onchange="ajustesPedidos()"></div>
+        <div class="set"><div class="tx"><b>Saltar canción</b><span>Solo tú y tus moderadores, salvo que lo cambies abajo.</span></div><input type="text" id="pedSkip" maxlength="30" style="max-width:180px" onchange="ajustesPedidos()"></div>
+        <div class="set"><div class="tx"><b>Espera entre pedidos (segundos)</b><span>Por persona. Los moderadores no esperan.</span></div><input type="number" id="pedEspera" min="0" max="3600" onchange="ajustesPedidos()"></div>
+        <div class="set"><div class="tx"><b>Máximo por persona cada 15 min</b><span>0 = sin límite.</span></div><input type="number" id="pedPorPersona" min="0" max="50" onchange="ajustesPedidos()"></div>
+        <div class="set"><div class="tx"><b>Duración máxima (minutos)</b><span>Las canciones más largas no entran.</span></div><input type="number" id="pedDuracion" min="1" max="60" onchange="ajustesPedidos()"></div>
+        <div class="set"><div class="tx"><b>Cualquiera puede saltar</b><span>Si lo marcas, no solo los moderadores.</span></div><input type="checkbox" id="pedTodosSaltan" onchange="ajustesPedidos()"></div>
+        <div class="set"><div class="tx"><b>Bloqueados</b><span>Nombres que no pueden pedir, separados por comas.</span></div><input type="text" id="pedBloq" maxlength="2000" style="max-width:260px" onchange="ajustesPedidos()"></div>
+        <div class="set"><div class="tx"><b>Probar aquí</b><span>Escribe una canción y se pide como si la escribieras en el chat. Entra en tu cola de <span class="pedDonde" style="display:inline">ytm-rs</span> de verdad.</span></div>
+          <span style="display:flex;gap:6px"><input type="text" id="pedPrueba" maxlength="100" placeholder="bad bunny titi me pregunto" style="max-width:220px" onkeydown="event.key==='Enter'&&probarPedido()"><button class="btn pri" id="pedProbarBtn" onclick="probarPedido()">▶ Pedir</button></span></div>
+        <div class="din-vivo"><span class="lb">🎵 Últimos pedidos</span><div id="pedLista"></div></div>
+        <p class="nota" style="margin:10px 0 0">⚠ Poner música con derechos de autor en directo puede hacer que Kick, TikTok o Twitch te silencien o te den un aviso.</p>
+      </div>
+
+      </div>
+      <div class="bot-pag" id="bot-lector" hidden>
+      <div class="lec-head">
+        <div class="tx"><h1>🔊 Lector de chat</h1><p id="lecSub">Lee en voz alta los mensajes del chat en tu directo.</p></div>
+        <span id="lecTxtOn" style="color:var(--mut);font-weight:600">Apagado</span>
+        <div class="interruptor" id="lecOn" title="Encender / apagar el lector"></div>
+      </div>
+      <div class="card aviso-inst" id="lecInst" hidden>
+        <div class="tx"><b>Primero instala el Lector de chat</b><span>Es un complemento gratis de la tienda, con la voz de Windows o voces naturales.</span></div>
+        <button class="btn pri" onclick="instalar('lector-tts', this).then(cargarLector)">Instalar</button>
+      </div>
+
+      <div class="card">
+        <div class="ahora">
+          <div class="leyendo" id="lecAhora">Nada en cola</div>
+          <div class="botones">
+            <button class="btn" onclick="api('/api/lector/saltar')" title="Atajo: Ctrl + Alt + S">⏭ Saltar</button>
+            <button class="btn" id="lecMute" onclick="api('/api/lector/silenciar')" title="Atajo: Ctrl + Alt + M">🔇 Silenciar</button>
+          </div>
+        </div>
+        <div class="probar">
+          <input type="text" id="lecTexto" value="¡Hola chat! Así sueno en el directo." maxlength="200">
+          <select id="lecVozPrueba"></select>
+          <button class="btn" onclick="probarVoz()">▶ Escuchar aquí</button>
+          <button class="btn" onclick="probarDirecto()" title="Lo lee en OBS / TikTok como si lo escribiera alguien del chat">📡 Probar en el directo</button>
+        </div>
+        <div class="lec-err" id="lecErr" hidden></div>
+      </div>
+
+      <h2>Qué lee</h2>
+      <div class="card">
+        <div class="set"><div class="tx"><b>Mensajes</b><span id="lecModoTx"></span></div>
+          <div class="seg" id="lecModo"><button data-v="comando">Solo con comando</button><button data-v="todo">Todo el chat</button><button data-v="donaciones">Solo donaciones</button></div></div>
+        <div class="set" id="lecCmdRow"><div class="tx"><b>Comando</b><span>Para elegir voz: <code id="lecEj">!tts ardilla hola</code></span></div><input type="text" id="lecCmd" style="width:120px" maxlength="16"></div>
+        <div class="set"><div class="tx"><b>Plataformas</b><span>De dónde se leen los mensajes.</span></div>
+          <div class="ctl"><label><input type="checkbox" id="lecTT"> TikTok</label> &nbsp; <label><input type="checkbox" id="lecKK"> Kick</label> &nbsp; <label><input type="checkbox" id="lecTW"> Twitch</label> &nbsp; <label><input type="checkbox" id="lecYT"> YouTube</label></div></div>
+        <div class="set"><div class="tx"><b>Donaciones con mensaje</b><span>Las lee siempre, con su propia voz, aunque no usen el comando.</span></div><input type="checkbox" id="lecDon"></div>
+        <div class="set"><div class="tx"><b>Decir quién lo escribe</b><span>«Pablo dice: …»</span></div><input type="checkbox" id="lecNombre"></div>
+      </div>
+
+      <h2>Voces</h2>
+      <div class="card" style="margin-bottom:10px">
+        <div class="set"><div class="tx"><b>Voz normal</b><span>La que se usa si no eligen ninguna.</span></div><select id="lecVozDef"></select></div>
+        <div class="set"><div class="tx"><b>Voz de las donaciones</b></div><select id="lecVozDon"></select></div>
+      </div>
+      <div class="voz-head"><span>Nombre en el chat</span><span>Motor</span><span>Voz</span><span>Efecto</span><span>Velocidad</span><span></span></div>
+      <div class="voces" id="lecVoces"></div>
+      <div style="margin-top:10px"><button class="btn" onclick="nuevaVoz()">＋ Añadir voz</button></div>
+
+      <h2>Filtros</h2>
+      <div class="card">
+        <div class="set"><div class="tx"><b>Volumen</b></div><div class="ctl"><input type="range" id="lecVol" min="0" max="1" step="0.05"><output id="lecVolO"></output></div></div>
+        <div class="set"><div class="tx"><b>Largo máximo</b><span>Los mensajes más largos se cortan.</span></div><div class="ctl"><input type="number" id="lecMax" min="20" max="400"> letras</div></div>
+        <div class="set"><div class="tx"><b>Espera por persona</b><span>Para que nadie acapare el lector.</span></div><div class="ctl"><input type="number" id="lecEspera" min="0" max="300"> s</div></div>
+        <div class="set"><div class="tx"><b>Cola máxima</b><span>Si hay más mensajes esperando, los nuevos se ignoran.</span></div><div class="ctl"><input type="number" id="lecCola" min="1" max="30"> mensajes</div></div>
+        <div class="set"><div class="tx"><b>Saltar mensajes con enlaces</b></div><input type="checkbox" id="lecLinks"></div>
+        <div class="set" style="display:block"><div class="tx" style="margin-bottom:8px"><b>Palabras prohibidas</b><span>Separadas por comas. Si un mensaje o un nombre las lleva, no se lee.</span></div><textarea id="lecProh" placeholder="palabra1, palabra2"></textarea></div>
+      </div>
+      </div>
+    </section>
+
+    <!-- ALERTAS: el diseño de cada aviso -->
+    <section class="page lec al" id="p-alertas">
+      <div class="lec-head"><div class="tx"><h1>🔔 Alertas</h1><p>Cómo se ve y cómo suena cada aviso: seguidores, donaciones, subs, raids y canjes. Se cambia en vivo en OBS y TikTok LIVE Studio.</p></div>
+        <span id="alGuardado" class="al-guardado"></span></div>
+      <div class="al-tipos" id="alTipos"></div>
+      <div class="al-grid">
+        <div class="card al-ed" id="alEd"></div>
+        <div class="al-vista-col">
+          <div class="card al-vista">
+            <div class="al-vista-bar"><b>Así se ve</b><span class="seg" id="alFondoVista"><button data-v="oscuro" class="on">Oscuro</button><button data-v="claro">Claro</button><button data-v="cuadros">Transparente</button></span></div>
+            <div class="al-marco" id="alMarco"><iframe id="alFrame" title="Vista previa de la alerta"></iframe></div>
+            <div class="al-vista-bot"><button class="btn" onclick="alSonar()">🔈 Escuchar</button><button class="btn pri" onclick="alProbarDirecto()" title="Sale en OBS / TikTok LIVE Studio con sonido (no cuenta para la meta)">🔔 Probar en el directo</button></div>
+          </div>
+          <div class="card al-tema">
+            <div class="al-vista-bar"><b>🎨 Tema y letra de las alertas</b></div>
+            <div class="al-temas" id="alTemas"></div>
+            <div class="set"><div class="tx"><b>Letra</b></div><select id="alFuente"></select></div>
+            <div class="set"><div class="tx"><b>Letra de los títulos</b></div><select id="alFuenteT"></select></div>
+            <p class="nota" style="margin:4px 0 0">Los colores y la letra de cada tema también se cambian en <a href="#" onclick="ir('overlays');return false">Overlays</a>, debajo de los temas. Tus letras se suben ahí.</p>
+          </div>
+          <div class="card">
+            <div class="set" style="padding-top:0"><div class="tx"><b>Donación mínima (puntos)</b><span>Las más pequeñas no salen. 0 = todas.</span></div><input type="number" id="alMin" min="0" style="max-width:110px"></div>
+            <div class="set"><div class="tx"><b>«Donación grande» desde (puntos)</b><span>Desde aquí usa el diseño de Donación grande.</span></div><input type="number" id="alGrande" min="1" style="max-width:110px"></div>
+          </div>
+          <p class="nota">Si haces la alerta muy grande, se encoge sola para caber en su recuadro. Para que salga más grande de verdad, agranda el recuadro de Alertas en <a href="#" onclick="ir('overlays');return false">Overlays</a>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- RECOMPENSAS -->
+    <section class="page lec rec" id="p-recompensas">
+      <div class="lec-head"><div class="tx"><h1>🎁 Recompensas</h1><p>Un sonido, una imagen o un efecto propio para cada regalo, sub o canje de puntos.</p></div></div>
+
+      <h2>Especial de temporada</h2>
+      <div class="card">
+        <div class="set" style="padding-top:0"><div class="tx"><b>¿Hay un especial hoy?</b><span id="recEspTx">Enciende uno y sus recompensas van primero. Al acabar, ponlo en «Ninguno» y vuelven las de siempre.</span></div>
+          <div class="seg" id="recEsp"></div></div>
+        <div id="recIdeas" hidden style="display:flex;align-items:center;gap:12px;padding-top:12px;border-top:1px solid var(--line)">
+          <span style="flex:1;color:var(--mut);font-size:13px" id="recIdeasTx"></span><button class="btn pri" onclick="cargarIdeas()">✨ Añadir ideas</button></div>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:10px;margin:26px 0 10px">
+        <h2 style="margin:0;flex:1">Tus recompensas</h2>
+        <select id="recFiltro"><option value="">Todas</option></select>
+        <button class="btn pri" onclick="nuevaRegla()">＋ Nueva recompensa</button>
+      </div>
+      <div class="reglas" id="recLista"></div>
+      <p id="recVacio" class="vacio" hidden>Todavía no hay ninguna. Pulsa <b>＋ Nueva recompensa</b>, o enciende un especial y pulsa <b>✨ Añadir ideas</b>.</p>
+
+      <h2>Tus imágenes y sonidos</h2>
+      <div class="card">
+        <div class="set" style="padding-top:0"><div class="tx"><b>Imágenes y GIFs</b><span>png, jpg, gif o webp. Salen en la alerta o a pantalla completa.</span></div>
+          <label class="btn">⬆ Subir imagen<input type="file" id="recImgF" accept=".png,.jpg,.jpeg,.gif,.webp,image/*" multiple hidden></label></div>
+        <div class="galeria" id="recGaleria"></div>
+        <div class="set"><div class="tx"><b>Sonidos</b><span>mp3, ogg o wav. Los mismos que en la página Alertas.</span></div>
+          <label class="btn">⬆ Subir sonido<input type="file" id="recSndF" accept=".mp3,.ogg,.wav,.m4a,.aac,.webm,.opus,audio/*" multiple hidden></label></div>
+      </div>
+      <p class="nota">Los efectos ya van dentro del overlay «Todo en uno». Si en OBS usas las alertas sueltas, añade también esta fuente de navegador encima de todo (1920 × 1080) y marca «Controlar audio a través de OBS»:<br><code id="recLink"></code> <button class="btn" style="padding:3px 10px" onclick="copiar('recLink')">Copiar</button></p>
+    </section>
+
+    <!-- DIRECTO: pantallas, cola, resumen y botonera -->
+    <section class="page lec din dir" id="p-directo">
+      <div class="lec-head"><div class="tx"><h1>🎬 Directo</h1><p>Pantallas de pausa, partidas con viewers, el resumen de cada directo y una botonera en el móvil.</p></div></div>
+
+      <h2>Pantallas</h2>
+      <div class="card">
+        <p class="nota" style="margin:0 0 12px">Tapan todo el directo con una pantalla bonita: título, cuenta atrás, tu chat en vivo y tus redes. «Fin del directo» enseña también el resumen.</p>
+        <div class="pant-diseno" id="pantDiseno"></div>
+        <div class="pants" id="pantCards"></div>
+        <div class="din-vivo" id="pantVivo" hidden><div class="din-estado"><b id="pantVivoTx"></b><span class="reloj" id="pantReloj"></span>
+          <span class="sp" style="flex:1"></span>
+          <button class="btn" onclick="api('/api/pantalla/tiempo',{minutos:1})">+1 min</button><button class="btn" onclick="api('/api/pantalla/tiempo',{minutos:5})">+5 min</button>
+          <button class="btn danger" onclick="api('/api/pantalla/quitar')">✕ Quitar pantalla</button></div></div>
+      </div>
+
+      <h2>Botonera en el móvil</h2>
+      <div class="card bot">
+        <div class="qrw" onclick="verSecretos(this)" title="Clic para ver"><div id="botQR" class="qr secreto"></div><span class="mira">👁 Clic para ver</span></div>
+        <div class="tx"><b>Escanea con el móvil</b> (tiene que estar en la misma WiFi que este PC).
+          <p>Botones grandes para poner las pantallas, lanzar confeti, sustos y sonidos, pasar la cola o saltar el lector… sin salir del juego.</p>
+          <code id="botUrl" class="secreto" onclick="verSecretos(this)" title="Clic para ver"></code> <a class="btn" href="/botonera.html" target="_blank" style="padding:4px 10px">Abrir aquí</a>
+          <div class="pinl">🔒 PIN para entrar desde el móvil (solo la primera vez): <b id="botPin" class="secreto" onclick="verSecretos(this)" title="Clic para ver">0000</b>
+            <button class="btn" style="padding:4px 10px" onclick="verSecretos(this)">👁 Mostrar</button>
+            <button class="btn" style="padding:4px 10px" onclick="nuevoPin()" title="Los móviles que ya entraron tendrán que ponerlo otra vez">↻ Cambiar PIN</button></div></div>
+      </div>
+      <div class="card" style="margin-top:10px">
+        <div class="bed-bar"><div class="tx"><b>Tus botones</b><span>Toca uno para cambiarlo. Cada botón puede hacer varias cosas a la vez: efecto, sonido, imagen o GIF, texto en grande, poner una pantalla, sacar la cola…</span></div>
+          <button class="btn" onclick="restaurarBotones()">↺ Los de serie</button><button class="btn" onclick="nuevoBoton()">＋ Nuevo botón</button><button class="btn pri" id="botGuardar" onclick="guardarBotones()" disabled>✓ Guardado</button></div>
+        <div id="botLista"></div>
+        <div id="botEd" class="bed" hidden></div>
+      </div>
+
+      <h2>Partidas con viewers</h2>
+      <div class="card">
+        <div class="set" style="padding-top:0"><div class="tx"><b>Comando para apuntarse</b><span>Con «!salir» se quitan de la cola.</span></div><input type="text" id="colCmd" maxlength="20" style="max-width:180px" onchange="ajustesCola()"></div>
+        <div class="set"><div class="tx"><b>Jugadores por partida</b><span>Cuántos saca cada vez que pulsas «Siguientes».</span></div><input type="number" id="colGrupo" min="1" max="10" onchange="ajustesCola()"></div>
+        <div class="set"><div class="tx"><b>Una vez por directo</b><span>Quien ya jugó no puede volver a apuntarse, para que entre más gente.</span></div><input type="checkbox" id="colUnaVez" onchange="ajustesCola()"></div>
+        <div class="din-bts"><button class="btn pri" id="colAbrir" onclick="api('/api/cola/abrir',{abierta:!DIR.cola.abierta})">▶ Abrir la cola</button>
+          <button class="btn gold" id="colSig" onclick="api('/api/cola/siguiente')">🎮 Siguientes</button>
+          <button class="btn danger" onclick="confirm('¿Vaciar la cola y quitar a los que juegan?') && api('/api/cola/vaciar')">✕ Vaciar</button>
+          <button class="btn ghost" onclick="simularCola()" title="Gente inventada se apunta, para ver cómo queda">🧪 Probar con chat de mentira</button></div>
+        <div class="din-vivo"><div class="din-estado" id="colEstado"></div>
+          <div class="dos"><div><span class="lb">🎮 Jugando ahora</span><div id="colJuegan"></div></div><div><span class="lb">⏳ En cola</span><div id="colLista" class="lista-cola"></div></div></div></div>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:10px;margin:26px 0 10px"><h2 style="margin:0;flex:1">Resumen del directo</h2>
+        <button class="btn" onclick="verHistorial()">📅 Directos anteriores</button><button class="btn" onclick="imagenResumen()">🖼 Guardar como imagen</button><button class="btn danger" onclick="nuevoDirecto()">↺ Empezar directo nuevo</button></div>
+      <div class="card">
+        <p class="nota" style="margin:0 0 10px" id="resDesde"></p>
+        <div class="cifras" id="resCifras"></div>
+        <div class="res-plat" id="resPlat"></div>
+        <div class="dos"><div><span class="lb">💜 Los que más apoyaron</span><div id="resDon"></div></div><div><span class="lb">💬 Los que más hablaron</span><div id="resChat"></div></div></div>
+        <div id="resHist" class="res-hist" hidden></div>
+        <p class="nota" style="margin:12px 0 0">Se empieza a contar solo cuando abres la app y el último directo terminó hace más de 4 horas. Lo del modo prueba no cuenta.</p>
+      </div>
+      <p class="nota">Ya van dentro del overlay «Todo en uno». Si prefieres fuentes sueltas en OBS:<br>
+        Pantallas (tamaño del lienzo): <code id="pantLink"></code> <button class="btn" style="padding:3px 10px" onclick="copiar('pantLink')">Copiar</button><br>
+        Cola (420 × 220): <code id="colaLink"></code> <button class="btn" style="padding:3px 10px" onclick="copiar('colaLink')">Copiar</button></p>
+    </section>
+
+    <!-- ENCUESTAS Y SORTEOS -->
+    <section class="page lec din" id="p-dinamicas">
+      <div class="lec-head"><div class="tx"><h1>🗳️ Encuestas y sorteos</h1><p>El chat de TikTok, Kick, Twitch y YouTube vota o se apunta a la vez, y sale en tu directo.</p></div></div>
+
+      <h2>Encuesta</h2>
+      <div class="card">
+        <div class="set" style="padding-top:0"><div class="tx"><b>Pregunta</b></div><input type="text" id="dinPreg" maxlength="120" placeholder="¿Qué hacemos ahora?" style="max-width:420px"></div>
+        <div class="set" style="align-items:flex-start"><div class="tx"><b>Opciones</b><span>El chat vota escribiendo !1, !2… (o solo el número). Un voto por persona.</span></div>
+          <div style="display:grid;gap:6px;width:420px"><div id="dinOps" style="display:grid;gap:6px"></div><button class="btn ghost" id="dinMas" onclick="masOpcion()" style="justify-self:start">＋ Otra opción</button></div></div>
+        <div class="set"><div class="tx"><b>Duración</b><span>Al acabar el tiempo se cierra sola y enseña la ganadora.</span></div>
+          <select id="dinEncSeg"><option value="0">Sin límite (la cierro yo)</option><option value="30">30 segundos</option><option value="60" selected>1 minuto</option><option value="120">2 minutos</option><option value="300">5 minutos</option></select></div>
+        <div class="set"><div class="tx"><b>Dejar cambiar el voto</b><span>Si alguien escribe otro número, su voto se mueve.</span></div><input type="checkbox" id="dinCambiar"></div>
+        <div class="din-bts"><button class="btn pri" onclick="empezarEncuesta()">▶ Empezar encuesta</button>
+          <button class="btn" id="dinEncCerrar" onclick="api('/api/encuesta/cerrar')">⏹ Cerrar votación</button>
+          <button class="btn danger" id="dinEncQuitar" onclick="api('/api/encuesta/quitar')">✕ Quitar de pantalla</button>
+          <button class="btn ghost" onclick="simularDin('encuesta')" title="Gente inventada vota durante unos segundos, para ver cómo queda">🧪 Probar con chat de mentira</button></div>
+        <div class="din-vivo" id="dinEncVivo"></div>
+      </div>
+
+      <h2>Sorteo</h2>
+      <div class="card">
+        <div class="set" style="padding-top:0"><div class="tx"><b>Palabra para participar</b><span>Quien la escriba en el chat entra al sorteo (una vez por persona).</span></div><input type="text" id="dinPalabra" value="!participar" maxlength="30" style="max-width:220px"></div>
+        <div class="set"><div class="tx"><b>Qué se sortea</b><span>Opcional. Sale arriba en el overlay.</span></div><input type="text" id="dinSorTit" maxlength="80" placeholder="Ej.: una sub, un juego…" style="max-width:420px"></div>
+        <div class="set"><div class="tx"><b>Tiempo para apuntarse</b></div>
+          <select id="dinSorSeg"><option value="0">Sin límite (lo cierro yo)</option><option value="60">1 minuto</option><option value="120" selected>2 minutos</option><option value="300">5 minutos</option><option value="600">10 minutos</option></select></div>
+        <div class="din-bts"><button class="btn pri" onclick="abrirSorteo()">🎟️ Abrir inscripción</button>
+          <button class="btn" id="dinSorCerrar" onclick="api('/api/sorteo/cerrar')">⏹ Cerrar inscripción</button>
+          <button class="btn gold" id="dinSortear" onclick="sortear()">🎲 Sortear</button>
+          <button class="btn danger" id="dinSorQuitar" onclick="api('/api/sorteo/quitar')">✕ Quitar de pantalla</button>
+          <button class="btn ghost" onclick="simularDin('sorteo')" title="Gente inventada se apunta durante unos segundos, para ver cómo queda">🧪 Probar con chat de mentira</button></div>
+        <div class="din-vivo" id="dinSorVivo"></div>
+      </div>
+      <p class="nota">Ya van dentro del overlay «Todo en uno» y solo se ven mientras hay una encuesta o un sorteo. Si prefieres fuentes sueltas en OBS (420 × 300):<br>
+        Encuesta: <code id="dinEncLink"></code> <button class="btn" style="padding:3px 10px" onclick="copiar('dinEncLink')">Copiar</button><br>
+        Sorteo: <code id="dinSorLink"></code> <button class="btn" style="padding:3px 10px" onclick="copiar('dinSorLink')">Copiar</button></p>
+    </section>
+
+    <!-- MÓDULOS -->
+    <section class="page" id="p-modulos">
+      <h1>Módulos</h1>
+      <p class="sub">Descarga solo lo que necesites: temas, sonidos, overlays y complementos. Lo instalado aparece al momento en Overlays.</p>
+      <div class="mods-head">
+        <div class="chips" id="chips">
+          <button data-t="" class="on">Todos</button><button data-t="instalados">Instalados</button><button data-t="tema">Temas</button>
+          <button data-t="paquete">Paquetes</button><button data-t="sonidos">Sonidos</button><button data-t="overlay">Overlays</button><button data-t="complemento">Complementos</button>
+        </div>
+        <span class="sp"></span>
+        <label class="btn">⬆ Importar .zip<input type="file" accept=".zip" hidden id="imp"></label>
+      </div>
+      <div class="paq-uso" id="paqUso" hidden></div>
+      <div class="mods" id="mods"></div>
+    </section>
+
+    <!-- AJUSTES -->
+    <section class="page" id="p-ajustes">
+      <h1>Ajustes</h1>
+      <p class="sub">Herramientas y lo que viene.</p>
+      <div class="card">
+        <div class="set" id="apoyoSet" hidden><div class="tx"><b>❤️ Apoya el proyecto</b><span>AlAire es gratis y sin anuncios. Si te sirve, una donación ayuda a seguir mejorándolo.</span></div>
+          <a class="btn pri" id="apoyoBtn" target="_blank" rel="noopener">Donar</a></div>
+        <div class="set" id="donarSet" hidden><div class="tx"><b>Tu enlace de donaciones</b><span>Solo en tu versión. Es el botón «❤️ Apoya el proyecto» que verán todos (Ko-fi, PayPal…). Va dentro del instalador: pon el enlace antes de crearlo.</span></div>
+          <div style="display:flex;gap:6px"><input type="url" id="donarUrl" placeholder="https://ko-fi.com/…" style="width:240px"><button class="btn" onclick="guardarDonar()">Guardar</button></div></div>
+        <div class="set" id="discordSet" hidden><div class="tx"><b>Tu Discord (overlays a medida)</b><span>Solo en tu versión. Sale arriba en Overlays: «¿Quieres overlays hechos a tu medida? Escríbeme por Discord». Pon el enlace de invitación a tu servidor (o a tu perfil) y tu usuario. Va dentro del instalador.</span></div>
+          <div style="display:grid;gap:6px"><input type="url" id="discordUrl" placeholder="https://discord.gg/…" style="width:240px"><span style="display:flex;gap:6px"><input type="text" id="discordUser" maxlength="40" placeholder="tu usuario de Discord" style="width:170px"><button class="btn" onclick="guardarDiscord()">Guardar</button></span></div></div>
+        <div class="set" id="actSet"><div class="tx"><b>Versión <span id="actVer"></span></b><span id="actEst">Las versiones nuevas te avisan solas: sale «✨ Versión nueva» abajo a la izquierda.</span></div>
+          <button class="btn" id="actBuscar" onclick="buscarActualizacion()">Buscar actualizaciones</button></div>
+        <div class="set"><div class="tx"><b>Modo prueba</b><span>Simula donaciones y mensajes para ver los overlays sin estar en directo. Apágalo antes de emitir.</span></div>
+          <button class="btn" id="btnDemo" onclick="toggleDemo()">🧪 Modo prueba</button></div>
+        <div class="set"><div class="tx"><b>Empezar una meta nueva</b><span>Pone la meta y el top de donadores a cero.</span></div>
+          <button class="btn danger" onclick="if(confirm('¿Poner la meta a cero?'))api('/api/goal/reset').then(()=>toast('Meta a cero'))">↺ Meta a cero</button></div>
+        <div class="set"><div class="tx"><b>Al cerrar la ventana</b><span>AlAire sigue en la bandeja (junto al reloj) para que los overlays no se apaguen. Para cerrarlo del todo: clic derecho → Salir.</span></div></div>
+      </div>
+      <h2>Próximamente</h2>
+      <div class="road">
+        <div class="card"><b>🤖 Bot de chat</b><span>Comandos propios (!redes, !discord), respuestas automáticas y temporizadores.</span></div>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="velo" id="velo" onclick="if(event.target===this)cerrarFicha()"><div class="ficha" id="ficha"></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="/overlay/lector-audio.js"></script>
+<script src="/overlay/sonidos.js"></script>
+<script src="/overlay/efectos-lista.js"></script>
+<script src="/overlay/alertas-diseno.js"></script>
+<script src="/overlay/fuentes-lista.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fmt = n => Number(n || 0).toLocaleString('es');
+const api = (u, body) => fetch(u, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) }).then(r => r.json());
+const toast = t => { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), 2200); };
+function copiar(id) { navigator.clipboard.writeText($(id).textContent).then(() => toast('✓ Enlace copiado')); }
+$('host').textContent = 'Overlays activos en ' + location.host;
+$('lH').textContent = `${location.origin}/overlay/todo.html`;
+$('lV').textContent = `${location.origin}/overlay/todo.html?formato=vertical`;
+
+// ---------- navegación ----------
+function ir(p) {
+  if (p === 'lector') { p = 'bots'; window.abrirBot?.('lector'); } // la página Lector ahora está dentro de Bots
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.p === p));
+  document.querySelectorAll('.page').forEach(s => s.classList.toggle('on', s.id === 'p-' + p));
+  const f = document.querySelector(`#p-${p} iframe`);
+  if (f && !f.src) f.src = f.dataset.src; // los paneles se cargan la primera vez que se abren
+  if (p === 'overlays' && f && f.dataset.stale) { f.contentWindow.location.reload(); delete f.dataset.stale; }
+  if (p === 'modulos') cargarModulos();
+  if (p === 'bots') { cargarLector(); window.cargarBots?.(); }
+  if (p === 'alertas') window.cargarAlertas?.();
+  if (p === 'paquetes') window.cargarPaquetes?.();
+  if (p === 'recompensas') window.cargarRec?.();
+  if (p === 'dinamicas') window.cargarDinamicas?.();
+  if (p === 'directo') window.cargarDirecto?.();
+  localStorage.setItem('pagina', p);
+}
+document.querySelectorAll('#nav button').forEach(b => b.onclick = () => ir(b.dataset.p));
+
+// ---------- plataformas ----------
+const ICO = {
+  tiktok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M14 3.5v11a3.6 3.6 0 1 1-3.6-3.6"/><path d="M14 3.8c.5 2.5 2.3 4.2 5 4.4"/></svg>',
+  kick: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 3h5.5v5.5h2V6h2V3H20v6h-2.2v2h-2v2h2v2H20v6h-6.5v-3h-2v-2.5h-2V21H4z"/></svg>',
+  twitch: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M5 3.5h15v10.5l-4 4h-3.5l-3 3v-3H5z"/><path d="M11 8v4M15.5 8v4" stroke-linecap="round"/></svg>',
+  youtube: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M9.5 7.5v9l7.5-4.5z"/></svg>',
+};
+function pintarPlataformas(s) {
+  const card = (id, nombre, color, p, soon) => {
+    const st = soon ? 'Próximamente' : (p?.user ? (p.status || '') : 'Sin conectar');
+    const cls = soon ? '' : /conectado|en vivo|live/i.test(st) && !/des/i.test(st) ? 'on' : p?.user ? 'err' : '';
+    return `<div class="card plat ${id}${soon ? ' soon' : ''}" style="--pc:${color}">
+      <div class="top"><span class="ico">${ICO[id]}</span><div><div class="nm">${nombre}${soon ? ' <span class="tag soon">pronto</span>' : ''}</div>
+      <div class="st ${cls}">${esc(p?.user ? '@' + p.user + ' · ' : '')}${esc(st)}</div></div></div>
+      <div class="v">${soon || p?.viewers == null ? '–' : fmt(p.viewers)}</div><div class="vl">espectadores</div></div>`;
+  };
+  $('plats').innerHTML = card('tiktok', 'TikTok', '#fe2c55', s.tiktok) + card('kick', 'Kick', '#53fc18', s.kick)
+    + card('twitch', 'Twitch', '#9146ff', s.twitch) + card('youtube', 'YouTube', '#ff0033', s.youtube);
+  // si algo falta, la guía se abre sola (una vez; si la cierras, no insiste)
+  if (/falta el ID/.test(s.kick?.status || '') && !$('guiaKK').dataset.auto) { $('guiaKK').open = true; $('guiaKK').dataset.auto = 1; }
+  if (/falta la clave|no es válida|activa «YouTube|no tiene permiso/.test(s.youtube?.status || '') && !$('guiaYTk').dataset.auto) { $('guiaYTk').open = true; $('guiaYTk').dataset.auto = 1; }
+  if (s.youtube?.cuota != null) $('cuotaYT').textContent = `Hoy llevas ${fmt(s.youtube.cuota)} de 10.000.`;
+  const g = s.goal || {}, tar = g.target || 1, pct = Math.min(100, Math.round(100 * (g.current || 0) / tar));
+  $('gTitle').textContent = g.title || 'Meta'; $('gCur').textContent = fmt(g.current); $('gTar').textContent = fmt(g.target);
+  $('gT').textContent = fmt(g.tiktok); $('gK').textContent = fmt(g.kick); $('gW').textContent = fmt(g.twitch); $('gY').textContent = fmt(g.youtube); $('gPct').textContent = pct + '%';
+  { let resto = 100; for (const [id, v] of [['gTT', g.tiktok], ['gKK', g.kick], ['gTW', g.twitch], ['gYT', g.youtube]]) { const w = Math.min(resto, 100 * (v || 0) / tar); $(id).style.width = w + '%'; resto -= w; } }
+  $('btnDemo').classList.toggle('pri', !!s.demo); $('btnDemo').textContent = s.demo ? '🧪 Modo prueba: activado' : '🧪 Modo prueba';
+}
+let demo = false;
+function toggleDemo() { api('/api/demo', { on: !demo }); }
+// ---- guías para conectar ----
+function abrirWeb(url) { window.open(url, '_blank'); } // se abre en el navegador del PC
+function abrirGuia(id) { const d = $(id); d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+function irBot(b) { // Bots → Bot de música, con la guía de Spotify abierta (si usas Spotify como reproductor)
+  window.abrirBot?.(b); ir('bots');
+  setTimeout(() => { const g = $('spGuia'), vis = g && !$('spBloque').hidden; if (vis) g.open = true; (vis ? g : $('bot-' + b))?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 150);
+}
+function canalKick() { return $('cKK').value.trim().replace(/^.*kick\.com\//i, '').replace(/[/?#].*$/, '').replace(/^@/, '').toLowerCase(); }
+function abrirKickApi() {
+  const c = canalKick(); if (!c) { $('cKK').focus(); return toast('Escribe primero tu canal de Kick'); }
+  abrirWeb('https://kick.com/api/v2/channels/' + encodeURIComponent(c));
+}
+// del texto pegado (la página entera o solo el número) saca el número del chat
+function leerIdKick(t) {
+  t = String(t || ''); const m = t.match(/"chatroom"\s*:\s*\{\s*"id"\s*:\s*(\d+)/) || t.match(/"chatroom_id"\s*:\s*(\d+)/);
+  if (m) return m[1];
+  return /^[\s\d]+$/.test(t) ? t.replace(/\D/g, '').slice(0, 12) : '';
+}
+function pegarIdKick() {
+  const el = $('cKC'), v = el.value, id = leerIdKick(v), ok = $('kcOk');
+  if (!v.trim()) { ok.textContent = ''; ok.className = 'gi'; return; }
+  if (id) { if (id !== v) el.value = id; ok.textContent = '✓ Número encontrado: pulsa Conectar'; ok.className = 'gi si'; }
+  else { ok.textContent = 'No encuentro el número: copia la página entera (Ctrl + A, Ctrl + C)'; ok.className = 'gi no'; }
+}
+function conectar() { api('/api/connect', { tiktok: $('cTT').value.trim().replace(/^@/, ''), kick: $('cKK').value.trim(), twitch: $('cTW').value.trim(), youtube: $('cYT').value.trim(), youtubeKey: $('cYK').value.trim(), kickChatroomId: leerIdKick($('cKC').value) }).then(() => toast('Conectando…')); }
+
+// ---------- módulos ----------
+const TIPO = { tema: 'Tema', sonidos: 'Pack de sonidos', overlay: 'Overlay', complemento: 'Complemento', escena: 'Escena de pantallas', paquete: 'Paquete completo' };
+const EMO = { tema: '🎨', sonidos: '🔊', overlay: '🧩', complemento: '🤖', escena: '🖼️', paquete: '✨' };
+let MODS = [], FILTRO = '', PAQ = {};
+async function cargarModulos() {
+  const [r, q] = await Promise.all([fetch('/api/modulos').then(x => x.json()), fetch('/api/paquete').then(x => x.json()).catch(() => ({}))]);
+  MODS = r.modulos; PAQ = q; pintarModulos(); pintarPaqUso();
+}
+// ---------- paquetes: «Usar» pone de una vez su estilo, sus alertas y sus pantallas (y se puede volver a lo de antes) ----------
+const esPaq = m => m.tipo === 'paquete' || m.tipo === 'escena';
+function pintarPaqUso() {
+  const el = $('paqUso'); el.hidden = !PAQ.actual && !PAQ.puedeDeshacer;
+  el.innerHTML = PAQ.actual ? `<span>✨ Estás usando el paquete <b>${esc(PAQ.nombre || PAQ.actual)}</b>. Lo puedes seguir cambiando a tu gusto en Overlays, Alertas y Directo.</span><button class="btn" onclick="deshacerPaquete()">↺ Volver a lo de antes</button>`
+    : `<span>Puedes volver a como lo tenías antes de usar un paquete.</span><button class="btn" onclick="deshacerPaquete()">↺ Volver a lo de antes</button>`;
+}
+// ---------- usar un paquete: una ventana que enseña qué trae, para qué sirve cada cosa y deja elegir qué poner ----------
+const PANT_INFO = {
+  empezando: ['⏳', 'Empezando pronto', 'Antes de empezar, mientras va llegando la gente.'],
+  pausa: ['☕', 'Vuelvo enseguida', 'Cuando te vas un momento (una pausa).'],
+  fin: ['👋', 'Fin del directo', 'Al terminar. Enseña también el resumen del directo.'],
+};
+const FMT_INFO = { h: ['🖥', 'Horizontal', 'Kick / OBS · 1920 × 1080', 1920, 1080], v: ['📱', 'Vertical', 'TikTok LIVE Studio · 1080 × 1920', 1080, 1920] };
+const fmtLleno = f => !!f && (f.piezas?.length > 0 || Object.values(f.fondos || {}).some(Boolean));
+const pantLlena = (f, k) => !!f && (!!f.fondos?.[k] || (f.piezas || []).some(p => p.en?.[k] !== false));
+async function usarPaquete(id, recien) {
+  let m = MODS.find(x => x.id === id);
+  try { const ins = await (await fetch('/api/modulos/instalados')).json(); m = { ...m, ...(ins.find(x => x.id === id) || {}) }; } catch {}
+  if (!m?.escena) return toast('⚠ Ese paquete no está instalado');
+  const e = m.escena, t = e.tema || {}, fm = e.formatos || {};
+  const hayT = !!t.incluir, hayA = !!e.alertas, hayH = fmtLleno(fm.h), hayV = fmtLleno(fm.v), temaNuevo = hayT && t.base === 'propio';
+  // el tema con sus colores y letras, para las vistas previas
+  const q = new URLSearchParams({ demo: 1 }); if (hayT) { q.set('diseno', t.base === 'propio' ? id : t.base); for (const k of ['c1', 'c2', 'cfondo', 'ctexto']) if (t[k]) q.set(k, t[k].slice(1)); if (t.fuente) q.set('fuente', t.fuente); if (t.fuentet) q.set('fuentet', t.fuentet); }
+  const mini = (src, w, h) => `<div class="pd-mini" data-w="${w}" data-h="${h}" style="aspect-ratio:${w}/${h}"><iframe src="${src}" style="width:${w}px;height:${h}px" loading="lazy"></iframe></div>`;
+  const fila = (f) => {
+    const [ic, n, d] = FMT_INFO[f], lleno = f === 'h' ? hayH : hayV;
+    if (!lleno) return `<div class="pd-fmt vacio"><div class="pd-fcab"><b>${ic} ${n}</b><small>${d}</small></div><p class="pd-nota">Este paquete no trae pantallas en ${n.toLowerCase()}: ahí sigue saliendo tu diseño normal.</p></div>`;
+    return `<div class="pd-fmt"><label class="pd-fcab"><input type="checkbox" data-pf="${f}" checked><b>${ic} ${n}</b><small>${d}</small></label>
+      <div class="pd-pants ${f}">${Object.entries(PANT_INFO).map(([k, [pic, pn, pd]]) => pantLlena(fm[f], k)
+        ? `<div class="pd-pant">${mini(`/overlay/escena.html?mod=${id}&demo=1&modo=${k}&formato=${f}`, FMT_INFO[f][3], FMT_INFO[f][4])}<b>${pic} ${pn}</b><small>${pd}</small>
+            <span class="pd-boton">Sale al pulsar <b>«Poner»</b> en «${pn}» (Directo → Pantallas) o su botón en la botonera del móvil.</span></div>`
+        : `<div class="pd-pant sin"><div class="pd-mini vacia" style="aspect-ratio:${FMT_INFO[f][3]}/${FMT_INFO[f][4]}">Tu diseño normal</div><b>${pic} ${pn}</b><small>Este paquete no la cambia.</small></div>`).join('')}</div></div>`;
+  };
+  $('ficha').innerHTML = `<div class="pd">
+    <div class="pd-cab"><span class="pd-emo">✨</span><div>${recien ? '<span class="pd-ok">✓ Instalado</span>' : ''}<h3>${esc(m.nombre)}</h3><p>${esc(m.descripcion || '')}</p></div></div>
+    <p class="pd-intro">Marca lo que quieres poner. Lo que no marques se queda como lo tienes. Después puedes cambiarlo todo a tu gusto, o volver a lo de antes con <b>«↺ Volver a lo de antes»</b> (en Módulos).</p>
+    ${hayT ? `<section class="pd-sec"><label class="pd-scab"><input type="checkbox" id="pdTema" checked><span><b>🎨 Estilo de tus overlays</b><small>Cambia cómo se ven el chat, la meta, los tops, la música, las encuestas… en horizontal y en vertical. Es lo que eliges en <b>Overlays → Cambiar estilo</b>.${temaNuevo ? ' <b>Aunque no lo marques, «' + esc(m.nombre) + '» se queda añadido a tus estilos</b> para ponerlo cuando quieras.' : ''}</small></span></label>
+      <div class="pd-ovs">${mini(`/overlay/meta.html?${q}&tarjetas=1`, 460, 160)}${mini(`/overlay/top.html?${q}&tarjetas=1&n=3&ultimo=0`, 460, 300)}${mini(`/overlay/chat.html?${q}&max=5`, 440, 300)}${mini(`/overlay/musica.html?${q}`, 520, 150)}</div></section>` : ''}
+    ${hayA ? `<section class="pd-sec"><label class="pd-scab"><input type="checkbox" id="pdAl" checked><span><b>🔔 Alertas</b><small>Cambia cómo salen tus avisos (nuevo seguidor, regalos, subs, raids, canjes): forma, colores, animaciones${Object.values(e.alertas.tipos || {}).some(a => a.media === 'propia') ? ', imágenes' : ''}${Object.values(e.alertas.tipos || {}).some(a => /^f:/.test(a.sonido)) ? ', sonidos' : ''}. Salen en tu overlay de alertas. Luego se retocan en <b>Alertas</b>.</small></span></label>
+      <div class="pd-ovs uno">${mini(`/overlay/alertas.html?${q}&mudo=1`, 700, 260)}</div></section>` : ''}
+    ${hayH || hayV ? `<section class="pd-sec"><label class="pd-scab"><input type="checkbox" id="pdPant" checked><span><b>🖼️ Pantallas de inicio, pausa y fin</b><small>Tapan todo el directo con una pantalla bonita, con tu chat, el reloj y la música en vivo. Elige en qué formato las quieres:</small></span></label>
+      ${fila('h')}${fila('v')}</section>` : ''}
+    <div class="pd-pie"><button class="btn pri" id="pdPoner">✨ Poner lo marcado</button>
+      ${temaNuevo || hayH || hayV ? `<button class="btn" id="pdSolo" title="No cambia nada: el paquete se queda instalado para usarlo cuando quieras">Solo añadirlo, lo pongo luego</button>` : ''}
+      <button class="btn" onclick="cerrarFicha()">${recien ? 'Cerrar' : 'Cancelar'}</button><span class="pd-res" id="pdRes"></span></div>
+  </div>`;
+  $('velo').classList.add('on');
+  // las vistas previas son los overlays de verdad, encogidos a su recuadro
+  const encajarPd = () => document.querySelectorAll('.pd-mini[data-w]').forEach(b => { const f = b.firstElementChild; if (f) f.style.transform = `scale(${b.clientWidth / b.dataset.w})`; });
+  encajarPd(); setTimeout(encajarPd, 60);
+  const partes = () => {
+    const pf = [...document.querySelectorAll('[data-pf]')].filter(c => c.checked).map(c => c.dataset.pf).join('');
+    return { tema: !!$('pdTema')?.checked, alertas: !!$('pdAl')?.checked, pantallas: $('pdPant')?.checked ? (pf === 'hv' || pf === 'vh' ? 'hv' : pf) : '' };
+  };
+  const resumen = () => {
+    const p = partes(), l = [p.tema && 'el estilo de tus overlays', p.alertas && 'tus alertas', p.pantallas && (p.pantallas === 'hv' ? 'tus pantallas (horizontal y vertical)' : p.pantallas === 'h' ? 'tus pantallas en horizontal' : 'tus pantallas en vertical')].filter(Boolean);
+    $('pdRes').textContent = l.length ? 'Cambia: ' + l.join(', ') + '.' : 'No has marcado nada.';
+    $('pdPoner').disabled = !l.length;
+    document.querySelectorAll('.pd-fmt').forEach(f => f.classList.toggle('apagado', !$('pdPant')?.checked || !!f.querySelector('[data-pf]') && !f.querySelector('[data-pf]').checked));
+  };
+  document.querySelectorAll('.pd input').forEach(c => c.onchange = resumen); resumen();
+  $('pdPoner').onclick = async () => {
+    const r = await api('/api/paquete/aplicar', { id, partes: partes() });
+    if (r.error) return toast('⚠ ' + r.error);
+    toast('✨ Puesto: ' + (r.hecho.join(', ') || 'nada'));
+    marcarOverlays(); cerrarFicha(); cargarModulos();
+  };
+  if ($('pdSolo')) $('pdSolo').onclick = () => {
+    cerrarFicha();
+    toast(`✓ «${m.nombre}» añadido. ${temaNuevo ? 'Lo tienes en Overlays → Cambiar estilo' : ''}${temaNuevo && (hayH || hayV) ? ' y en' : (hayH || hayV) ? 'Lo tienes en' : ''}${hayH || hayV ? ' Directo → Pantallas → «Diseño»' : ''}. O pulsa «✨ Usar» cuando quieras.`);
+  };
+}
+async function deshacerPaquete() {
+  if (!confirm('¿Volver a tu estilo, tus alertas y tus pantallas de antes de usar el paquete?')) return;
+  const r = await api('/api/paquete/deshacer'); if (r.error) return toast('⚠ ' + r.error);
+  toast('↺ Todo como estaba'); marcarOverlays(); cargarModulos();
+}
+function pintarModulos() {
+  $('nInst').textContent = MODS.filter(m => m.instalado).length;
+  const lista = MODS.filter(m => !FILTRO || (FILTRO === 'instalados' ? m.instalado : (FILTRO === 'paquete' ? esPaq(m) : m.tipo === FILTRO)));
+  $('mods').innerHTML = lista.map(m => {
+    const tags = m.instalado ? '<span class="tag inst">✓ Instalado</span>' : '';
+    let accion;
+    if (m.proximamente) accion = '<button class="btn" disabled>Próximamente</button>';
+    else if (m.actualizar) accion = `<button class="btn pri" onclick="instalar('${m.id}', this)">Actualizar</button>`;
+    else if (m.instalado && esPaq(m)) accion = PAQ.actual === m.id ? `<button class="btn" disabled>✓ En uso</button>` : `<button class="btn pri" onclick="usarPaquete('${m.id}')">✨ Usar</button>`;
+    else if (m.instalado) accion = `<button class="btn danger" onclick="quitar('${m.id}', this)">Quitar</button>`;
+    else accion = `<button class="btn pri" onclick="instalar('${m.id}', this)">Instalar</button>`;
+    const pv = m.vista && !m.importado ? `<img src="/api/modulos/vista/${m.id}" alt="">` : `<span class="big">${EMO[m.tipo] || '📦'}</span>`;
+    return `<div class="card mod"><div class="pv" onclick="verModulo('${m.id}')" title="Ver cómo queda" style="${m.fondo ? `--pv:${esc(m.fondo)}` : ''}">${pv}<div class="tags">${tags}</div><div class="ver">👁 Ver cómo queda</div></div>
+      <div class="bd"><span class="tp">${TIPO[m.tipo] || m.tipo}${m.autor ? ' · ' + esc(m.autor) : ''}</span>
+      <div class="nm">${esc(m.nombre)}</div><div class="ds">${esc(m.descripcion || '')}</div>
+      <div class="ft"><span class="ver">${m.instalado ? 'v' + esc(m.instalado) : m.version ? 'v' + esc(m.version) : ''}${m.actualizar ? ' → v' + esc(m.version) : ''}</span><button class="btn" onclick="verModulo('${m.id}')">👁 Vista previa</button>${accion}</div></div></div>`;
+  }).join('') || '<div class="empty-mods">No hay nada aquí todavía.</div>';
+}
+// ---------- vista previa antes de instalar ----------
+const kb = n => n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+const DONDE = {
+  tema: m => `En <b style="display:inline;text-transform:none;color:var(--txt);font-size:13px">Overlays → Diseño</b> aparece el botón «${esc(m.nombre)}». Cambia el aspecto de todos tus overlays a la vez.`,
+  overlay: m => 'En Overlays, como uno más: lo puedes mover, cambiar de tamaño y ocultar.' + ((m.overlay?.ajustes || []).length ? ` Opciones: ${m.overlay.ajustes.map(a => esc(a.nombre)).join(', ')}.` : ''),
+  sonidos: () => 'En Overlays → Alertas → «Tus sonidos». Los eliges para cada tipo de aviso.',
+  escena: () => 'En Directo → Pantallas → «Diseño». Sale en «Empezando», «Pausa» y «Fin del directo», con tu chat, el reloj y todo en vivo.',
+  paquete: m => { const e = m.escena || {}, t = e.tema?.incluir, a = !!e.alertas, p = ['h', 'v'].some(k => e.formatos?.[k] && (e.formatos[k].piezas?.length || Object.values(e.formatos[k].fondos || {}).some(Boolean)));
+    return `Con «✨ Usar» se pone todo de una vez: ${[t && 'el estilo de tus overlays', a && 'tus alertas', p && 'tus pantallas de inicio, pausa y fin'].filter(Boolean).join(', ') || 'nada'}. Después lo puedes cambiar a tu gusto (otro tema, otros colores…) o volver a lo de antes.`; },
+  complemento: m => m.id === 'lector-tts' ? 'Aparece la pestaña «Lector» en el menú. Su voz suena en el «Todo en uno» de OBS y TikTok LIVE Studio.' : 'Funciona en segundo plano mientras AlAire está abierto.',
+};
+// cada iframe va en coordenadas de 1920×1080 y se encoge al ancho de la ventana
+const escenaIframes = lista => lista.map(o => `<iframe src="${o.src}" width="${o.w}" height="${o.h}" data-x="${o.x}" data-y="${o.y}"></iframe>`).join('');
+function encajar() {
+  const e = document.querySelector('.ficha .esc:not(.plano)'); if (!e) return;
+  const k = e.clientWidth / 1920;
+  e.querySelectorAll('iframe').forEach(f => { f.style.left = f.dataset.x * k + 'px'; f.style.top = f.dataset.y * k + 'px'; f.style.transform = `scale(${k})`; });
+}
+addEventListener('resize', encajar);
+async function verModulo(id) {
+  const m = MODS.find(x => x.id === id); if (!m) return;
+  let c = null; try { const r = await fetch(`/api/modulos/${id}/contenido`); if (r.ok) c = await r.json(); } catch {}
+  const man = { ...m, ...(c?.modulo || {}) };
+  // del catálogo: se ve sin instalar · importado a mano: desde lo instalado
+  const deZip = !!c, base = deZip ? `/overlay/muestra/${id}/` : `/overlay/mod/${id}/`, mq = deZip ? '&muestra=1' : '';
+  let esc_ = '', nota = '';
+  if (m.tipo === 'tema') {
+    const q = `demo=1&diseno=${id}${mq}`;
+    esc_ = escenaIframes([
+      { src: `/overlay/meta.html?${q}&tarjetas=1`, x: 40, y: 40, w: 420, h: 150 },
+      { src: `/overlay/top.html?${q}&tarjetas=1&n=3&ultimo=0`, x: 40, y: 190, w: 420, h: 300 },
+      { src: `/overlay/alertas.html?${q}&mudo=1`, x: 610, y: 300, w: 700, h: 260 },
+      { src: `/overlay/chat.html?${q}&max=5`, x: 1460, y: 560, w: 430, h: 480 },
+      { src: `/overlay/musica.html?${q}`, x: 40, y: 900, w: 500, h: 140 },
+    ]);
+    nota = 'Así se verían tus overlays con este tema (datos de ejemplo)';
+  } else if (esPaq(m) && man.escena?.tema?.incluir && !(man.escena.formatos?.h?.piezas?.length || Object.values(man.escena.formatos?.h?.fondos || {}).some(Boolean))) {
+    // un paquete solo con estilo: se ven los overlays con su tema
+    const t = man.escena.tema, q = new URLSearchParams({ demo: 1, diseno: t.base === 'propio' ? id : t.base });
+    for (const k of ['c1', 'c2', 'cfondo', 'ctexto']) if (t[k]) q.set(k, t[k].slice(1));
+    if (t.fuente) q.set('fuente', t.fuente); if (t.fuentet) q.set('fuentet', t.fuentet); if (deZip) q.set('muestra', 1);
+    esc_ = escenaIframes([
+      { src: `/overlay/meta.html?${q}&tarjetas=1`, x: 40, y: 40, w: 420, h: 150 }, { src: `/overlay/top.html?${q}&tarjetas=1&n=3&ultimo=0`, x: 40, y: 190, w: 420, h: 300 },
+      { src: `/overlay/alertas.html?${q}&mudo=1`, x: 610, y: 300, w: 700, h: 260 }, { src: `/overlay/chat.html?${q}&max=5`, x: 1460, y: 560, w: 430, h: 480 },
+      { src: `/overlay/musica.html?${q}`, x: 40, y: 900, w: 500, h: 140 }]);
+    nota = 'Así se verían tus overlays con este paquete (datos de ejemplo)';
+  } else if (esPaq(m)) {
+    esc_ = escenaIframes([{ src: `/overlay/escena.html?mod=${id}${mq}&demo=1&modo=empezando&formato=h`, x: 0, y: 0, w: 1920, h: 1080 }]);
+    nota = 'Así se ve la pantalla «Empezando» (datos de ejemplo)';
+  } else if (m.tipo === 'overlay' && man.overlay) {
+    const p = man.overlay.posicion?.h || { w: 400, h: 120 }, k = Math.min(3, 1200 / p.w, 500 / p.h);
+    const w = Math.round(p.w * k), h = Math.round(p.h * k);
+    esc_ = escenaIframes([{ src: `${base}${man.overlay.archivo || 'overlay.html'}?demo=1&escala=${k.toFixed(2)}`, x: (1920 - w) / 2, y: (1080 - h) / 2, w, h }]);
+    nota = 'Vista ampliada · en tu directo sale en su sitio y lo puedes mover';
+  }
+  const snds = (c?.archivos || []).filter(a => /^sonidos\/.+\.(mp3|ogg|wav|m4a)$/i.test(a.nombre));
+  const total = (c?.archivos || []).reduce((n, a) => n + a.tamano, 0);
+  let accion;
+  if (m.proximamente) accion = '<button class="btn" disabled>Próximamente</button>';
+  else if (m.instalado && !m.actualizar && esPaq(m)) accion = PAQ.actual === id ? `<button class="btn" disabled>✓ En uso</button><button class="btn" onclick="cerrarFicha();deshacerPaquete()">↺ Volver a lo de antes</button>` : `<button class="btn pri" onclick="usarPaquete('${id}')">✨ Usar este paquete</button><button class="btn danger" onclick="cerrarFicha();quitar('${id}', this)">Quitar</button>`;
+  else if (m.instalado && !m.actualizar) accion = `<button class="btn" disabled>✓ Ya instalado</button><button class="btn danger" onclick="cerrarFicha();quitar('${id}', this)">Quitar</button>`;
+  else accion = `<button class="btn pri" onclick="this.disabled=true;instalar('${id}', this).then(cerrarFicha)">${m.actualizar ? 'Actualizar' : 'Instalar'}</button>`;
+  $('ficha').innerHTML = `
+    ${esc_ ? `<div class="esc">${esc_}<span class="nota">${nota}</span></div>` : `<div class="esc plano" style="${m.fondo ? `--pv:${esc(m.fondo)}` : ''}">${EMO[m.tipo] || '📦'}</div>`}
+    <div class="cuerpo">
+      <div>
+        <span class="tp" style="color:var(--mut);font-size:11.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase">${TIPO[m.tipo] || m.tipo}${man.autor ? ' · ' + esc(man.autor) : ''}</span>
+        <h3>${esc(man.nombre)}</h3>
+        <p class="ds">${esc(man.descripcion || '')}</p>
+        ${snds.length ? `<b style="font-size:12px;color:var(--mut)">ESCÚCHALOS ANTES DE INSTALAR</b><div class="snds">${snds.map(a => `<button onclick="new Audio('${base}${a.nombre}').play()">▶ ${esc(a.nombre.replace(/^sonidos\//, '').replace(/\.\w+$/, '').replace(/-/g, ' '))}</button>`).join('')}</div>` : ''}
+        <div class="acc">${accion}<button class="btn" onclick="cerrarFicha()">Cerrar</button></div>
+      </div>
+      <div class="info">
+        <div><b>Dónde aparece</b><span>${(DONDE[m.tipo] || (() => ''))(man)}</span></div>
+        ${c ? `<div><b>Qué se descarga</b><span>${c.archivos.length} archivo${c.archivos.length === 1 ? '' : 's'} · ${kb(total)}</span></div>` : ''}
+        <div><b>Versión</b><span>${esc(man.version || '—')}${m.instalado ? ` (tienes la ${esc(m.instalado)})` : ''}</span></div>
+        <div><b>Seguridad</b><span>${m.tipo === 'complemento' ? 'Complemento oficial de la tienda.' : 'Solo diseño y sonidos: no puede tocar tu PC ni tus cuentas.'}</span></div>
+      </div>
+    </div>`;
+  $('velo').classList.add('on'); encajar();
+}
+function cerrarFicha() { $('velo').classList.remove('on'); $('ficha').innerHTML = ''; } // quitar los iframes libera memoria
+addEventListener('keydown', e => { if (e.key === 'Escape') cerrarFicha(); });
+async function instalar(id, b) {
+  if (b) { b.disabled = true; b.textContent = 'Instalando…'; }
+  const r = await api(`/api/modulos/${id}/instalar`);
+  toast(r.ok ? `✓ ${r.modulo.nombre} instalado` : '⚠ ' + r.error);
+  marcarOverlays(); cargarModulos();
+}
+async function quitar(id, b) {
+  b.disabled = true; await api(`/api/modulos/${id}/quitar`); toast('Módulo quitado'); marcarOverlays(); cargarModulos();
+}
+const marcarOverlays = () => { const f = document.querySelector('#p-overlays iframe'); if (f.src) f.dataset.stale = '1'; };
+document.querySelectorAll('#chips button').forEach(b => b.onclick = () => {
+  FILTRO = b.dataset.t; document.querySelectorAll('#chips button').forEach(x => x.classList.toggle('on', x === b)); pintarModulos();
+});
+$('imp').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = await (await fetch('/api/modulos/importar', { method: 'POST', body: f })).json();
+  e.target.value = '';
+  if (!r.ok) return toast('⚠ ' + r.error);
+  toast(`✓ ${r.modulo.nombre} importado`); marcarOverlays(); await cargarModulos();
+  // un paquete: ofrecer usarlo ya (estilo + alertas + pantallas)
+  if (esPaq(r.modulo)) usarPaquete(r.modulo.id, true);
+};
+
+// ---------- lector de chat ----------
+let LEC = null, LEC_EST = null, LEC_PREMIUM = true, LEC_EFECTOS = [], VOCES_DE = {};
+const MOTOR_TX = { windows: 'Windows (gratis)', edge: 'Edge · voz natural' };
+const EFECTO_TX = { ninguno: 'Sin efecto', ardilla: '🐿 Ardilla', gigante: '🗿 Gigante', robot: '🤖 Robot', eco: '🏟 Eco', radio: '📻 Radio' };
+const MODO_TX = { comando: 'Solo los que escriben el comando (recomendado).', todo: 'Lee todos los mensajes (menos otros comandos como !play).', donaciones: 'Solo las donaciones que traen mensaje.' };
+async function cargarLector() {
+  const r = await (await fetch('/api/lector')).json();
+  LEC = r.config; LEC_EST = r.estado; LEC_PREMIUM = r.premium; LEC_EFECTOS = r.efectos;
+  await Promise.all(['windows', 'edge'].map(cargarVocesDe));
+  pintarLector();
+}
+async function cargarVocesDe(m) {
+  if (VOCES_DE[m]) return;
+  try { const r = await fetch('/api/lector/voces/' + m); VOCES_DE[m] = r.ok ? await r.json() : []; } catch { VOCES_DE[m] = []; }
+  // en Edge, primero las voces en español
+  if (m === 'edge') VOCES_DE[m].sort((a, b) => (b.idioma.startsWith('es') - a.idioma.startsWith('es')) || a.idioma.localeCompare(b.idioma));
+}
+function opcionesVoz(v) {
+  const lista = VOCES_DE[v.motor] || [];
+  if (v.motor === 'windows' || v.motor === 'edge') {
+    if (!lista.length) return `<input type="text" data-c="voz" value="${esc(v.voz)}" placeholder="${v.motor === 'edge' ? 'sin conexión: es-ES-AlvaroNeural' : 'nombre de la voz'}">`;
+    const tiene = lista.some(x => x.id === v.voz);
+    return `<select data-c="voz">${tiene ? '' : `<option value="${esc(v.voz)}">${esc(v.voz || 'Elige una voz')}</option>`}${lista.map(x => `<option value="${esc(x.id)}"${x.id === v.voz ? ' selected' : ''}>${esc(x.nombre)} · ${x.genero === 'Male' ? 'hombre' : x.genero === 'Female' ? 'mujer' : esc(x.genero || '')}</option>`).join('')}</select>`;
+  }
+  return `<input type="text" data-c="voz" value="${esc(v.voz)}">`;
+}
+function pintarLector() {
+  if (!LEC) return;
+  const e = LEC_EST || {};
+  $('lecInst').hidden = e.disponible !== false;
+  $('lecOn').classList.toggle('on', !!LEC.activo);
+  $('lecTxtOn').textContent = LEC.activo ? 'Encendido' : 'Apagado';
+  $('lecTxtOn').style.color = LEC.activo ? 'var(--ok)' : 'var(--mut)';
+  document.querySelectorAll('#lecModo button').forEach(b => b.classList.toggle('on', b.dataset.v === LEC.modo));
+  $('lecModoTx').textContent = MODO_TX[LEC.modo];
+  $('lecCmdRow').style.display = LEC.modo === 'donaciones' ? 'none' : '';
+  $('lecCmd').value = LEC.comando;
+  $('lecEj').textContent = `${LEC.comando} ${LEC.voces[1]?.alias || 'voz'} hola`;
+  $('lecTT').checked = LEC.plataformas.tiktok; $('lecKK').checked = LEC.plataformas.kick; $('lecTW').checked = LEC.plataformas.twitch !== false; $('lecYT').checked = LEC.plataformas.youtube !== false;
+  $('lecDon').checked = LEC.donaciones; $('lecNombre').checked = LEC.leerNombre; $('lecLinks').checked = LEC.saltarEnlaces;
+  $('lecVol').value = LEC.volumen; $('lecVolO').textContent = Math.round(LEC.volumen * 100) + '%';
+  $('lecMax').value = LEC.maxLetras; $('lecEspera').value = LEC.espera; $('lecCola').value = LEC.maxCola;
+  if (document.activeElement !== $('lecProh')) $('lecProh').value = LEC.prohibidas;
+  const opsAlias = LEC.voces.map(v => `<option value="${esc(v.alias)}">${esc(v.nombre)} (${esc(v.alias)})</option>`).join('');
+  for (const [id, val] of [['lecVozDef', LEC.vozDefecto], ['lecVozDon', LEC.vozDonaciones], ['lecVozPrueba', $('lecVozPrueba').value || LEC.vozDefecto]]) { $(id).innerHTML = opsAlias; $(id).value = val; }
+  $('lecVoces').innerHTML = LEC.voces.map((v, i) => `
+    <div class="voz" data-i="${i}">
+      <div class="nombre"><input type="text" data-c="nombre" value="${esc(v.nombre)}" maxlength="40"><span class="cmd">${esc(LEC.comando)} <input type="text" data-c="alias" value="${esc(v.alias)}" maxlength="16" style="width:90px;padding:3px 6px;font:inherit"></span></div>
+      <select data-c="motor">${['windows', 'edge'].map(m => `<option value="${m}"${m === v.motor ? ' selected' : ''}${m !== 'windows' && !LEC_PREMIUM ? ' disabled' : ''}>${MOTOR_TX[m]}${m !== 'windows' ? ' ★' : ''}</option>`).join('')}</select>
+      ${opcionesVoz(v)}
+      <select data-c="efecto">${LEC_EFECTOS.map(f => `<option value="${f}"${f === v.efecto ? ' selected' : ''}>${EFECTO_TX[f] || f}</option>`).join('')}</select>
+      <div class="vel"><input type="range" data-c="velocidad" min="0.5" max="2" step="0.1" value="${v.velocidad}"><span>${Number(v.velocidad).toFixed(1)}×</span></div>
+      <div class="acc"><button class="btn" title="Escuchar" onclick="probarVoz(${i})">▶</button><button class="btn danger" title="Quitar" onclick="quitarVoz(${i})">✕</button></div>
+    </div>`).join('');
+  pintarEstadoLector(e);
+}
+function pintarEstadoLector(e) {
+  LEC_EST = e || LEC_EST; e = LEC_EST || {};
+  if (!$('lecAhora')) return;
+  $('lecInst').hidden = e.disponible !== false;
+  const n = (e.cola || []).length;
+  $('lecAhora').innerHTML = e.silenciado ? '🔇 <b>Silenciado</b><small>No se lee nada hasta que lo vuelvas a activar.</small>'
+    : e.actual ? `🔊 <b>${esc(e.actual.user)}</b>: ${esc(e.actual.texto)}<small>Voz: ${esc(e.actual.voz)} · ${n ? n + ' en cola' : 'nada más en cola'}</small>`
+    : `Nada leyéndose ahora<small>${n ? n + ' en cola' : LEC?.activo ? 'Esperando mensajes del chat…' : 'El lector está apagado'}</small>`;
+  $('lecMute').classList.toggle('activo', !!e.silenciado);
+  $('lecMute').textContent = e.silenciado ? '🔈 Activar voz' : '🔇 Silenciar';
+  $('lecErr').hidden = !e.error; $('lecErr').textContent = e.error ? '⚠ ' + e.error : '';
+}
+// guardar (cada cambio se guarda solo)
+let lecT;
+function guardarLector(extra = {}) {
+  clearTimeout(lecT);
+  lecT = setTimeout(async () => {
+    const r = await api("/api/lector", { ...LEC, ...extra });
+    if (r.ok) { LEC = r.config; pintarLector(); }
+  }, 300);
+}
+$('lecOn').onclick = () => { LEC.activo = !LEC.activo; pintarLector(); guardarLector(); toast(LEC.activo ? '🔊 Lector encendido' : 'Lector apagado'); };
+document.querySelectorAll('#lecModo button').forEach(b => b.onclick = () => { LEC.modo = b.dataset.v; pintarLector(); guardarLector(); });
+const enlazar = (id, fn, ev = 'change') => $(id).addEventListener(ev, () => { fn($(id)); guardarLector(); });
+enlazar('lecCmd', el => LEC.comando = el.value.trim() || '!tts');
+enlazar('lecTT', el => LEC.plataformas.tiktok = el.checked); enlazar('lecKK', el => LEC.plataformas.kick = el.checked); enlazar('lecTW', el => LEC.plataformas.twitch = el.checked); enlazar('lecYT', el => LEC.plataformas.youtube = el.checked);
+enlazar('lecDon', el => LEC.donaciones = el.checked); enlazar('lecNombre', el => LEC.leerNombre = el.checked); enlazar('lecLinks', el => LEC.saltarEnlaces = el.checked);
+enlazar('lecVol', el => { LEC.volumen = Number(el.value); $('lecVolO').textContent = Math.round(LEC.volumen * 100) + '%'; }, 'input');
+enlazar('lecMax', el => LEC.maxLetras = Number(el.value)); enlazar('lecEspera', el => LEC.espera = Number(el.value)); enlazar('lecCola', el => LEC.maxCola = Number(el.value));
+enlazar('lecProh', el => LEC.prohibidas = el.value);
+enlazar('lecVozDef', el => LEC.vozDefecto = el.value); enlazar('lecVozDon', el => LEC.vozDonaciones = el.value);
+// cambios dentro de la lista de voces
+$('lecVoces').addEventListener('input', e => {
+  const c = e.target.dataset.c; if (!c) return;
+  const v = LEC.voces[e.target.closest('.voz').dataset.i];
+  if (c === 'velocidad') { v.velocidad = Number(e.target.value); e.target.nextElementSibling.textContent = v.velocidad.toFixed(1) + '×'; }
+  else if (c === 'alias') v.alias = e.target.value.toLowerCase().replace(/[^a-z0-9ñ_-]/g, '');
+  else v[c] = e.target.value;
+  if (c === 'motor') { // al cambiar de motor, una voz que tenga sentido
+    v.voz = ({ windows: (VOCES_DE.windows[0] || {}).id || "", edge: "es-MX-DaliaNeural" })[v.motor] || "";
+    pintarLector();
+  }
+  if (e.target.tagName === 'SELECT' || c === 'velocidad' || c === 'tono') guardarLector();
+});
+$('lecVoces').addEventListener('change', e => { if (e.target.tagName === 'INPUT' && e.target.type === 'text') guardarLector(); });
+function nuevaVoz() {
+  let n = LEC.voces.length + 1; while (LEC.voces.some(v => v.alias === 'voz' + n)) n++;
+  LEC.voces.push({ alias: 'voz' + n, nombre: 'Voz ' + n, motor: 'windows', voz: (VOCES_DE.windows[0] || {}).id || '', efecto: 'ninguno', velocidad: 1 });
+  pintarLector(); guardarLector();
+}
+function quitarVoz(i) {
+  if (LEC.voces.length <= 1) return toast('Tiene que quedar al menos una voz');
+  if (!confirm(`¿Quitar la voz «${LEC.voces[i].nombre}»?`)) return;
+  LEC.voces.splice(i, 1); pintarLector(); guardarLector();
+}
+async function probarVoz(i) {
+  const voz = i === undefined ? LEC.voces.find(v => v.alias === $('lecVozPrueba').value) : LEC.voces[i];
+  toast('Generando la voz…');
+  const r = await api('/api/lector/probar', { voz, texto: $('lecTexto').value });
+  if (!r.ok) return toast('⚠ ' + r.error);
+  if (r.aviso) toast('⚠ ' + r.aviso);
+  LectorAudio.reproducir(r.url, { efecto: r.efecto, volumen: r.volumen });
+}
+async function probarDirecto() {
+  const r = await api('/api/lector/prueba-directo', { alias: $('lecVozPrueba').value, texto: $('lecTexto').value });
+  toast(r.ok ? '📡 Enviado: suena en OBS / TikTok LIVE Studio' : '⚠ ' + r.error);
+}
+
+// ---------- ❤️ apoya el proyecto: la app es gratis; vive de donaciones y de paquetes hechos a medida ----------
+let PROY = {};
+async function cargarProyecto() {
+  try { PROY = await (await fetch('/api/proyecto')).json(); } catch { PROY = {}; }
+  const u = PROY.donar || '';
+  // en tu versión sale siempre (para que veas cómo queda); en la de clientes, solo si ya hay enlace
+  $('apoyo').hidden = !u && !PROY.puedeCambiar; $('apoyoSet').hidden = !u;
+  if (u) { $('apoyo').href = u; $('apoyoBtn').href = u; $('apoyo').onclick = null; }
+  else { $('apoyo').removeAttribute('href'); $('apoyo').onclick = () => { ir('ajustes'); toast('Pon tu enlace de donaciones aquí, en Ajustes'); }; }
+  $('donarSet').hidden = !PROY.puedeCambiar; $('donarUrl').value = u;
+  $('discordSet').hidden = !PROY.puedeCambiar; $('discordUrl').value = PROY.discord || ''; $('discordUser').value = PROY.discordUser || '';
+}
+async function guardarDiscord() {
+  const r = await api('/api/proyecto', { discord: $('discordUrl').value, discordUser: $('discordUser').value }); if (r.error) return toast('⚠ ' + r.error);
+  toast(r.discord ? '✓ Discord guardado: sale arriba en Overlays' : 'Discord quitado'); cargarProyecto();
+  const f = document.querySelector('#p-overlays iframe'); if (f?.src) f.dataset.stale = 1; // se ve al volver a Overlays
+}
+async function guardarDonar() {
+  const r = await api('/api/proyecto', { donar: $('donarUrl').value }); if (r.error) return toast('⚠ ' + r.error);
+  toast(r.donar ? '✓ Enlace guardado: así lo verán todos' : 'Enlace quitado'); cargarProyecto();
+}
+cargarProyecto();
+
+// ---------- ✨ actualizaciones: aviso abajo a la izquierda → «Actualizar» ----------
+let ACT = null;
+async function cargarActualizacion() { try { pintarActualizacion(await (await fetch('/api/actualizacion')).json()); } catch {} }
+function pintarActualizacion(a) {
+  ACT = a; if (!a) return;
+  $('verApp').textContent = 'v' + a.version + ' · beta'; $('actVer').textContent = a.version;
+  const hay = a.nueva && ['nueva', 'descargando', 'lista'].includes(a.estado);
+  $('actCard').hidden = !hay;
+  if (hay) {
+    $('actTit').textContent = `✨ Versión ${a.nueva} disponible`;
+    $('actSub').textContent = a.estado === 'descargando' ? `Preparándola… ${Math.round(a.progreso * 100)} %` : a.alSalir ? 'Se instalará al cerrar la app' : a.plataforma === 'win32' ? 'Pulsa para actualizar' : 'Pulsa para descargarla';
+    $('actBarra').style.width = a.estado === 'descargando' ? Math.round(a.progreso * 100) + '%' : '0';
+  }
+  $('actEst').textContent = !a.activo ? (a.version ? 'Esta versión no se actualiza sola (la instalas tú a mano).' : '')
+    : a.estado === 'buscando' ? 'Buscando…' : a.estado === 'error' ? '⚠ No se pudo mirar: ' + a.error
+    : hay ? `Hay una versión nueva: ${a.nueva}.` : 'Tienes la última versión.' + (a.mirado ? ` (mirado a las ${new Date(a.mirado).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })})` : '');
+  $('actBuscar').hidden = !a.activo;
+}
+async function buscarActualizacion() { $('actBuscar').disabled = true; try { pintarActualizacion(await api('/api/actualizacion/buscar', {})); } finally { $('actBuscar').disabled = false; } }
+function verActualizacion() {
+  const a = ACT; if (!a?.nueva) return;
+  const win = a.plataforma === 'win32';
+  $('ficha').innerHTML = `<div style="padding:22px 24px">
+    <h2 style="margin:0 0 4px">✨ AlAire ${esc(a.nueva)}</h2><p style="color:var(--mut);margin:0">Tienes la ${esc(a.version)}. Tus ajustes, overlays, recompensas y módulos se quedan como están.</p>
+    <div class="act-notas">${esc(a.notas || 'Mejoras y arreglos.').replace(/^#+\s*/gm, '').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')}</div>
+    ${win ? (a.estado === 'lista' ? `<p style="color:var(--mut);font-size:12.5px;margin:0 0 12px">Tarda unos segundos: la app se cierra, se instala y se vuelve a abrir sola. Si estás en directo, mejor «Al cerrar la app».</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" onclick="instalarActualizacion('ahora')">⬆ Actualizar ahora</button><button class="btn" onclick="instalarActualizacion('alSalir')">Al cerrar la app</button><button class="btn" onclick="cerrarFicha()">Luego</button></div>`
+      : `<p>Preparándola… ${Math.round((a.progreso || 0) * 100)} %. Te aviso cuando esté lista.</p><button class="btn" onclick="cerrarFicha()">Vale</button>`)
+    : `<p style="color:var(--mut);font-size:12.5px;margin:0 0 12px">En Mac: descarga el zip, ábrelo y arrastra la app nueva a Aplicaciones (reemplaza la anterior). Tus ajustes se quedan.</p>
+      <div style="display:flex;gap:8px"><button class="btn pri" data-u="${esc(a.pagina)}" onclick="window.open(this.dataset.u,'_blank')">⬇ Descargar</button><button class="btn" onclick="cerrarFicha()">Luego</button></div>`}
+  </div>`;
+  $('velo').classList.add('on');
+}
+async function instalarActualizacion(cuando) {
+  const r = await api('/api/actualizacion/instalar', { cuando }); if (r.error) return toast('⚠ ' + r.error);
+  cerrarFicha(); toast(cuando === 'alSalir' ? '✓ Se instalará cuando cierres AlAire' : '⬆ Actualizando… la app se vuelve a abrir sola');
+}
+cargarActualizacion();
+
+// ---------- tiempo real ----------
+function ws() {
+  const s = new WebSocket(`ws://${location.host}`);
+  s.onmessage = m => {
+    const d = JSON.parse(m.data);
+    if (d.type === 'init') { pintarPlataformas(d.state); demo = !!d.state.demo; $('cTT').value = d.config.tiktok || ''; $('cKK').value = d.config.kick || ''; $('kkApi').textContent = d.config.kick ? '«' + d.config.kick + '»' : 'tu canal'; $('cTW').value = d.config.twitch || ''; $('cYT').value = d.config.youtube || ''; $('cYK').value = d.config.youtubeKey || ''; $('cKC').value = d.config.kickChatroomId || ''; }
+    if (d.type === 'state') { pintarPlataformas(d.state); demo = !!d.state.demo; }
+    if (d.type === 'modulos') { cargarModulos(); if (LEC) cargarLector(); }
+    if (d.type === 'lector-estado') pintarEstadoLector(d.estado);
+    if (d.type === 'encuesta' || d.type === 'sorteo') window.dinamicasWS?.(d);
+    if (d.type === 'pantalla' || d.type === 'cola' || d.type === 'pantallaEscena') window.directoWS?.(d);
+    if (d.type === 'pedidos') window.pedidosWS?.(d.pedidos);
+    if (d.type === 'actualizacion') pintarActualizacion(d.actualizacion);
+  };
+  s.onclose = () => setTimeout(ws, 1500);
+}
+ws(); cargarModulos().then(() => { const v = new URLSearchParams(location.search).get('ver'); if (v) verModulo(v); }); // ?ver=<id>: abre su vista previa
+ir(location.hash.slice(1) || localStorage.getItem('pagina') || 'inicio');
+</script>
+<script src="efectos-ed.js"></script>
+<script src="recompensas.js"></script>
+<script src="dinamicas.js"></script>
+<script src="directo.js"></script>
+<script src="pedidos.js"></script>
+<script src="alertas.js"></script>
+<script src="bots.js"></script>
+<script src="caja.js"></script>
+<script src="botones.js"></script>
+<script src="/overlay/escena-diseno.js"></script>
+<script src="paquetes.js"></script>
+</body>
+</html>

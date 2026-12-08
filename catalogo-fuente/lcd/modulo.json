@@ -1,0 +1,11 @@
+{
+ "id": "lcd",
+ "nombre": "LCD",
+ "tipo": "tema",
+ "version": "1.0.0",
+ "autor": "AlAire",
+ "premium": false,
+ "integrado": true,
+ "descripcion": "Pantalla retro: letras de reloj digital, esquinas rectas y verde menta con naranja. Gratis.",
+ "fondo": "linear-gradient(150deg,#0e1a17,#07100e)"
+}

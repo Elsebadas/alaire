@@ -1,0 +1,11 @@
+{
+ "id": "pop",
+ "nombre": "Pop",
+ "tipo": "tema",
+ "version": "1.0.0",
+ "autor": "AlAire",
+ "premium": false,
+ "integrado": true,
+ "descripcion": "Colorido y alegre: morado y rosa, esquinas muy redondas y barras con borde blanco. Gratis.",
+ "fondo": "linear-gradient(150deg,#2a1450,#3b1036)"
+}

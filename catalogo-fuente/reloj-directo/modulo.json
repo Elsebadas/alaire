@@ -1,0 +1,9 @@
+{ "id": "reloj-directo", "nombre": "Reloj del directo", "tipo": "overlay", "version": "1.0.0", "autor": "AlAire", "premium": false,
+  "descripcion": "Cuánto llevas en directo (y la hora, si quieres). Se pone a cero solo al empezar un directo nuevo.",
+  "fondo": "linear-gradient(135deg,#0f172a,#334155)",
+  "overlay": { "archivo": "overlay.html",
+    "posicion": { "h": { "x": 536, "y": 1012, "w": 220, "h": 60 }, "hd": { "x": 1600, "y": 180, "w": 220, "h": 56 }, "v": { "x": 820, "y": 1300, "w": 240, "h": 64 } },
+    "ajustes": [
+      { "k": "texto", "nombre": "Texto", "tipo": "texto", "def": "EN DIRECTO" },
+      { "k": "hora", "nombre": "Mostrar la hora", "tipo": "casilla", "def": "0" }
+    ] } }

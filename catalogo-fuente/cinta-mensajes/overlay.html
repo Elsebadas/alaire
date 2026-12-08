@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Cinta de mensajes</title>
+<link rel="stylesheet" href="../../estilo.css">
+<style>
+  body { padding: 4px; height: 100vh; display: flex; align-items: center; }
+  .cinta { width: 100%; overflow: hidden; display: flex; align-items: center; height: 2.4rem; }
+  .pista { display: inline-flex; white-space: nowrap; will-change: transform; animation: mover linear infinite; }
+  .pista span { padding: 0 1.4rem; font-weight: 600; font-size: 1.02rem; }
+  .pista span::after { content: '◆'; color: var(--pc, var(--ink-3)); margin-left: 2.8rem; font-size: .7em; vertical-align: .15em; }
+  @keyframes mover { to { transform: translateX(-50%); } }
+</style></head>
+<body><div class="cinta surface"><div class="pista" id="pista"></div></div>
+<script src="../../comun.js"></script><script src="../../marca.js"></script>
+<script>
+// ?m1= &m2= &m3= (mensajes) · ?vel=70 (píxeles por segundo)
+const msgs = ['m1', 'm2', 'm3'].map(k => param(k, '').trim()).filter(Boolean);
+if (!msgs.length) msgs.push('Directos de lunes a viernes a las 20:00', 'Escribe !play + canción para pedir música');
+const pista = document.getElementById('pista');
+const uno = msgs.map(m => `<span>${esc(m)}</span>`).join('');
+pista.innerHTML = uno + uno; // dos copias seguidas: el bucle no tiene corte
+requestAnimationFrame(() => { pista.style.animationDuration = (pista.scrollWidth / 2) / Math.max(20, numParam('vel', 70)) + 's'; });
+</script></body></html>

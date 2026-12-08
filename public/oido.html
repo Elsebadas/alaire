@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><meta charset="utf-8"><title>AlAire · oído de la música</title></head>
+<body>
+<script>
+// Escucha el audio del PC (lo que suena por los altavoces) y manda al servidor cuánto suena cada nota,
+// para la onda del overlay de música. La abre la app de Windows en una ventana invisible.
+// No graba ni guarda nada: solo mide el volumen de cada banda, y solo mientras suena una canción.
+const N = 48, $ws = { ws: null };
+let sonando = false;
+function conectar() {
+  const ws = $ws.ws = new WebSocket(`ws://${location.host}`);
+  ws.onmessage = m => { const d = JSON.parse(m.data); if (d.type === 'init' || d.type === 'musica') sonando = !!(d.musica && d.musica.playing); };
+  ws.onclose = () => setTimeout(conectar, 2000);
+}
+conectar();
+(async () => {
+  const st = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+  st.getVideoTracks().forEach(t => t.stop()); // la imagen no hace falta: solo el sonido
+  if (!st.getAudioTracks().length) throw new Error('sin pista de audio');
+  const ac = new AudioContext(), an = ac.createAnalyser();
+  an.fftSize = 4096; an.smoothingTimeConstant = .55;
+  ac.createMediaStreamSource(st).connect(an); // no va a los altavoces: no se oye dos veces
+  const f = new Float32Array(an.frequencyBinCount), hz = ac.sampleRate / an.fftSize;
+  // bandas repartidas como las oye el oído: más finas en los graves
+  const bordes = Array.from({ length: N + 1 }, (_, i) => 40 * Math.pow(12000 / 40, i / N));
+  setInterval(() => {
+    const ws = $ws.ws;
+    if (!sonando || !ws || ws.readyState !== 1) return;
+    an.getFloatFrequencyData(f);
+    const b = [];
+    for (let i = 0; i < N; i++) {
+      const a = Math.floor(bordes[i] / hz), z = Math.max(a + 1, Math.floor(bordes[i + 1] / hz));
+      let m = -200; for (let j = a; j < z; j++) if (f[j] > m) m = f[j];
+      // los agudos suenan más flojo: se les da un poco más para que la onda se mueva entera
+      b.push(Math.round(Math.max(0, Math.min(1, (m + 88 + i * .35) / 62)) * 99));
+    }
+    ws.send(JSON.stringify({ type: 'espectro', b }));
+  }, 33);
+})().catch(e => console.log('Sin audio del PC:', e.message));
+</script>
+</body>
+</html>

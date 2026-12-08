@@ -1,0 +1,3 @@
+{ "id": "bot-chat", "nombre": "Bot de chat", "tipo": "complemento", "version": "0.0.0", "autor": "AlAire", "premium": false, "proximamente": true,
+  "descripcion": "Comandos propios (!redes, !discord), respuestas automáticas y mensajes cada X minutos en todas tus plataformas.",
+  "fondo": "linear-gradient(135deg,#1e3a8a,#7c3aed)" }

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overlay · Lector de chat</title>
+<link rel="stylesheet" href="estilo.css">
+<style>
+  /* Tamaño recomendado de la fuente de navegador: 620 x 110. Marca «Controlar audio a través de OBS» para que se oiga en el directo. */
+  body { padding: 8px; display: flex; justify-content: center; }
+  .burbuja { display: flex; align-items: center; gap: 12px; padding: 10px 16px 10px 10px; max-width: calc(100vw - 16px); box-sizing: border-box;
+    opacity: 0; transform: translateY(12px) scale(.98); transition: opacity .35s var(--ease), transform .35s var(--ease); }
+  .burbuja.on { opacity: 1; transform: none; }
+  html.quieto .burbuja { transition: none; }
+  .onda { flex: none; width: 2.4rem; height: 2.4rem; border-radius: 50%; display: grid; place-items: center; background: var(--accent, #7c5cff); color: #fff; }
+  .onda i { display: inline-block; width: 3px; margin: 0 1.5px; border-radius: 2px; background: currentColor; height: 30%; animation: ola 1s ease-in-out infinite; }
+  .onda i:nth-child(2) { animation-delay: .15s; } .onda i:nth-child(3) { animation-delay: .3s; } .onda i:nth-child(4) { animation-delay: .45s; }
+  @keyframes ola { 0%, 100% { height: 25%; } 50% { height: 75%; } }
+  html.quieto .onda i { animation: none; height: 55%; }
+  .txt { min-width: 0; }
+  .quien { display: flex; align-items: center; gap: 6px; }
+  .msg { font-size: 1.15rem; font-weight: 600; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .tiktok .onda { background: #fe2c55; } .kick .onda { background: #53fc18; color: #0b0d0a; } .twitch .onda { background: #9146ff; } .youtube .onda { background: #ff0033; }
+  html.acento .onda { background: var(--accent); color: #0d0e11; }
+</style>
+</head>
+<body>
+<div class="burbuja surface" id="b"><span class="onda"><i></i><i></i><i></i><i></i></span><span class="txt"><span class="quien label" id="quien"></span><span class="msg" id="msg"></span></span></div>
+<script src="comun.js"></script>
+<script src="fuentes-lista.js"></script>
+<script src="marca.js"></script>
+<script src="lector-audio.js"></script>
+<script>
+// ?mudo=1 (vista previa: no suena ni cuenta) · ?subtitulo=0 (solo audio, sin burbuja) · ?demo=1 (mensajes de ejemplo, sin sonido)
+const MUDO = param('mudo', '0') === '1', SUB = param('subtitulo', '1') !== '0', DEMO = param('demo', '0') === '1';
+const b = document.getElementById('b');
+function mostrar(m) {
+  if (!SUB) return;
+  b.className = 'burbuja surface on ' + (m.platform || '');
+  document.getElementById('quien').innerHTML = `${mark(['tiktok', 'twitch', 'youtube'].includes(m.platform) ? m.platform : 'kick')} ${esc(m.user)}${m.donacion ? ' · donación' : ''}`;
+  document.getElementById('msg').textContent = m.texto;
+}
+const ocultar = () => b.classList.remove('on');
+
+if (DEMO) {
+  const EJ = [{ user: 'pablo_mx', platform: 'kick', texto: '¿qué build llevas en esta partida?' }, { user: 'valen.gg', platform: 'tiktok', texto: 'saludos desde Colombia!!' }, { user: 'NicoPlays', platform: 'kick', texto: 'esa jugada fue increíble', donacion: true }];
+  let i = 0; const paso = () => { mostrar(EJ[i++ % EJ.length]); setTimeout(ocultar, 4600); };
+  paso(); setInterval(paso, 5000);
+} else {
+  (function conectarLector() {
+    const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}`);
+    let actual = null;
+    ws.onmessage = async e => {
+      const d = JSON.parse(e.data);
+      if (d.type === 'lector') {
+        actual = d.id; mostrar(d);
+        await LectorAudio.reproducir(d.url, { efecto: d.efecto, volumen: d.volumen, mudo: MUDO });
+        if (actual !== d.id) return;
+        ocultar();
+        // la vista previa (mudo) no avisa: así no corta la lectura que suena en OBS
+        if (!MUDO && ws.readyState === 1) ws.send(JSON.stringify({ type: 'lector-fin', id: d.id }));
+      }
+      if (d.type === 'lector-parar' && d.id === actual) { actual = null; LectorAudio.parar(); ocultar(); }
+    };
+    ws.onclose = () => setTimeout(conectarLector, 2000);
+  })();
+}
+</script>
+</body>
+</html>

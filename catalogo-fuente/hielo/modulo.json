@@ -1,0 +1,3 @@
+{ "id": "hielo", "nombre": "Hielo", "tipo": "tema", "version": "1.0.0", "autor": "AlAire", "premium": false,
+  "descripcion": "Claro y limpio: tarjetas blancas escarchadas con acentos azul hielo. Gratis.",
+  "fondo": "linear-gradient(135deg,#e9f6ff,#9fd4ff 55%,#3aa8ff)" }

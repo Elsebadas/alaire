@@ -1,0 +1,11 @@
+{
+ "id": "tactico",
+ "nombre": "Táctico",
+ "tipo": "tema",
+ "version": "1.0.0",
+ "autor": "AlAire",
+ "premium": false,
+ "integrado": true,
+ "descripcion": "Ángulos rectos y letras técnicas, en rojo y hueso: estilo shooter competitivo. Gratis.",
+ "fondo": "linear-gradient(150deg,#1b2027,#0f1317)"
+}

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Overlay · Top donadores y espectadores</title>
+<link rel="stylesheet" href="comun.css">
+<style>
+  /* Tamaño recomendado de la fuente de navegador: 360 x 420 */
+  body { padding: 12px; }
+  .box { padding: 14px 16px; }
+  .views { display: flex; align-items: center; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+  .views .eye { width: 40px; height: 40px; border-radius: 12px; background: #f1f2f6; display: grid; place-items: center; font-size: 20px; }
+  .views .n { font-size: 1.7rem; font-weight: 800; line-height: 1; }
+  .views .split { font-size: .78rem; color: var(--mut); margin-top: 3px; }
+  .views .split b.tt { color: var(--tt); } .views .split b.kk { color: var(--kick-dark); }
+  h3 { margin: 12px 0 6px; font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color: var(--mut); }
+  .row { display: grid; grid-template-columns: 26px auto 1fr auto; align-items: center; gap: 8px; padding: 6px 0; }
+  .row.new { animation: in .4s both; }
+  .row + .row { border-top: 1px dashed var(--line); }
+  .medal { font-size: 1.1rem; text-align: center; }
+  .rank { color: var(--mut); font-weight: 700; text-align: center; font-size: .85rem; }
+  .name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pts { font-weight: 800; font-size: .9rem; }
+  .empty { color: var(--mut); font-size: .9rem; padding: 4px 0 2px; }
+  .last { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); font-size: .85rem; color: var(--mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .last b { color: var(--txt); }
+  @keyframes in { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
+</style>
+</head>
+<body>
+<div class="box card">
+  <div class="views" id="views">
+    <div class="eye">👀</div>
+    <div><div class="n num" id="total">–</div><div class="split" id="split">espectadores</div></div>
+  </div>
+  <div id="topWrap"><h3>🏆 Top donadores</h3><div id="top"></div></div>
+  <div class="last" id="last"></div>
+</div>
+<script src="../comun.js"></script>
+<script>
+// Parámetros: ?n=5 (cuántos en el top) · ?espectadores=0 · ?top=0 · ?ultimo=0 · ?escala=1.2
+const N = numParam('n', 5);
+if (param('espectadores', '1') === '0') document.getElementById('views').remove();
+if (param('top', '1') === '0') document.getElementById('topWrap').remove();
+if (param('ultimo', '1') === '0') document.getElementById('last').remove();
+const $ = id => document.getElementById(id);
+let lastTop = '', prevUsers = new Set();
+conectar({
+  onState: s => {
+    if ($('views')) {
+      const t = s.tiktok.viewers, k = s.kick.viewers, vs = [t, k].filter(v => v != null);
+      $('total').textContent = vs.length ? fmt(vs.reduce((a, b) => a + b, 0)) : '–';
+      $('split').innerHTML = `espectadores · <b class="tt">TikTok ${t == null ? '–' : fmt(t)}</b> · <b class="kk">Kick ${k == null ? '–' : fmt(k)}</b>`;
+    }
+    if ($('top')) {
+      const sig = JSON.stringify(s.top);
+      if (sig !== lastTop) {
+        lastTop = sig;
+        const medals = ['🥇', '🥈', '🥉'];
+        const list = (s.top || []).slice(0, N);
+        $('top').innerHTML = list.map((d, i) => `
+          <div class="row${prevUsers.has(d.platform + d.user) ? '' : ' new'}">${i < 3 ? `<span class="medal">${medals[i]}</span>` : `<span class="rank">${i + 1}</span>`}
+            ${pill(d.platform)}<span class="name">${esc(d.user)}</span><span class="pts num">${fmt(d.points)} pts</span></div>`).join('')
+          || '<div class="empty">Aún no hay donaciones. ¡Sé el primero! 💛</div>';
+        prevUsers = new Set(list.map(d => d.platform + d.user));
+      }
+    }
+    if ($('last')) $('last').innerHTML = s.last ? `Último: <b>${esc(s.last.user)}</b> · ${esc(s.last.amount || s.last.text)}` : '';
+  },
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overlay · Menú de regalos</title>
+<link rel="stylesheet" href="estilo.css">
+<style>
+  /* Cinta con cada regalo (o canje) que pusiste en 🎁 Recompensas y debajo lo que hace.
+     Tamaño recomendado: 800 x 150 (horizontal) · 560 x 165 (vertical). Si hay más de los que caben, va pasando de página. */
+  body { padding: 6px; }
+  .cinta { display: flex; flex-direction: column; gap: 6px; }
+  .cab { display: flex; align-items: center; gap: 8px; padding: 0 4px; }
+  .cab .label { flex: 1; display: flex; align-items: center; gap: 6px; }
+  .temp { font-size: .78rem; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: color-mix(in srgb, #ff8c42 22%, transparent); color: #ffb37a; }
+  .pista { position: relative; overflow: hidden; }
+  .fila { display: flex; gap: 8px; transition: transform .6s var(--ease), opacity .4s; }
+  .fila.sale { opacity: 0; transform: translateY(-8px); }
+  .reg { flex: 0 0 var(--ancho, 7.5rem); display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 6px 9px; text-align: center; min-width: 0; }
+  .reg .ico { width: 3rem; height: 3rem; display: grid; place-items: center; font-size: 2.1rem; line-height: 1; }
+  .reg .ico img { max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .35)); }
+  .reg .ico .mark { width: 2.4rem; height: 2.4rem; border-radius: .6rem; font-size: 1rem; }
+  .reg .tit { font-weight: 700; font-size: .9rem; line-height: 1.15; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .reg .pre { font-size: .72rem; color: var(--ink-2); display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+  .reg .acc { margin-top: 3px; font-size: .82rem; font-weight: 700; padding: 3px 8px; border-radius: 99px; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    background: rgba(124, 92, 255, .28); color: var(--ink); }
+  .reg.kick .acc { background: color-mix(in srgb, #53fc18 22%, transparent); }
+  .reg.tiktok .acc { background: color-mix(in srgb, #fe2c55 22%, transparent); }
+  .reg.twitch .acc { background: color-mix(in srgb, #9146ff 30%, transparent); }
+  .reg.youtube .acc { background: color-mix(in srgb, #ff0033 26%, transparent); }
+  .puntos { display: flex; justify-content: center; gap: 4px; height: 4px; }
+  .puntos i { width: 14px; border-radius: 2px; background: var(--hair); } .puntos i.on { background: var(--ink-2); }
+</style>
+</head>
+<body>
+<div class="cinta surface" id="cinta" style="padding:8px 8px 6px">
+  <div class="cab"><span class="label" id="titulo">Regalos especiales</span><span class="temp" id="temp" hidden></span></div>
+  <div class="pista"><div class="fila" id="fila"></div></div>
+  <div class="puntos" id="puntos"></div>
+</div>
+<script src="comun.js"></script>
+<script src="fuentes-lista.js"></script>
+<script src="marca.js"></script>
+<script>
+// ?titulo=Regalos especiales · ?segundos=6 (por página) · ?demo=1 (vista previa)
+// ?plataforma=tiktok | kick | twitch | youtube (o varias: kick,twitch) → solo esas · ?agrupar=1 → cada página es de una sola plataforma
+const SEG = numParam('segundos', 6), DEMO = param('demo', '0') === '1', AGRUPAR = param('agrupar', '0') === '1';
+const PLATS = param('plataforma', '').split(',').filter(p => ['tiktok', 'kick', 'twitch', 'youtube'].includes(p));
+const TITULO = param('titulo', 'Regalos especiales');
+const ES_PLAT = p => ['tiktok', 'kick', 'twitch', 'youtube'].includes(p);
+let items = [], paginas = [], pagina = 0, timer = null;
+// solo si aún no has puesto ninguna recompensa: ejemplos para ver cómo queda
+const EJEMPLO = { especial: '🎃 Halloween', items: [
+  { plataforma: 'tiktok', titulo: 'Rosa', precio: '1 moneda', accion: '🎃 Calabazas', imagen: '/recompensas/regalos-img/rose.png' },
+  { plataforma: 'tiktok', titulo: 'Dona', precio: '30 monedas', accion: '😱 Susto', imagen: '/recompensas/regalos-img/doughnut.png' },
+  { plataforma: 'kick', titulo: 'Full Send', precio: '100 Kicks', accion: '👻 Fantasma', imagen: 'https://files.kick.com/kicks/gifts/full-send.webp' },
+  { plataforma: 'twitch', titulo: '500+ bits', precio: '', accion: '🎊 Confeti', imagen: 'https://d3aqoihi2n8ty8.cloudfront.net/actions/cheer/dark/static/100/4.png' },
+] };
+
+function icono(it) {
+  const logo = ES_PLAT(it.plataforma) ? mark(it.plataforma) : esc(it.emoji || '🎁');
+  if (!it.imagen) return logo;
+  // si el dibujo no carga, sale el logo de la plataforma
+  return `<img src="${esc(it.imagen)}" alt="" data-plat="${esc(it.plataforma || '')}" onerror="this.outerHTML=ES_PLAT(this.dataset.plat)?mark(this.dataset.plat):'🎁'">`;
+}
+function tarjeta(it) {
+  return `<div class="reg surface ${it.plataforma || ''}"><span class="ico">${icono(it)}</span><span class="tit">${esc(it.titulo)}</span>
+    <span class="pre">${ES_PLAT(it.plataforma) && !AGRUPAR ? mark(it.plataforma) : ''}${esc(it.precio || '')}</span><span class="acc">${esc(it.accion)}</span></div>`;
+}
+// cuántas tarjetas caben a lo ancho y en qué páginas van
+function repartir() {
+  const ancho = parseFloat(getComputedStyle(document.documentElement).fontSize) * 7.5 + 8;
+  const cabe = Math.max(1, Math.floor((document.querySelector('.pista').clientWidth + 8) / ancho));
+  const grupos = [];
+  if (AGRUPAR) {
+    for (const p of ['tiktok', 'kick', 'twitch', 'youtube']) { const g = items.filter(i => i.plataforma === p); if (g.length) grupos.push({ plat: p, lista: g }); }
+    const resto = items.filter(i => !ES_PLAT(i.plataforma)); // valen para todas (p. ej. subs)
+    if (resto.length) grupos.push({ plat: '', lista: resto });
+  } else grupos.push({ plat: '', lista: items });
+  paginas = [];
+  for (const g of grupos) for (let i = 0; i < g.lista.length; i += cabe) paginas.push({ plat: g.plat, lista: g.lista.slice(i, i + cabe) });
+}
+function pintar() {
+  document.getElementById('cinta').style.display = items.length ? '' : 'none';
+  if (!items.length) return;
+  repartir(); pagina %= paginas.length;
+  const pg = paginas[pagina];
+  document.getElementById('titulo').innerHTML = AGRUPAR && pg.plat ? `${mark(pg.plat)} ${esc(TITULO)} · ${platName(pg.plat)}` : esc(TITULO);
+  document.getElementById('fila').innerHTML = pg.lista.map(tarjeta).join('');
+  document.getElementById('puntos').innerHTML = paginas.length > 1 ? paginas.map((_, i) => `<i class="${i === pagina ? 'on' : ''}"></i>`).join('') : '';
+  clearTimeout(timer);
+  if (paginas.length > 1) timer = setTimeout(() => { const f = document.getElementById('fila'); f.classList.add('sale'); setTimeout(() => { pagina++; f.classList.remove('sale'); pintar(); }, 400); }, SEG * 1000);
+}
+function aplicar(d) {
+  // las de una plataforma solo salen si esa plataforma está elegida; las que valen para todas salen siempre
+  items = (d.items || []).filter(i => !PLATS.length || !ES_PLAT(i.plataforma) || PLATS.includes(i.plataforma));
+  const t = document.getElementById('temp'); t.hidden = !d.especial; t.textContent = d.especial || '';
+  pagina = 0; pintar();
+}
+async function cargar() {
+  let d = null;
+  try { d = await (await fetch('/api/recompensas/menu')).json(); } catch {}
+  // en la vista previa, si aún no hay recompensas, enseñamos un ejemplo
+  aplicar(DEMO && !(d?.items || []).length ? EJEMPLO : d || { items: [] });
+}
+cargar();
+addEventListener('resize', pintar);
+// se actualiza solo cuando cambias algo en Recompensas
+(function escuchar() {
+  const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}`);
+  ws.onmessage = m => { const d = JSON.parse(m.data); if (d.type === 'recompensas') cargar(); };
+  ws.onclose = () => setTimeout(escuchar, 2000);
+})();
+</script>
+</body>
+</html>

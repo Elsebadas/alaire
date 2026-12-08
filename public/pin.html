@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e0f13">
+<title>PIN · AlAire</title>
+<style>
+  /* Se pide una vez en cada móvil u otro aparato. El PIN está en la app del PC: 🎬 Directo → Botonera en el móvil. */
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0e0f13; color: #eef0f4; font: 15px/1.4 "Segoe UI", system-ui, -apple-system, sans-serif; padding: 20px; }
+  main { width: min(340px, 100%); text-align: center; }
+  h1 { font-size: 21px; margin: 0 0 6px; }
+  p { color: #9aa0ad; margin: 0 0 22px; font-size: 14px; }
+  .puntos { display: flex; justify-content: center; gap: 14px; margin-bottom: 14px; }
+  .puntos i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #3a3f4d; transition: .15s; }
+  .puntos i.on { background: #7c5cff; border-color: #7c5cff; }
+  .puntos.mal { animation: no .35s; } .puntos.mal i { border-color: #f87171; }
+  @keyframes no { 25% { translate: -10px; } 50% { translate: 10px; } 75% { translate: -6px; } }
+  .error { min-height: 20px; color: #f87171; font-size: 13.5px; margin-bottom: 10px; }
+  .teclas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .teclas button { font-family: inherit; font-weight: 600; font-size: 24px; line-height: 1; color: inherit; background: #171920; border: 1px solid #2a2e3a; border-radius: 16px; height: 64px; touch-action: manipulation; }
+  .teclas button:active { background: #252936; transform: scale(.96); }
+  .teclas button.sin { background: none; border: 0; font-size: 15px; color: #9aa0ad; }
+</style>
+</head>
+<body>
+<main>
+  <h1>🔒 Pon el PIN</h1>
+  <p>Lo ves en la app del PC: <b>🎬 Directo → Botonera en el móvil</b>.<br>Solo se pide la primera vez en este móvil.</p>
+  <div class="puntos" id="puntos"><i></i><i></i><i></i><i></i></div>
+  <div class="error" id="error"></div>
+  <div class="teclas" id="teclas"></div>
+</main>
+<script>
+const volver = (() => { const v = new URLSearchParams(location.search).get('volver') || '/'; return /^\/(?!\/)/.test(v) ? v : '/'; })();
+let pin = '', ocupado = false;
+const $ = id => document.getElementById(id);
+$('teclas').innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9, '', 0, '⌫'].map(n => `<button class="${n === '' || n === '⌫' ? 'sin' : ''}" data-n="${n}">${n}</button>`).join('');
+$('teclas').onclick = e => { const n = e.target.dataset?.n; if (n === undefined || n === '') return; tecla(n); };
+addEventListener('keydown', e => { if (/^\d$/.test(e.key)) tecla(e.key); else if (e.key === 'Backspace') tecla('⌫'); });
+function pintar() { [...$('puntos').children].forEach((p, i) => p.classList.toggle('on', i < pin.length)); }
+async function tecla(n) {
+  if (ocupado) return;
+  navigator.vibrate?.(10);
+  if (n === '⌫') pin = pin.slice(0, -1); else if (pin.length < 4) pin += n;
+  $('error').textContent = ''; $('puntos').classList.remove('mal'); pintar();
+  if (pin.length < 4) return;
+  ocupado = true;
+  try {
+    const r = await (await fetch('/api/pin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin }) })).json();
+    if (r.ok) return location.replace(volver);
+    $('error').textContent = r.error || 'PIN incorrecto';
+  } catch { $('error').textContent = 'No llega al PC: ¿está abierta la app?'; }
+  void $('puntos').offsetWidth; $('puntos').classList.add('mal'); pin = ''; pintar(); ocupado = false;
+}
+</script>
+</body>
+</html>

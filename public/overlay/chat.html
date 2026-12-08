@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overlay · Chat</title>
+<link rel="stylesheet" href="estilo.css">
+<style>
+  /* Tamaño recomendado de la fuente de navegador: 420 x 600 (vertical) */
+  body { height: 100vh; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; padding: 14px; gap: 4px; }
+  html.derecha body { align-items: flex-end; text-align: right; }
+  .msg { position: relative; max-width: 100%; padding: 3px 0; font-size: 1rem; line-height: 1.4; overflow-wrap: anywhere;
+    color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .85), 0 0 10px rgba(0, 0, 0, .45);
+    animation: in-suave .45s var(--ease) both; }
+  .msg .mark { font-size: .9em; margin-right: 7px; box-shadow: 0 1px 3px rgba(0, 0, 0, .4); }
+  .msg .face { font-size: .95em; margin: 0 9px 0 3px; }
+  .msg .name { font-weight: 700; margin-right: 6px; }
+  /* sin foto: círculo con la inicial (con el aro del color de la plataforma) */
+  .msg .face.ini { display: inline-block; overflow: hidden; text-align: center; line-height: 1.35em; vertical-align: -.32em; }
+  .msg .face.ini b { font-size: .6em; font-weight: 700; color: #fff; text-shadow: none; vertical-align: .22em; }
+  .msg .face + .mark { margin-left: -3px; font-size: .75em; }
+  html.colores .msg .name { color: var(--pc); }
+  .msg .text { color: rgba(255, 255, 255, .9); }
+  .msg.gift .text { color: rgba(255, 255, 255, .75); }
+  .msg.gift .qty { font-weight: 700; color: var(--pc); margin-left: 4px; }
+
+  /* ?fondo=1: cada mensaje en su tarjeta */
+  html.fondo body { gap: 6px; }
+  html.fondo .msg { padding: 7px 12px 8px; text-shadow: none; color: var(--ink);
+    background: rgb(var(--bg) / var(--op)); border-radius: var(--radius); box-shadow: var(--shadow); }
+  html.fondo .msg .mark { box-shadow: none; }
+  html.fondo .msg .text { color: var(--ink); }
+  html.fondo .msg.gift .text { color: var(--ink-2); }
+  html.fondo .msg.gift { padding-left: 14px; }
+  html.fondo .msg.gift::before { content: ''; position: absolute; left: 0; top: 7px; bottom: 7px; width: 3px; border-radius: 0 2px 2px 0; background: var(--pc); }
+  html.fondo.claro .msg.gift .qty, html.fondo .msg.gift .qty { color: var(--ink); }
+
+  /* el nombre entra un instante antes que el texto */
+  .msg .text, .msg .qty { animation: in-texto .4s .08s var(--ease) both; }
+
+  /* animaciones de entrada: ?animacion=suave (por defecto) | deslizar | escalar | ninguna */
+  html.a-deslizar .msg { animation-name: in-deslizar; }
+  html.derecha.a-deslizar .msg { animation-name: in-deslizar-der; }
+  html.a-escalar .msg { animation-name: in-escalar; transform-origin: left bottom; }
+  html.derecha.a-escalar .msg { transform-origin: right bottom; }
+  html.a-ninguna .msg, html.a-ninguna .msg .text, html.a-ninguna .msg .qty { animation: none; }
+
+  /* salida: se desvanece hacia arriba */
+  html .msg.out { animation: out .5s var(--ease) forwards; }
+  @keyframes out { to { opacity: 0; transform: translateY(-6px); filter: blur(3px); } }
+  @keyframes in-suave { from { opacity: 0; transform: translateY(10px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+  @keyframes in-deslizar { from { opacity: 0; transform: translateX(-24px); } to { opacity: 1; transform: none; } }
+  @keyframes in-deslizar-der { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+  @keyframes in-escalar { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
+  @keyframes in-texto { from { opacity: 0; } to { opacity: 1; } }
+</style>
+</head>
+<body>
+<script src="comun.js"></script>
+<script src="fuentes-lista.js"></script>
+<script src="marca.js"></script>
+<script>
+// Parámetros (además de los de estilo): ?fondo=1 (tarjeta detrás de cada mensaje) · ?colores=1 (nombres con el color de la plataforma)
+// ?alinear=derecha · ?animacion=suave|deslizar|escalar|ninguna · ?max=8 (mensajes a la vez) · ?segundos=40 (0 = no desaparecen) · ?regalos=0 (sin regalos)
+// ?plataforma=tiktok, kick, twitch o youtube (o varias: kick,twitch) · ?escala=1.2 · ?icono=foto|logo|ambos|ninguno (qué sale antes del nombre)
+const MAX = numParam('max', 8), SECS = numParam('segundos', 40), GIFTS = param('regalos', '1') !== '0';
+const ONLY = param('plataforma', '').split(',').filter(Boolean);
+if (param('fondo', '0') === '1') document.documentElement.classList.add('fondo');
+if (param('colores', '0') === '1') document.documentElement.classList.add('colores');
+if (param('alinear', '') === 'derecha') document.documentElement.classList.add('derecha');
+document.documentElement.classList.add('a-' + param('animacion', 'suave'));
+const GLIDE = param('animacion', 'suave') !== 'ninguna' && param('animar', '1') !== '0';
+
+const ICON = param('icono', 'foto');
+// inicial del nombre con un color fijo para cada persona
+function initial(e) {
+  const n = String(e.user || '?'), ch = (n.match(/[\p{L}\p{N}]/u) || ['?'])[0].toUpperCase();
+  let h = 0; for (const c of n) h = (h * 31 + c.codePointAt(0)) % 360;
+  return `<span class="face ini ${e.platform}" style="background:hsl(${h} 38% 42%)"><b>${esc(ch)}</b></span>`;
+}
+function icon(e) {
+  if (ICON === 'ninguno') return '';
+  if (ICON === 'logo') return mark(e.platform);
+  const pic = e.avatar && FOTOS ? `<img class="face ${e.platform}" src="${esc(e.avatar)}" alt="">` : initial(e);
+  return ICON === 'ambos' ? pic + mark(e.platform) : pic;
+}
+
+function add(e, fromHistory) {
+  if (ONLY.length && !ONLY.includes(e.platform)) return;
+  if (!(e.kind === 'chat' || (GIFTS && e.kind === 'gift'))) return;
+  if (SECS && fromHistory && Date.now() - e.time > SECS * 1000) return;
+  const el = document.createElement('div');
+  el.className = `msg ${e.platform}${e.kind === 'gift' ? ' gift' : ''}`;
+  if (e.kind === 'gift') {
+    const g = giftInfo(e);
+    el.innerHTML = `${icon(e)}<span class="name">${esc(e.user)}</span><span class="text">${esc(giftPhrase(g))}</span>`
+      + (g.qty && g.unit !== 'sub' && g.unit !== 'subs' ? `<span class="qty num">· ${fmt(g.qty)} ${g.unit}</span>` : '');
+  } else {
+    el.innerHTML = `${icon(e)}<span class="name">${esc(e.user)}</span><span class="text">${textoConEmojis(e)}</span>`;
+  }
+  // si la foto no carga, se pone la inicial (no el logo)
+  el.querySelectorAll('img.face').forEach(img => img.onerror = () => { img.outerHTML = initial(e); });
+  // guardamos dónde estaba cada mensaje para que suban deslizándose (y no a saltos)
+  const before = GLIDE ? new Map([...document.querySelectorAll('.msg:not(.out)')].map(m => [m, m.getBoundingClientRect().top])) : null;
+  document.body.appendChild(el);
+  const msgs = [...document.querySelectorAll('.msg:not(.out)')];
+  msgs.slice(0, Math.max(0, msgs.length - MAX)).forEach(m => remove(m));
+  let first;
+  while ((first = document.querySelector('.msg')) && first !== el && first.getBoundingClientRect().top < 0) first.remove();
+  if (before && !fromHistory) before.forEach((top, m) => {
+    if (!m.isConnected) return;
+    const dy = top - m.getBoundingClientRect().top;
+    if (Math.abs(dy) > .5) m.animate([{ transform: `translateY(${dy}px)` }, { transform: 'translateY(0)' }], { duration: 420, easing: 'cubic-bezier(.22,.9,.25,1)' });
+  });
+  if (SECS) setTimeout(() => remove(el), Math.max(1000, SECS * 1000 - (Date.now() - e.time)));
+}
+function remove(el) {
+  if (!el || el.classList.contains('out')) return;
+  el.classList.add('out'); setTimeout(() => el.remove(), 500);
+}
+
+conectar({
+  onInit: d => { document.querySelectorAll('.msg').forEach(m => m.remove()); (d.history || []).slice(-MAX).forEach(e => add(e, true)); },
+  onEvent: e => { if (!e.test) add(e); },
+});
+</script>
+</body>
+</html>

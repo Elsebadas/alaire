@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overlay · Todo en uno</title>
+<style>
+  /* Una sola fuente de navegador con todos los overlays.
+     Horizontal: 1920 x 1080 · Vertical (TikTok): ?formato=vertical → 1080 x 1920
+     Qué se muestra y cómo se ve se cambia en la página 🎨 Overlays del panel, sin tocar OBS. */
+  html, body { margin: 0; background: transparent; overflow: hidden; }
+  #scene { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  #scene iframe { position: absolute; border: 0; background: transparent; }
+  #aviso { position: absolute; left: 24px; top: 24px; font: 600 22px "Segoe UI", sans-serif; color: #fff;
+    text-shadow: 0 1px 3px #000; display: none; }
+</style>
+</head>
+<body>
+<div id="scene"></div>
+<div id="aviso">Abre 🎨 Overlays en el panel para elegir qué se muestra</div>
+<script>
+const Q = new URLSearchParams(location.search);
+const FMT = Q.get('formato') === 'vertical' ? 'v' : 'h';
+const W = FMT === 'v' ? 1080 : 1920, H = FMT === 'v' ? 1920 : 1080;
+const DEMO = Q.get('demo') === '1'; // solo para vistas previas
+const scene = document.getElementById('scene');
+scene.style.width = W + 'px'; scene.style.height = H + 'px';
+const fit = () => { scene.style.transform = `scale(${innerWidth / W})`; };
+addEventListener('resize', fit); fit();
+
+const frames = new Map(); // id → iframe
+const LECTOR = { h: { src: '/overlay/lector.html', x: 650, y: 870, w: 620, h: 110 }, v: { src: '/overlay/lector.html?escala=1.1', x: 20, y: 880, w: 660, h: 125 } };
+// el diseño general (diseño, tema, acento, letra…) se copia de los overlays que ya tienes, para los que se añaden solos
+const ESTILO = ['diseno', 'tema', 'acento', 'fuente', 'esquinas', 'opacidad', 'bordes', 'logos', 'animar', 'muestra'];
+function estilo(list) {
+  const o = list.find(x => x.src && x.src.includes('?')); if (!o) return '';
+  const p = new URLSearchParams(o.src.split('?')[1]), q = new URLSearchParams();
+  ESTILO.forEach(k => p.has(k) && q.set(k, p.get(k)));
+  return q.toString();
+}
+function aplicar(escena) {
+  const list = (escena && escena[FMT]) || [], propios = new Set(list);
+  document.getElementById('aviso').style.display = list.length ? 'none' : 'block';
+  const keep = new Set();
+  // lector de chat: si todavía no está en la escena (no has abierto Overlays desde que lo instalaste), va igual en su sitio de serie
+  const todos = list.some(o => o.id === 'lector') ? list : [...list, { id: 'lector', on: true, ...LECTOR[FMT === 'v' ? 'v' : 'h'] }];
+  // menú de regalos: igual que el lector, va en su sitio de serie hasta que lo coloques en Overlays (si no hay recompensas, no se ve)
+  if (!todos.some(o => o.id === 'regalos')) todos.push(FMT === 'v' ? { id: 'regalos', on: true, src: '/overlay/regalos.html?escala=1.05', x: 500, y: 784, w: 560, h: 165 } : { id: 'regalos', on: true, src: '/overlay/regalos.html', x: 1484, y: 236, w: 420, h: 170 });
+  // encuesta y sorteo: igual, en su sitio de serie (solo se ven mientras hay uno)
+  if (!todos.some(o => o.id === 'encuesta')) todos.push(FMT === 'v' ? { id: 'encuesta', on: true, src: '/overlay/encuesta.html?escala=1.15', x: 280, y: 560, w: 520, h: 330 } : { id: 'encuesta', on: true, src: '/overlay/encuesta.html', x: 16, y: 490, w: 420, h: 300 });
+  if (!todos.some(o => o.id === 'sorteo')) todos.push(FMT === 'v' ? { id: 'sorteo', on: true, src: '/overlay/sorteo.html?escala=1.15', x: 280, y: 560, w: 520, h: 270 } : { id: 'sorteo', on: true, src: '/overlay/sorteo.html', x: 750, y: 280, w: 420, h: 240 });
+  // cola de partidas con viewers: en su sitio de serie hasta que la coloques en Overlays (solo se ve con la cola abierta)
+  if (!todos.some(o => o.id === 'cola')) todos.push(FMT === 'v' ? { id: 'cola', on: true, src: '/overlay/cola.html?escala=1.1', x: 660, y: 540, w: 400, h: 230 } : { id: 'cola', on: true, src: '/overlay/cola.html', x: 1484, y: 420, w: 420, h: 200 });
+  // pantallas de «Empezando pronto», «Vuelvo enseguida» y «Fin»: tapan todo menos los efectos, con el diseño que elegiste
+  if (!todos.some(o => o.id === 'pantalla')) todos.push({ id: 'pantalla', on: true, src: '/overlay/pantalla.html', x: 0, y: 0, w: W, h: H });
+  // efectos de recompensas (susto, nieve, confeti…): pantalla completa, siempre encima de todo
+  if (!todos.some(o => o.id === 'efectos')) todos.push({ id: 'efectos', on: true, src: '/overlay/efectos.html', x: 0, y: 0, w: W, h: H });
+  // los que se añaden solos llevan el mismo diseño que los demás
+  const est = estilo(list);
+  for (const o of todos) if (est && !propios.has(o) && o.id !== 'efectos') o.src += (o.src.includes('?') ? '&' : '?') + est;
+  for (const o of todos) {
+    if (!o.on) continue; // oculto: se quita del todo (así tampoco suena)
+    keep.add(o.id);
+    let src = o.src;
+    if (DEMO) src += (src.includes('?') ? '&' : '?') + 'demo=1&mudo=1';
+    let f = frames.get(o.id);
+    if (!f) { f = document.createElement('iframe'); f.allow = 'autoplay'; f.setAttribute('allowtransparency', 'true'); scene.appendChild(f); frames.set(o.id, f); }
+    // solo se recarga si cambió su enlace (así el chat no se vacía al mover otra cosa)
+    if (f.dataset.src !== src) { f.dataset.src = src; f.src = src; }
+    // capas: en el orden de la lista (lo eliges en Overlays → Capa); efectos y pantallas siempre encima
+    f.style.zIndex = o.id === 'efectos' ? 1000 : o.id === 'pantalla' ? 999 : String(todos.indexOf(o) + 1);
+    Object.assign(f.style, { left: o.x + 'px', top: o.y + 'px', width: o.w + 'px', height: o.h + 'px' });
+  }
+  for (const [id, f] of frames) if (!keep.has(id)) { f.remove(); frames.delete(id); }
+}
+
+let version = null;
+function conectar() {
+  const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}`);
+  ws.onmessage = m => {
+    const d = JSON.parse(m.data);
+    // la app se reinició con cambios: se recarga todo (OBS no lo hace solo)
+    if (d.type === 'init' && d.version) { if (version && version !== d.version) return location.reload(); version = d.version; }
+    if (d.type === 'init') aplicar(d.config && d.config.escena);
+    if (d.type === 'escena') aplicar(d.escena);
+  };
+  ws.onclose = () => setTimeout(conectar, 2000);
+}
+conectar();
+</script>
+</body>
+</html>

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overlay · Pantallas</title>
+<link rel="stylesheet" href="estilo.css">
+<style>
+  /* Pantallas a pantalla completa: «Empezando pronto», «Vuelvo enseguida» y «Fin del directo».
+     Tamaño: el del lienzo (1920 x 1080 o 1080 x 1920). Solo se ve mientras pones una desde la app o el móvil. */
+  html, body { width: 100%; height: 100%; }
+  .pan { position: fixed; inset: 0; overflow: hidden; font-size: calc(1.6vmin * var(--esc, 1)); opacity: 0; visibility: hidden; transition: opacity .7s, visibility 0s .7s;
+    background: var(--pan-bg); color: var(--ink); display: grid; grid-template-columns: 1.25fr 1fr; gap: 4em; padding: 6em 6.5em 5em; align-items: center; }
+  .pan.on { opacity: 1; visibility: visible; transition: opacity .7s; }
+  .vert .pan { grid-template-columns: 1fr; grid-template-rows: auto 1fr; padding: 13em 4.5em 12em; gap: 3.5em; align-items: start; font-size: calc(2.1vmin * var(--esc, 1)); }
+  /* fondo: manchas de color que se mueven despacio */
+  .fondo { position: absolute; inset: 0; z-index: 0; overflow: hidden; }
+  .fondo i { position: absolute; width: 60vmax; height: 60vmax; border-radius: 50%; filter: blur(9vmax); opacity: .55; animation: flota 26s ease-in-out infinite alternate; }
+  .fondo i:nth-child(1) { background: var(--pan-a); left: -18vmax; top: -22vmax; }
+  .fondo i:nth-child(2) { background: var(--pan-b); right: -20vmax; bottom: -26vmax; animation-duration: 32s; animation-delay: -8s; }
+  .fondo i:nth-child(3) { background: var(--pan-a); right: 10vmax; top: -30vmax; opacity: .25; animation-duration: 38s; }
+  @keyframes flota { to { transform: translate(8vmax, 6vmax) scale(1.15); } }
+  .fondo::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 40%, rgb(0 0 0 / .45)); }
+  .pan > :not(.fondo) { position: relative; z-index: 1; }
+
+  .izq { display: flex; flex-direction: column; gap: 1.2em; min-width: 0; }
+  .izq .label { font-size: 1.15em; display: flex; align-items: center; gap: .6em; }
+  .izq .label::before { content: ''; width: .6em; height: .6em; border-radius: 50%; background: var(--pan-b); box-shadow: 0 0 .8em var(--pan-b); animation: late 1.6s infinite; }
+  @keyframes late { 50% { opacity: .35; } }
+  .titulo { font-size: 5.6em; font-weight: 800; line-height: 1.02; margin: 0; text-wrap: balance; }
+  .sub { font-size: 1.7em; color: var(--ink-2); margin: 0; text-wrap: balance; }
+  .reloj { font-size: 7.5em; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; color: var(--pan-a); margin-top: .1em; letter-spacing: -.02em; }
+  .reloj.listo { font-size: 3.6em; }
+  .redes { display: flex; flex-wrap: wrap; gap: .7em 1.6em; margin-top: 1.4em; font-size: 1.3em; font-weight: 600; }
+  .redes span { display: inline-flex; align-items: center; gap: .45em; }
+  .meta { margin-top: 1em; max-width: 34em; }
+  .meta .fila { display: flex; justify-content: space-between; font-size: 1.05em; margin-bottom: .45em; color: var(--ink-2); } .meta b { color: var(--ink); }
+  .meta .barra { height: .7em; border-radius: 99px; background: var(--track); overflow: hidden; }
+  .meta .barra div { height: 100%; background: linear-gradient(90deg, var(--pan-a), var(--pan-b)); border-radius: inherit; transition: width .8s var(--ease); }
+
+  /* chat (o el resumen, en «Fin del directo») */
+  .der { padding: 1.6em 1.8em; display: flex; flex-direction: column; gap: .9em; min-width: 0; max-height: 100%; overflow: hidden; }
+  .vert .der { max-height: 60vh; }
+  .der .label { font-size: .95em; }
+  .msgs { display: flex; flex-direction: column; gap: .75em; justify-content: flex-end; min-height: 8em; overflow: hidden; }
+  .msg { font-size: 1.25em; line-height: 1.35; animation: entra .45s var(--ease); overflow-wrap: anywhere; }
+  .msg .n { font-weight: 700; color: var(--pc, var(--ink)); margin-right: .35em; }
+  .msg .mark, .gracias .mark, .redes .mark { margin-right: .35em; }
+  @keyframes entra { from { opacity: 0; transform: translateY(.6em); } }
+  .vacio { color: var(--ink-3); font-size: 1.15em; }
+  .cifras { display: grid; grid-template-columns: repeat(2, 1fr); gap: .8em; }
+  .cifra { padding: .7em .9em; border-radius: calc(var(--radius) * .8); background: var(--track); }
+  .cifra b { display: block; font-size: 2.1em; font-weight: 800; line-height: 1.1; font-family: var(--font-display); color: var(--pan-a); }
+  .cifra span { font-size: .95em; color: var(--ink-2); }
+  .gracias { display: flex; flex-direction: column; gap: .5em; }
+  .gracias .g { display: flex; align-items: center; gap: .6em; font-size: 1.2em; font-weight: 600; }
+  .gracias .g small { margin-left: auto; color: var(--ink-2); font-weight: 500; }
+  .gracias .pos { width: 1.6em; text-align: center; font-weight: 800; color: var(--pan-b); }
+  html.d-lcd .titulo, html.d-heroe .titulo { font-style: italic; text-transform: uppercase; }
+  html.d-tactico .titulo { text-transform: uppercase; font-weight: 400; letter-spacing: .03em; }
+  html.d-lcd .reloj, html.d-tactico .reloj, html.d-heroe .reloj, html.d-noir .reloj, html.d-neon .reloj { font-family: var(--font-display); }
+  html.d-neon .reloj, html.d-neon .titulo { text-shadow: 0 0 .25em var(--pan-a), 0 0 .05em #000; }
+  html.d-pop .reloj { color: var(--pop-3); }
+  /* con una escena (paquete hecho a medida): su dibujo a pantalla completa en lugar del diseño normal */
+  .pan.con-escena { padding: 0; display: block; }
+  .pan.con-escena > :not(.escfr) { display: none; }
+  .escfr { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; z-index: 2; }
+</style>
+</head>
+<body>
+<div class="pan" id="pan">
+  <div class="fondo"><i></i><i></i><i></i></div>
+  <div class="izq">
+    <span class="label" id="lbl"></span>
+    <h1 class="titulo display" id="tit"></h1>
+    <p class="sub" id="sub"></p>
+    <div class="reloj num" id="reloj"></div>
+    <div class="meta" id="meta" hidden><div class="fila"><span id="metaT"></span><span><b id="metaN" class="num"></b></span></div><div class="barra"><div id="metaB"></div></div></div>
+    <div class="redes" id="redes"></div>
+  </div>
+  <div class="der surface" id="der"></div>
+</div>
+<script src="comun.js"></script>
+<script src="fuentes-lista.js"></script>
+<script src="marca.js"></script>
+<script>
+// ?demo=empezando|pausa|fin (vista previa) · ?chat=0 (sin chat) · ?meta=0 (sin la meta) · ?escala=1.2
+const DEMO = param('demo', ''), CHAT = param('chat', '1') !== '0', META = param('meta', '1') !== '0';
+document.documentElement.style.setProperty('--esc', numParam('escala', 1));
+document.documentElement.style.fontSize = ''; // aquí el tamaño va con la pantalla (vmin), no con píxeles
+if (innerHeight > innerWidth) document.documentElement.classList.add('vert');
+const $ = id => document.getElementById(id);
+const LBL = { empezando: 'Empezamos pronto', pausa: 'Pausa', fin: 'Fin del directo' };
+const PLAT = ['tiktok', 'kick', 'twitch', 'youtube'];
+let pan = null, estado = null, resumen = null, msgs = [];
+
+const nombre = (platform, user) => `${PLAT.includes(platform) ? mark(platform) : ''}${esc(user)}`;
+function pintar() {
+  const el = $('pan');
+  el.classList.toggle('on', !!pan);
+  if (!pan) return;
+  $('lbl').textContent = LBL[pan.modo] || '';
+  $('tit').textContent = pan.titulo || '';
+  $('sub').textContent = pan.sub || ''; $('sub').hidden = !pan.sub;
+  pintarDer(); pintarEstado(); reloj();
+}
+// ---------- escena elegida en Directo → Pantallas (?escena=<id> para la vista previa) ----------
+let ESC_ID = '', QUIERO = '', QUIERO_EN = 'hv';
+async function verEscena(id, en) {
+  QUIERO = id || ''; QUIERO_EN = en || 'hv'; let ok = '';
+  const fmt = innerHeight > innerWidth ? 'v' : 'h';
+  if (/^[a-z0-9][a-z0-9-]{1,40}$/.test(id || '') && QUIERO_EN.includes(fmt)) try { // solo en el formato elegido; en el otro, el diseño normal
+    const m = await (await fetch(`/overlay/mod/${id}/modulo.json`, { cache: 'no-store' })).json();
+    const f = m.escena?.formatos?.[fmt];
+    if (f && (f.piezas?.length || Object.values(f.fondos || {}).some(Boolean))) ok = id; // si este formato está vacío: el diseño normal
+  } catch {}
+  ESC_ID = ok;
+  const el = $('pan'); let fr = el.querySelector('.escfr');
+  el.classList.toggle('con-escena', !!ESC_ID);
+  if (!ESC_ID) { fr?.remove(); return; }
+  const src = `escena.html?mod=${ESC_ID}${DEMO ? '&demo=1&modo=' + DEMO : ''}`;
+  if (!fr) { fr = document.createElement('iframe'); fr.className = 'escfr'; el.appendChild(fr); }
+  if (fr.getAttribute('src') !== src) fr.src = src;
+}
+function pintarDer() {
+  const d = $('der');
+  if (pan?.modo === 'fin' && resumen) {
+    const r = resumen, h = Math.floor(r.duracion / 3600e3), m = Math.round(r.duracion % 3600e3 / 60000);
+    const cifra = (n, t) => `<div class="cifra"><b class="num">${n}</b><span>${t}</span></div>`;
+    d.innerHTML = `<span class="label">Así fue el directo</span>
+      <div class="cifras">${cifra(h ? `${h} h ${m} min` : `${m} min`, 'en directo')}${cifra(fmt(r.picoTotal), 'espectadores a la vez (máx.)')}
+        ${cifra(fmt(r.totalMensajes), 'mensajes')}${cifra(fmt(r.totalSeguidores), 'seguidores nuevos')}</div>
+      ${r.topDonadores.length ? `<span class="label" style="margin-top:.4em">Gracias por el apoyo</span><div class="gracias">${r.topDonadores.map((g, i) =>
+        `<div class="g ${g.platform}"><span class="pos">${i + 1}</span>${nombre(g.platform, g.user)}</div>`).join('')}</div>`
+      : r.topChat.length ? `<span class="label" style="margin-top:.4em">Los que más hablaron</span><div class="gracias">${r.topChat.map((g, i) =>
+        `<div class="g ${g.platform}"><span class="pos">${i + 1}</span>${nombre(g.platform, g.user)}<small>${fmt(g.n)} mensajes</small></div>`).join('')}</div>` : ''}`;
+    d.hidden = false; return;
+  }
+  d.hidden = !CHAT;
+  if (!CHAT) return;
+  if (!d.querySelector('.msgs')) d.innerHTML = `<span class="label">Chat en directo</span><div class="msgs" id="msgs"></div>`;
+  pintarChat();
+}
+function pintarChat() {
+  const box = $('msgs'); if (!box) return;
+  box.innerHTML = msgs.length ? msgs.map(e => `<div class="msg ${e.platform}"><span class="n">${nombre(e.platform, e.user)}</span>${e.html}</div>`).join('')
+    : '<div class="vacio">Escribe en el chat y sales aquí 👋</div>';
+}
+function pintarEstado() {
+  const s = estado; if (!s) return;
+  // dónde encontrarte: las plataformas que tienes conectadas
+  $('redes').innerHTML = PLAT.filter(p => s[p]?.user).map(p => `<span class="${p}">${mark(p)}${esc(p === 'youtube' && !s[p].user.startsWith('@') ? s[p].user : (p === 'kick' || p === 'twitch' ? s[p].user : '@' + s[p].user.replace(/^@/, '')))}</span>`).join('');
+  const g = s.goal;
+  $('meta').hidden = !META || !g || !g.target || pan?.modo === 'fin';
+  if (g && g.target) { $('metaT').textContent = g.title || 'Meta'; $('metaN').textContent = `${fmt(g.current)} / ${fmt(g.target)}`; $('metaB').style.width = Math.min(100, 100 * g.current / g.target) + '%'; }
+}
+function reloj() {
+  const r = $('reloj');
+  if (!pan || !pan.fin) { r.textContent = ''; r.hidden = true; return; }
+  r.hidden = false;
+  const s = Math.max(0, Math.ceil((pan.fin - Date.now()) / 1000));
+  r.classList.toggle('listo', s === 0);
+  r.textContent = s === 0 ? (pan.modo === 'pausa' ? '¡Ya vuelvo!' : '¡Ya casi!') : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+setInterval(reloj, 500);
+async function cargarResumen() { try { resumen = await (await fetch('/api/resumen')).json(); } catch {} pintarDer(); }
+
+if (DEMO) {
+  const T = { empezando: ['Empezamos en un momento', 'Ve poniéndote cómodo y saluda en el chat 👋', 4.2], pausa: ['Vuelvo enseguida', 'No te vayas, ¡ahora seguimos!', 2.5], fin: ['¡Gracias por ver el directo!', 'Nos vemos en el próximo 💜', 0] }[DEMO] || [];
+  pan = { modo: DEMO, titulo: T[0], sub: T[1], fin: T[2] ? Date.now() + T[2] * 60000 : null };
+  estado = { tiktok: { user: 'tu_usuario' }, kick: { user: 'tucanal' }, goal: { title: 'Meta del directo', current: 3400, target: 5000 } };
+  msgs = [['kick', 'NicoPlays', '¡buenas! 🔥'], ['tiktok', 'valen.gg', 'ya llegué'], ['twitch', 'xSofii', 'hoy toca ranked?'], ['youtube', 'lu_ma', 'saludos desde Chile'], ['kick', 'Leo_Fps', 'vamooos']]
+    .map(([platform, user, t]) => ({ platform, user, html: esc(t) }));
+  resumen = { duracion: 3 * 3600e3 + 12 * 60000, picoTotal: 184, totalMensajes: 2391, totalSeguidores: 47, topChat: [],
+    topDonadores: [{ user: 'NicoPlays', platform: 'kick' }, { user: 'valen.gg', platform: 'tiktok' }, { user: 'xSofii', platform: 'twitch' }, { user: 'lu_ma', platform: 'youtube' }] };
+  setTimeout(pintar, 50);
+  if (param('escena', '')) verEscena(param('escena', ''));
+} else {
+  fetch('/api/pantalla').then(r => r.json()).then(d => { pan = d.pantalla; if (pan?.modo === 'fin') cargarResumen(); pintar(); verEscena(d.escena, d.escenaEn); }).catch(() => {});
+  (function escuchar() {
+    const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}`);
+    ws.onmessage = m => {
+      const d = JSON.parse(m.data);
+      if (d.type === 'pantalla') { pan = d.pantalla; if (pan?.modo === 'fin') cargarResumen(); pintar(); }
+      if (d.type === 'pantallaEscena') verEscena(d.escena, d.en);
+      if (d.type === 'modulos' && QUIERO) verEscena(QUIERO, QUIERO_EN);
+      if (d.type === 'init' || d.type === 'state') { estado = d.state; pintarEstado(); }
+      if (d.type === 'init') msgs = (d.history || []).filter(e => e.kind === 'chat' && e.user).slice(-6).map(e => ({ ...e, html: textoConEmojis(e) }));
+      if (d.type === 'event' && d.event.kind === 'chat' && d.event.user && !d.event.test) {
+        msgs = [...msgs, { ...d.event, html: textoConEmojis(d.event) }].slice(-6);
+        if (pan && pan.modo !== 'fin') pintarChat();
+      }
+    };
+    ws.onclose = () => setTimeout(escuchar, 2000);
+  })();
+}
+</script>
+</body>
+</html>

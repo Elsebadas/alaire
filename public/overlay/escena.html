@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overlay · Escena</title>
+<link rel="stylesheet" href="estilo.css">
+<style>
+  /* Escena de un paquete: fondo a pantalla completa (imagen, GIF o vídeo) y piezas vivas encima.
+     ?mod=<id> (instalada) · ?mod=<id>&muestra=1 (del catálogo, sin instalar) · ?proyecto=<id> (en el editor) · ?vista=1 (la manda el editor)
+     ?modo=empezando|pausa|fin (fija la pantalla; si no, sigue la que pongas en la app) · ?formato=h|v · ?demo=1 (datos de ejemplo) */
+  html, body { width: 100%; height: 100%; text-shadow: none !important; }
+  #st { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; overflow: hidden; }
+  html, body { overflow: hidden; background: #000; }
+  #bg { position: absolute; inset: 0; }
+  #bg img, #bg video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .pz { position: absolute; display: flex; transform: rotate(var(--rot, 0deg)) skewY(var(--incl, 0deg)); transform-origin: center; }
+  .pz .in { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; justify-content: center; overflow: hidden; line-height: 1.12; }
+  .al-izq .in { align-items: flex-start; text-align: left; } .al-centro .in { align-items: center; text-align: center; } .al-der .in { align-items: flex-end; text-align: right; }
+  .pz.oculta { visibility: hidden; }
+  /* fondos de las piezas */
+  .f-oscuro .in { background: rgba(8, 9, 12, .72); border-radius: .5em; padding: .5em .7em; }
+  .f-claro .in { background: rgba(255, 255, 255, .88); border-radius: .5em; padding: .5em .7em; }
+  .f-cristal .in { background: rgba(255, 255, 255, .12); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, .25); border-radius: .5em; padding: .5em .7em; }
+  /* efectos del texto */
+  .e-sombra .in { text-shadow: 0 .04em .1em rgba(0, 0, 0, .85), 0 0 .3em rgba(0, 0, 0, .45); }
+  .e-brillo .in { text-shadow: 0 0 .08em currentColor, 0 0 .35em currentColor, 0 0 .02em #fff; }
+  .e-contorno .in { -webkit-text-stroke: .06em rgba(0, 0, 0, .85); paint-order: stroke fill; }
+  .e-brillo svg.d { filter: drop-shadow(0 0 3px currentColor) drop-shadow(0 0 12px currentColor); }
+  .e-sombra img, .e-sombra video { filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .5)); }
+  /* animaciones (van en .in para no pisar el giro de la pieza) */
+  .a-flotar .in { animation: flotar 4s ease-in-out infinite; } @keyframes flotar { 50% { transform: translateY(-6%); } }
+  .a-latido .in { animation: latido 1.6s ease-in-out infinite; } @keyframes latido { 15% { transform: scale(1.06); } 30% { transform: none; } }
+  .a-balanceo .in { animation: balanceo 3.2s ease-in-out infinite; } @keyframes balanceo { 25% { transform: rotate(-2.5deg); } 75% { transform: rotate(2.5deg); } }
+  .t-titulo .in { font-weight: 800; }
+  .t-reloj .in, .t-espectadores .in { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .t-musica .in, .t-redes .in { font-weight: 600; }
+  .t-musica .in > span, .t-espectadores .in > span { display: inline-flex; align-items: center; gap: .3em; white-space: nowrap; }
+  .t-espectadores svg { width: 1em; height: 1em; }
+  .t-imagen .in { padding: 0 !important; background: none !important; border: 0 !important; }
+  .t-imagen img, .t-imagen video { width: 100%; height: 100%; object-fit: contain; }
+  .t-reloj svg.d { height: 100%; width: auto; flex: none; overflow: visible; }
+  svg.d .off { opacity: .08; }
+  .chat { display: flex; flex-direction: column; justify-content: flex-end; gap: .35em; width: 100%; height: 100%; overflow: hidden; }
+  .chat .m { overflow-wrap: anywhere; } .chat .m b { margin-right: .3em; color: var(--pc, inherit); }
+  .chat .emo { height: 1.2em; vertical-align: -.25em; }
+  .meta { width: 100%; } .meta .fila { display: flex; justify-content: space-between; gap: 1em; font-weight: 700; margin-bottom: .35em; }
+  .meta .barra { height: .6em; border-radius: 99px; background: rgba(0, 0, 0, .35); overflow: hidden; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); }
+  .meta .barra div { height: 100%; background: currentColor; border-radius: inherit; transition: width .8s var(--ease); }
+  .redes { display: flex; flex-wrap: wrap; gap: .3em 1.1em; } .redes span, .gr span { display: inline-flex; align-items: center; gap: .35em; }
+  .cifras { display: grid; grid-template-columns: 1fr 1fr; gap: .5em 1em; width: 100%; }
+  .cifras b { display: block; font-size: 1.7em; font-weight: 800; line-height: 1.05; } .cifras span { opacity: .75; font-size: .85em; }
+  .t-chat .tiktok { --pc: #ff6b8a; } .t-chat .kick { --pc: #53fc18; } .t-chat .twitch { --pc: #b68cff; } .t-chat .youtube { --pc: #ff5c6c; }
+</style>
+</head>
+<body>
+<div id="st"><div id="bg"></div><div id="pz"></div></div>
+<script src="comun.js"></script>
+<script src="fuentes-lista.js"></script>
+<script src="marca.js"></script>
+<script src="escena-diseno.js"></script>
+<script>
+document.documentElement.classList.remove('transparente');
+const $ = id => document.getElementById(id);
+const ED = EscenaDiseno;
+const VISTA = param('vista', '0') === '1', DEMO = VISTA || param('demo', '0') === '1';
+const MOD = /^[a-z0-9][a-z0-9-]{1,40}$/.test(param('mod', '')) ? param('mod', '') : '';
+const PROY = /^[a-z0-9][a-z0-9-]{1,40}$/.test(param('proyecto', '')) ? param('proyecto', '') : '';
+let BASE = MOD ? `/overlay/${param('muestra', '0') === '1' ? 'muestra' : 'mod'}/${MOD}/` : PROY ? `/api/paquetes/${PROY}/archivo/` : '';
+let ESC = null, FORMATO = ['h', 'v'].includes(param('formato', '')) ? param('formato', '') : null, MODO_FIJO = ED.PANTALLAS[param('modo', '')] ? param('modo', '') : '';
+let pan = null, estado = null, musica = null, resumen = null, msgs = [];
+const fmtV = () => FORMATO || (innerHeight > innerWidth ? 'v' : 'h');
+const modo = () => MODO_FIJO || pan?.modo || 'empezando';
+
+// ---------- letras ----------
+const cssCargado = new Set();
+function cargarCss(href) { if (!href || cssCargado.has(href)) return; cssCargado.add(href); document.head.insertAdjacentHTML('beforeend', `<link rel="stylesheet" href="${href}">`); }
+function familia(id) {
+  if (!id) return '';
+  if (id.startsWith('p:')) { cargarCss(MOD ? BASE + 'fuentes/fuentes.css' : '/fuentes-propias/fuentes.css'); return Fuentes.buscar(id)?.fam || ''; }
+  const f = Fuentes.buscar(id); if (!f) return ''; cargarCss(f.css); return f.fam;
+}
+
+// ---------- reloj de 7 segmentos (como un despertador) ----------
+const SEG = { 0: 'abcdef', 1: 'bc', 2: 'abged', 3: 'abgcd', 4: 'fgbc', 5: 'afgcd', 6: 'afgedc', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg' };
+function digito(ch) {
+  if (ch === ':') return `<svg class="d" viewBox="0 0 22 104"><circle cx="11" cy="34" r="5" fill="currentColor"/><circle cx="11" cy="72" r="5" fill="currentColor"/></svg>`;
+  const t = 9, g = 2.2, L = 6, R = 50, T = 6, M = 52, B = 98;
+  const hz = (y, x1, x2) => `${x1},${y} ${x1 + t / 2},${y - t / 2} ${x2 - t / 2},${y - t / 2} ${x2},${y} ${x2 - t / 2},${y + t / 2} ${x1 + t / 2},${y + t / 2}`;
+  const vt = (x, y1, y2) => `${x},${y1} ${x + t / 2},${y1 + t / 2} ${x + t / 2},${y2 - t / 2} ${x},${y2} ${x - t / 2},${y2 - t / 2} ${x - t / 2},${y1 + t / 2}`;
+  const P = { a: hz(T, L + g, R - g), g: hz(M, L + g, R - g), d: hz(B, L + g, R - g), f: vt(L, T + g, M - g), b: vt(R, T + g, M - g), e: vt(L, M + g, B - g), c: vt(R, M + g, B - g) };
+  const on = SEG[ch] || '';
+  return `<svg class="d" viewBox="-2 0 60 104"><g transform="skewX(-7) translate(8 0)">${'abcdefg'.split('').map(s =>
+    `<polygon class="${on.includes(s) ? '' : 'off'}" fill="currentColor" points="${P[s]}"/>`).join('')}</g></svg>`;
+}
+
+// ---------- qué dice cada pieza ----------
+const OJO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const PLAT = ['tiktok', 'kick', 'twitch', 'youtube'];
+const usuario = (p, u) => p === 'tiktok' && !String(u).startsWith('@') ? '@' + u : u;
+function textoReloj(p) {
+  const hora = () => new Date().toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' });
+  if (p.formato === 'hora') return hora();
+  if (pan?.fin || (DEMO && modo() !== 'fin')) {
+    const fin = pan?.fin || (DEMO ? demoFin : 0), s = Math.max(0, Math.ceil((fin - Date.now()) / 1000));
+    return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+  }
+  return p.formato === 'cuenta' ? '' : hora();
+}
+function contenido(p) {
+  const s = estado || {};
+  switch (p.tipo) {
+    case 'titulo': return esc(pan?.titulo || '');
+    case 'sub': return esc(pan?.sub || '');
+    case 'texto': return esc(p.texto);
+    case 'reloj': { const t = textoReloj(p); return !t ? '' : p.estilo === 'segmentos' ? [...t].map(digito).join('') : esc(t); }
+    case 'espectadores': { const v = PLAT.map(k => s[k]?.viewers).filter(x => x != null); return v.length ? `<span>${OJO}${fmt(v.reduce((a, b) => a + b, 0))}</span>` : ''; }
+    case 'musica': return musica?.title ? `<span>♪ ${esc(musica.title)}${musica.artist ? ' — ' + esc(musica.artist) : ''}</span>` : '';
+    case 'chat': return `<div class="chat">${msgs.slice(-p.n).map(e => `<div class="m ${e.platform}"><b>${mark(e.platform)}${esc(e.user)}</b>${e.html}</div>`).join('')}</div>`;
+    case 'meta': { const g = s.goal; return g && g.target ? `<div class="meta"><div class="fila"><span>${esc(g.title || 'Meta')}</span><span>${fmt(g.current)} / ${fmt(g.target)}</span></div><div class="barra"><div style="width:${Math.min(100, 100 * g.current / g.target)}%"></div></div></div>` : ''; }
+    case 'redes': { const r = PLAT.filter(k => s[k]?.user); return r.length ? `<div class="redes">${r.map(k => `<span>${mark(k)}${esc(usuario(k, s[k].user))}</span>`).join('')}</div>` : ''; }
+    case 'resumen': {
+      const r = resumen; if (!r) return '';
+      const h = Math.floor(r.duracion / 3600e3), m = Math.round(r.duracion % 3600e3 / 60000);
+      const c = (n, t) => `<div><b>${n}</b><span>${t}</span></div>`;
+      return `<div class="cifras">${c(h ? `${h} h ${m} min` : `${m} min`, 'en directo')}${c(fmt(r.picoTotal), 'espectadores a la vez')}${c(fmt(r.totalMensajes), 'mensajes')}${c(fmt(r.totalSeguidores), 'seguidores nuevos')}</div>`;
+    }
+    case 'imagen': if (!p.archivo) return ''; return /\.(webm|mp4)$/i.test(p.archivo)
+      ? `<video src="${esc(BASE + encodeURIComponent(p.archivo))}" autoplay loop muted playsinline></video>` : `<img src="${esc(BASE + encodeURIComponent(p.archivo))}" alt="">`;
+  }
+  return '';
+}
+const AJUSTA = new Set(['titulo', 'sub', 'texto', 'reloj', 'espectadores', 'musica']);
+
+// ---------- el lienzo siempre con la forma del diseño (16:9 o 9:16), así el fondo y las piezas no se descuadran ----------
+// si la ventana tiene otra forma, se llena y se recorta lo que sobra (en OBS / TikTok, con el tamaño correcto, no sobra nada)
+function encajar() {
+  const R = fmtV() === 'v' ? 9 / 16 : 16 / 9, vw = innerWidth, vh = innerHeight;
+  const w = vw / vh > R ? vw : vh * R, h = w / R;
+  Object.assign($('st').style, { width: w + 'px', height: h + 'px', left: (vw - w) / 2 + 'px', top: (vh - h) / 2 + 'px' });
+}
+// ---------- dibujar ----------
+let firmaFondo = '', firmaPiezas = '', piezas = [];
+function dibujar() {
+  if (!ESC) return;
+  encajar();
+  const f = ESC.formatos[fmtV()], m = modo();
+  // fondo
+  const fondo = ED.fondoDe(f, m), url = fondo ? BASE + encodeURIComponent(fondo) : '';
+  if (url !== firmaFondo) {
+    firmaFondo = url;
+    $('bg').innerHTML = !url ? '' : /\.(webm|mp4)$/i.test(fondo) ? `<video src="${esc(url)}" autoplay loop muted playsinline></video>` : `<img src="${esc(url)}" alt="">`;
+  }
+  // piezas de esta pantalla
+  piezas = f.piezas.filter(p => p.en[m]);
+  const firma = JSON.stringify(piezas);
+  if (firma !== firmaPiezas) {
+    firmaPiezas = firma;
+    $('pz').innerHTML = piezas.map(p => `<div class="pz t-${p.tipo} f-${p.fondo} e-${p.efecto} a-${p.anim} al-${p.alinear}" data-id="${p.id}"
+      style="left:${p.x}%;top:${p.y}%;width:${p.w}%;height:${p.h}%;--rot:${p.rot}deg;--incl:${p.incl}deg;color:${p.color};opacity:${p.opacidad};font-family:${esc(familia(p.fuente)) || 'var(--font-display)'}"><div class="in"></div></div>`).join('');
+    document.querySelectorAll('.pz').forEach(el => el._html = null);
+  }
+  actualizar();
+}
+function actualizar() {
+  const H = $('st').clientHeight;
+  piezas.forEach(p => {
+    const el = document.querySelector(`.pz[data-id="${p.id}"]`); if (!el) return;
+    const html = contenido(p), inn = el.firstChild;
+    el.classList.toggle('oculta', !html);
+    if (html === el._html && el._H === H) return;
+    if (html !== el._html) inn.innerHTML = html;
+    el._html = html; el._H = H;
+    if (p.tipo === 'reloj' && p.estilo === 'segmentos') {
+      // los dígitos del tamaño justo para que quepan todos en el recuadro
+      Object.assign(inn.style, { fontSize: '', flexDirection: 'row', alignItems: 'center', justifyContent: { izq: 'flex-start', centro: 'center', der: 'flex-end' }[p.alinear] });
+      const svgs = [...inn.querySelectorAll('svg')], ancho = svgs.reduce((a, s) => a + s.viewBox.baseVal.width, 0) / 104;
+      const gap = inn.clientWidth * .015, hpx = Math.min(inn.clientHeight, (inn.clientWidth - gap * (svgs.length - 1)) / ancho) * p.tam;
+      inn.style.gap = gap + 'px'; svgs.forEach(s => s.style.height = hpx + 'px');
+      return;
+    }
+    if (!AJUSTA.has(p.tipo)) { inn.style.fontSize = H * .024 * p.tam + 'px'; return; }
+    // el texto más grande que quepa en su recuadro (y el «Tamaño» lo hace más pequeño)
+    let lo = 4, hi = Math.max(6, el.clientHeight * .9);
+    for (let i = 0; i < 14; i++) {
+      const mid = (lo + hi) / 2; inn.style.fontSize = mid + 'px';
+      if (inn.scrollHeight <= inn.clientHeight + 1 && inn.scrollWidth <= inn.clientWidth + 1) lo = mid; else hi = mid;
+    }
+    inn.style.fontSize = lo * p.tam + 'px';
+  });
+}
+setInterval(actualizar, 500);
+addEventListener('resize', () => { firmaPiezas = ''; dibujar(); });
+document.fonts?.addEventListener?.('loadingdone', () => { document.querySelectorAll('.pz').forEach(el => el._html = null); actualizar(); });
+
+// ---------- datos ----------
+let demoFin = Date.now() + 4.2 * 60000;
+function datosDemo() {
+  const T = { empezando: ['Empezamos en un momento', 'Ve poniéndote cómodo y saluda en el chat 👋'], pausa: ['Vuelvo enseguida', 'No te vayas, ¡ahora seguimos!'], fin: ['¡Gracias por ver el directo!', 'Nos vemos en el próximo 💜'] };
+  const m = modo(); pan = { modo: m, titulo: T[m][0], sub: T[m][1], fin: m === 'fin' ? null : demoFin };
+  estado = { tiktok: { user: 'tu_usuario', viewers: 1243 }, kick: { user: 'tucanal', viewers: 387 }, goal: { title: 'Meta del directo', current: 3400, target: 5000 } };
+  musica = { title: 'Lofi para el directo', artist: 'Artista', playing: true };
+  msgs = [['kick', 'NicoPlays', '¡buenas! 🔥'], ['tiktok', 'valen.gg', 'ya llegué'], ['twitch', 'xSofii', 'hoy toca ranked?'], ['youtube', 'lu_ma', 'saludos desde Chile'], ['kick', 'Leo_Fps', 'vamooos'], ['tiktok', 'mari.ok', 'primera vez por aquí ❤️']]
+    .map(([platform, user, t]) => ({ platform, user, html: esc(t) }));
+  resumen = { duracion: 3 * 3600e3 + 12 * 60000, picoTotal: 184, totalMensajes: 2391, totalSeguidores: 47 };
+}
+async function cargarEscena() {
+  try {
+    if (MOD) { const m = await (await fetch(BASE + 'modulo.json', { cache: 'no-store' })).json(); ESC = ED.limpiar(m.escena); }
+    else if (PROY) ESC = ED.limpiar((await (await fetch('/api/paquetes/' + PROY)).json()).proyecto);
+  } catch { ESC = null; }
+  dibujar();
+}
+if (VISTA) {
+  // el editor manda la escena cada vez que cambias algo
+  addEventListener('message', e => {
+    if (e.origin !== location.origin || !e.data?.escena) return;
+    ESC = ED.limpiar(e.data.escena); BASE = e.data.base || BASE;
+    if (e.data.formato) FORMATO = e.data.formato;
+    if (e.data.modo && e.data.modo !== MODO_FIJO) { MODO_FIJO = e.data.modo; datosDemo(); }
+    dibujar();
+  });
+  datosDemo(); parent.postMessage({ escenaLista: true }, location.origin);
+} else {
+  if (DEMO) datosDemo();
+  cargarEscena();
+  if (!DEMO) {
+    fetch('/api/pantalla').then(r => r.json()).then(d => { pan = d.pantalla; if (pan?.modo === 'fin') cargarResumen(); dibujar(); }).catch(() => {});
+    (function escuchar() {
+      const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}`);
+      ws.onmessage = m => {
+        const d = JSON.parse(m.data);
+        if (d.type === 'pantalla') { pan = d.pantalla; if (pan?.modo === 'fin') cargarResumen(); dibujar(); }
+        if (d.type === 'init' || d.type === 'state') estado = d.state;
+        if (d.type === 'init' || d.type === 'musica') musica = d.musica;
+        if (d.type === 'init') msgs = (d.history || []).filter(e => e.kind === 'chat' && e.user).slice(-12).map(e => ({ ...e, html: textoConEmojis(e) }));
+        if (d.type === 'event' && d.event.kind === 'chat' && d.event.user && !d.event.test) msgs = [...msgs, { ...d.event, html: textoConEmojis(d.event) }].slice(-12);
+        if (d.type === 'modulos' && MOD) cargarEscena(); // la han actualizado (otra versión del paquete)
+        actualizar();
+      };
+      ws.onclose = () => setTimeout(escuchar, 2000);
+    })();
+  }
+}
+async function cargarResumen() { try { resumen = await (await fetch('/api/resumen')).json(); } catch {} actualizar(); }
+</script>
+</body>
+</html>

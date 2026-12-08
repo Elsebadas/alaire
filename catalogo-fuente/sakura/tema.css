@@ -1,0 +1,16 @@
+/* Tema Sakura · se activa con ?diseno=sakura (clase html.d-sakura) */
+html.d-sakura { --font: "Fredoka", "Segoe UI", sans-serif; --font-display: "Fredoka", "Segoe UI", sans-serif;
+  --bg: 255 241 247; --ink: #4a1f3d; --ink-2: rgba(74, 31, 61, .72); --ink-3: rgba(74, 31, 61, .55);
+  --hair: rgba(255, 126, 182, .25); --track: rgba(255, 126, 182, .22); --sk: #ff6fae; }
+html.d-sakura.transparente { --ink: #fff; --ink-2: rgba(255, 255, 255, .9); --ink-3: #ffd1e3; --track: rgba(255, 255, 255, .3); }
+html.d-sakura body { font-weight: 500; }
+html.d-sakura .display, html.d-sakura .title, html.d-sakura .user, html.d-sakura .views .n, html.d-sakura .nums b, html.d-sakura .name { font-weight: 700; letter-spacing: 0; }
+html.d-sakura .label { color: var(--sk); font-weight: 700; letter-spacing: .08em; }
+html.d-sakura:not(.transparente) .surface { border-radius: 22px; background: linear-gradient(160deg, rgb(255 250 252 / var(--op)), rgb(255 228 240 / var(--op)));
+  box-shadow: 0 0 0 2px rgba(255, 143, 191, .55), 0 8px 24px rgba(214, 72, 140, .25); }
+html.d-sakura .bar { height: 10px; border-radius: 99px; } html.d-sakura .seg:last-child { border-radius: 0 99px 99px 0; }
+html.d-sakura .label::before, html.d-sakura .dot { background: var(--sk) !important; }
+html.d-sakura .timer { background: linear-gradient(90deg, #ffb3d1, var(--sk)); opacity: 1; height: 3px; }
+html.d-sakura .np .bar div { background: linear-gradient(90deg, #ffb3d1, var(--sk)); } html.d-sakura .np .label, html.d-sakura .np .eq { color: var(--sk); }
+html.d-sakura .pedir b { background: var(--sk); color: #fff; border-radius: 99px; }
+html.d-sakura .msg .name { color: #ffd1e3; }

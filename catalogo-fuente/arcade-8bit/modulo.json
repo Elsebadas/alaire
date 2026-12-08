@@ -1,0 +1,3 @@
+{ "id": "arcade-8bit", "nombre": "Arcade 8-bit", "tipo": "sonidos", "version": "1.0.0", "autor": "AlAire", "premium": false,
+  "descripcion": "5 sonidos retro para tus alertas: moneda, power-up, salto, láser y nivel completado. Salen en «Tus sonidos».",
+  "fondo": "linear-gradient(135deg,#ffcc00,#ff6a00 60%,#c2185b)" }

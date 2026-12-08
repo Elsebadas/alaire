@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Overlays · Panel Multistream</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+  :root { --bg:#0e0f13; --card:#171920; --line:#262a35; --txt:#e8e9ee; --mut:#8a8fa0; --tt:#ff2d6f; --kick:#53fc18; --gold:#ffc94d; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--txt); font:14px/1.45 system-ui, Segoe UI, Roboto, sans-serif; }
+  header { display:flex; align-items:center; gap:10px; padding:12px 18px; border-bottom:1px solid var(--line); position:sticky; top:0; background:var(--bg); z-index:2; flex-wrap:wrap; }
+  header h1 { font-size:16px; margin:0; flex:1; }
+  a { color:#9db4ff; }
+  button { background:#2c3140; color:var(--txt); border:0; padding:7px 12px; border-radius:6px; cursor:pointer; font-size:13px; }
+  button.main { background:#4a6cff; }
+  input { background:#0e0f13; border:1px solid var(--line); color:var(--txt); padding:7px 9px; border-radius:6px; font-size:13px; }
+  .wrap { padding:16px 18px 40px; display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 520px), 1fr)); gap:16px; max-width:1500px; margin:0 auto; }
+  .ov { background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden; display:flex; flex-direction:column; }
+  .ov h2 { margin:0; font-size:15px; padding:12px 14px 4px; }
+  .ov p { margin:0; padding:0 14px 10px; color:var(--mut); font-size:13px; }
+  /* fondo de ejemplo para ver el overlay como si estuviera sobre el juego */
+  .preview { position:relative; height:300px; display:flex; align-items:center; justify-content:center; overflow:hidden;
+    background: radial-gradient(circle at 20% 30%, #3b5b7a, transparent 55%), radial-gradient(circle at 80% 70%, #6b3d5c, transparent 55%), linear-gradient(135deg, #1d2a3a, #2b1f33); }
+  .preview iframe { border:0; background:transparent; }
+  .url { display:flex; gap:6px; padding:10px 14px; border-top:1px solid var(--line); align-items:center; }
+  .url input { flex:1; min-width:0; font-family:ui-monospace, Consolas, monospace; font-size:12px; }
+  .opts { padding:0 14px 12px; color:var(--mut); font-size:12px; }
+  .opts code { color:var(--gold); }
+  .goalcfg { display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:0 14px 12px; }
+  .goalcfg label { color:var(--mut); font-size:12px; display:flex; flex-direction:column; gap:3px; }
+  .help { grid-column:1 / -1; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 18px; }
+  .help h2 { margin:0 0 8px; font-size:15px; }
+  .help ol { margin:0; padding-left:20px; } .help li { margin:4px 0; }
+  .ok { color:#3ddc84; font-size:12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🎨 Overlays para TikTok y Kick</h1>
+  <button onclick="testAlert()">🔔 Lanzar alerta de prueba</button>
+  <a href="/">← Volver al panel</a>
+</header>
+
+<div class="wrap">
+  <div class="help">
+    <h2>Cómo añadirlos</h2>
+    <ol>
+      <li><b>OBS (Kick y TikTok):</b> Fuentes → <b>+</b> → <b>Navegador</b> → pega el enlace y pon el ancho y alto recomendados. El fondo ya es transparente.</li>
+      <li><b>TikTok LIVE Studio:</b> Añadir fuente → <b>Enlace</b> (o «Fuente de navegador») → pega el enlace.</li>
+      <li>El panel tiene que estar abierto (el acceso directo <b>Chat Multistream</b>) mientras emites; si lo reinicias, los overlays se reconectan solos.</li>
+      <li>Para que el sonido de las alertas salga en el directo, en OBS marca <b>«Controlar audio a través de OBS»</b> en la fuente de alertas.</li>
+    </ol>
+  </div>
+
+  <div class="ov">
+    <h2>🔔 Alertas de donación</h2>
+    <p>Aviso con sonido cuando llega un regalo de TikTok, Kicks o una sub. Las grandes (1.000 pts o más) duran más y tienen borde dorado.</p>
+    <div class="preview"><iframe data-src="/overlay/alertas.html" width="600" height="300"></iframe></div>
+    <div class="url"><input readonly data-path="/overlay/alertas.html"><button onclick="copy(this)">Copiar</button></div>
+    <div class="opts">Recomendado <b>600 × 300</b>. Opciones (añádelas al final del enlace): <code>?sonido=0</code> sin sonido · <code>?volumen=0.3</code> · <code>?segundos=8</code> · <code>?min=100</code> solo donaciones de 100 pts o más · <code>?escala=1.3</code> más grande.</div>
+  </div>
+
+  <div class="ov">
+    <h2>💬 Chat en pantalla</h2>
+    <p>Chat de TikTok y Kick juntos, con emotes. Los mensajes desaparecen solos y los regalos salen resaltados.</p>
+    <div class="preview"><iframe data-src="/overlay/chat.html" width="420" height="300"></iframe></div>
+    <div class="url"><input readonly data-path="/overlay/chat.html"><button onclick="copy(this)">Copiar</button></div>
+    <div class="opts">Recomendado <b>420 × 600</b>. Opciones: <code>?max=6</code> mensajes a la vez · <code>?segundos=0</code> que no desaparezcan · <code>?regalos=0</code> · <code>?plataforma=kick</code> o <code>tiktok</code> solo una · <code>?escala=1.2</code>.</div>
+  </div>
+
+  <div class="ov">
+    <h2>🎯 Meta de donaciones</h2>
+    <p>Barra que se llena con todo lo que donan en las dos plataformas: <b>1 💎 = 1 Kick = 1 punto</b>; una sub vale los puntos que pongas aquí.</p>
+    <div class="preview"><iframe data-src="/overlay/meta.html" width="600" height="140"></iframe></div>
+    <div class="goalcfg">
+      <label>Título de la meta <input id="gTitle" maxlength="60" style="width:220px"></label>
+      <label>Objetivo (pts) <input id="gTarget" type="number" min="1" style="width:110px"></label>
+      <label>Puntos por sub <input id="gSub" type="number" min="1" style="width:100px"></label>
+      <button class="main" onclick="saveGoal()" style="align-self:flex-end">Guardar</button>
+      <span class="ok" id="gOk"></span>
+    </div>
+    <div class="url"><input readonly data-path="/overlay/meta.html"><button onclick="copy(this)">Copiar</button></div>
+    <div class="opts">Recomendado <b>600 × 140</b>. La meta vuelve a cero con «Reiniciar totales» en el panel. Opciones: <code>?escala=1.2</code>.</div>
+  </div>
+
+  <div class="ov">
+    <h2>🏆 Top donadores y espectadores</h2>
+    <p>Espectadores totales (TikTok + Kick), ranking de quien más ha donado en el directo y la última donación.</p>
+    <div class="preview"><iframe data-src="/overlay/top.html" width="360" height="300"></iframe></div>
+    <div class="url"><input readonly data-path="/overlay/top.html"><button onclick="copy(this)">Copiar</button></div>
+    <div class="opts">Recomendado <b>360 × 420</b>. Opciones: <code>?n=3</code> cuántos en el top · <code>?espectadores=0</code> · <code>?top=0</code> · <code>?ultimo=0</code> · <code>?escala=1.2</code>.</div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+// los enlaces usan localhost: en el PC que emite funcionan siempre, aunque cambie la IP de la WiFi
+const base = `http://localhost:${location.port || 80}`;
+document.querySelectorAll('[data-path]').forEach(i => i.value = base + i.dataset.path);
+document.querySelectorAll('iframe[data-src]').forEach(f => f.src = f.dataset.src);
+
+function copy(btn) {
+  const i = btn.previousElementSibling; i.select();
+  (navigator.clipboard?.writeText(i.value) || Promise.reject()).catch(() => document.execCommand('copy'));
+  btn.textContent = '¡Copiado!'; setTimeout(() => btn.textContent = 'Copiar', 1500);
+}
+function testAlert() { fetch('/api/test-alert', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }); }
+
+async function saveGoal() {
+  const r = await (await fetch('/api/goal', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ title: $('gTitle').value, target: $('gTarget').value, subValue: $('gSub').value }) })).json();
+  $('gOk').textContent = r.ok ? '✓ Guardado' : 'Error'; setTimeout(() => $('gOk').textContent = '', 2000);
+}
+// cargamos la meta actual
+const ws = new WebSocket(`ws://${location.host}`);
+ws.onmessage = m => {
+  const d = JSON.parse(m.data);
+  if (d.type === 'init') { const g = d.config.goal || {}; $('gTitle').value = g.title || ''; $('gTarget').value = g.target || 5000; $('gSub').value = g.subValue || 500; ws.close(); }
+};
+</script>
+</body>
+</html>

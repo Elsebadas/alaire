@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Overlay · Meta</title>
+<link rel="stylesheet" href="comun.css">
+<style>
+  /* Tamaño recomendado de la fuente de navegador: 600 x 140 */
+  body { padding: 12px; }
+  .goal { padding: 14px 18px 16px; transition: transform .3s; }
+  .goal.bump { animation: bump .5s cubic-bezier(.2, 1.4, .4, 1); }
+  .row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .title { font-weight: 800; font-size: 1.05rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .nums { font-weight: 700; color: var(--mut); white-space: nowrap; }
+  .nums b { color: var(--txt); }
+  .bar { position: relative; height: 14px; margin-top: 10px; border-radius: 999px; background: #eef0f4; overflow: hidden; }
+  .fill { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 999px;
+    background: linear-gradient(90deg, var(--tt), #ff7a59 45%, var(--kick)); transition: width .9s cubic-bezier(.2, .9, .3, 1); }
+  .fill::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent);
+    transform: translateX(-100%); animation: shine 2.8s ease-in-out infinite; }
+  .foot { display: flex; justify-content: space-between; margin-top: 7px; font-size: .78rem; color: var(--mut); }
+  .done .fill { background: linear-gradient(90deg, #f5a524, #ffd166); }
+  .done .title::after { content: ' · ¡Meta cumplida! 🎉'; color: #b7791f; }
+  @keyframes bump { 40% { transform: scale(1.035); } }
+  @keyframes shine { 60%, 100% { transform: translateX(100%); } }
+</style>
+</head>
+<body>
+<div class="goal card" id="goal">
+  <div class="row"><div class="title" id="title">Meta del directo</div><div class="nums num"><b id="cur">0</b> / <span id="tar">0</span> pts</div></div>
+  <div class="bar"><div class="fill" id="fill"></div></div>
+  <div class="foot"><span>💎 TikTok + 💚 Kicks + ⭐ subs</span><span class="num" id="pct">0%</span></div>
+</div>
+<script src="../comun.js"></script>
+<script>
+// Parámetros: ?titulo=Nueva webcam (sustituye al título del panel) · ?escala=1.2
+let last = null;
+conectar({
+  onState: s => {
+    const g = s.goal; if (!g) return;
+    const pct = Math.min(100, g.current / g.target * 100);
+    document.getElementById('title').textContent = param('titulo', g.title);
+    document.getElementById('cur').textContent = fmt(g.current);
+    document.getElementById('tar').textContent = fmt(g.target);
+    document.getElementById('pct').textContent = Math.floor(pct) + '%';
+    document.getElementById('fill').style.width = pct + '%';
+    const box = document.getElementById('goal');
+    box.classList.toggle('done', g.current >= g.target);
+    if (last !== null && g.current > last) { box.classList.remove('bump'); void box.offsetWidth; box.classList.add('bump'); }
+    last = g.current;
+  },
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overlay · Música</title>
+<link rel="stylesheet" href="estilo.css">
+<style>
+  /* Tamaño recomendado de la fuente de navegador: 500 x 140 */
+  body { padding: 14px; }
+  .np { display: flex; gap: 14px; align-items: center; padding: 12px 16px 12px 12px;
+    opacity: 0; transform: translateY(12px); transition: opacity .45s var(--ease), transform .45s var(--ease); }
+  .np.on { opacity: 1; transform: none; }
+  .cover { flex: none; width: 4.75rem; height: 4.75rem; border-radius: calc(var(--radius) * .8);
+    background: var(--track) center / cover no-repeat; }
+  .info { flex: 1; min-width: 0; }
+  .top { display: flex; align-items: center; gap: 8px; }
+  .label { --pc: var(--kick); color: var(--pc); }
+  html.acento .label { --pc: var(--accent); }
+  .eq { display: inline-flex; gap: 2px; align-items: flex-end; height: .7rem; }
+  .eq i { width: 3px; border-radius: 1px; background: currentColor; animation: eq .9s ease-in-out infinite; }
+  .eq i:nth-child(2) { animation-delay: .2s; } .eq i:nth-child(3) { animation-delay: .4s; }
+  .pausa .eq i { animation-play-state: paused; }
+  @keyframes eq { 0%, 100% { height: 3px; } 50% { height: .7rem; } }
+  .title, .artist, .by { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .title { font-size: 1.3rem; font-weight: 700; margin-top: 2px; }
+  .artist { color: var(--ink-2); font-size: .95rem; }
+  .bar { height: 4px; margin-top: 8px; border-radius: 2px; background: var(--track); overflow: hidden; }
+  .bar div { --pc: var(--kick); height: 100%; width: 0; background: var(--pc); transition: width 1s linear; }
+  html.acento .bar div { --pc: var(--accent); }
+  .by { margin-top: 6px; font-size: .8rem; color: var(--ink-3); }
+  .by:empty { display: none; }
+  .by b { color: var(--ink); font-weight: 600; }
+  /* cómo pedir una canción: «Pide la tuya: !play canción» */
+  .pie { display: flex; align-items: center; gap: 4px 12px; flex-wrap: wrap; margin-top: 6px; }
+  .pie .by { margin-top: 0; min-width: 0; }
+  .pie:has(.by:empty):has(.pedir:empty), .pie:has(.by:empty):has(.pedir[hidden]) { display: none; }
+  .pedir { margin-left: auto; font-size: .8rem; color: var(--ink-2); white-space: nowrap; }
+  .pedir b { color: var(--ink); font-weight: 700; padding: 1px 7px; border-radius: 6px; background: var(--track); }
+  .pedir:empty { display: none; }
+  /* la onda: se mueve con la música (cada barra es una nota, de graves a agudos), detrás del texto */
+  .np { position: relative; overflow: hidden; isolation: isolate; }
+  #onda { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 62%; z-index: -1; pointer-events: none; opacity: .5; }
+  .onda-linea #onda { opacity: .5; }
+  .pausa #onda { opacity: .18; transition: opacity .6s; }
+</style>
+</head>
+<body>
+<div class="np surface" id="np">
+  <canvas id="onda"></canvas>
+  <div class="cover" id="cover"></div>
+  <div class="info">
+    <div class="top"><span class="label"><span class="eq"><i></i><i></i><i></i></span> Ahora suena</span></div>
+    <div class="title display" id="title"></div>
+    <div class="artist" id="artist"></div>
+    <div class="bar"><div id="bar"></div></div>
+    <div class="pie"><div class="by" id="by"></div><span class="pedir" id="pedir"></span></div>
+  </div>
+</div>
+<script src="comun.js"></script>
+<script src="fuentes-lista.js"></script>
+<script src="marca.js"></script>
+<script>
+// ?onda=barras|linea|0 (la onda que se mueve con la música)
+// Parámetros: ?pedir=0 · ?comando=!sr · ?ocultar=0 (no se esconde al pausar) · ?pedido=0 (sin «Pedida por») · ?barra=0 (sin la barra de avance)
+// Lee «ahora suena» de ytm-rs a través del panel (con el bot de pedidos sabe quién la pidió).
+const $ = id => document.getElementById(id);
+const ocultar = param('ocultar', '1') !== '0';
+// ?pedir=0 quita el aviso · ?comando=!sr cambia el comando que se enseña (por defecto !play, el del bot de pedidos)
+if (param('pedir', '1') !== '0') $('pedir').innerHTML = `Pide la tuya: <b>${esc(param('comando', '!play') || '!play')} canción</b>`;
+if (param('barra', '1') === '0') document.querySelector('.bar').remove();
+
+function pintar(m) {
+  const hay = !!(m && m.title);
+  $('pedir').hidden = m?.pedir === false; // sin pedidos (p. ej. Spotify gratis): no se enseña «Pide la tuya»
+  sonando = hay && !!m.playing; if (sonando) arrancar();
+  $('np').classList.toggle('on', hay && (m.playing || !ocultar));
+  $('np').classList.toggle('pausa', !hay || !m.playing);
+  if (!hay) return;
+  $('title').textContent = m.title;
+  $('artist').textContent = m.artist || '';
+  $('cover').style.backgroundImage = m.cover ? `url("${encodeURI(m.cover)}")` : '';
+  if ($('bar')) $('bar').style.width = m.duration ? Math.min(100, 100 * m.position / m.duration) + '%' : '0';
+  const plat = ['tiktok', 'kick', 'twitch', 'youtube'].includes(m.byPlatform) ? m.byPlatform : null;
+  $('by').innerHTML = m.by && param('pedido', '1') !== '0'
+    ? `Pedida por ${plat ? mark(plat) + ' ' : ''}<b>${esc(m.by)}</b>` : '';
+}
+
+// ---------- la onda ----------
+// En la app de Windows llega «cuánto suena cada nota» del audio del PC (oido.html). Si no llega (Mac, navegador, vista previa),
+// se mueve sola al ritmo, para que nunca se quede quieta mientras suena una canción.
+const ONDA = param('onda', 'barras'), cv = $('onda'), cx = cv.getContext('2d'), NB = 48;
+let real = new Float32Array(NB), ver = new Float32Array(NB), ultimoReal = 0, sonando = false, animando = false;
+if (ONDA === '0') cv.remove(); else document.body.classList.add('onda-' + ONDA);
+function espectro(b) { for (let i = 0; i < NB; i++) real[i] = (b[i] || 0) / 99; ultimoReal = performance.now(); arrancar(); }
+function simulado(t) { // una onda que «baila»: graves con golpe y agudos más suaves
+  const golpe = Math.pow(Math.max(0, Math.sin(t / 1000 * Math.PI * 2.1)), 6);
+  for (let i = 0; i < NB; i++) { const x = i / NB;
+    real[i] = Math.max(0, Math.min(1, (.55 - x * .3) * (.55 + .45 * Math.sin(t / 380 + i * .55) * Math.sin(t / 970 + i * .21)) + golpe * (1 - x) * .45 + Math.random() * .05)); }
+}
+function arrancar() { if (!animando && ONDA !== '0') { animando = true; requestAnimationFrame(dibujar); } }
+function dibujar(t) {
+  const w = cv.clientWidth, h = cv.clientHeight, dpr = devicePixelRatio || 1;
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+  if (sonando && t - ultimoReal > 1200) simulado(t);
+  let quieto = true;
+  for (let i = 0; i < NB; i++) { const obj = sonando ? Math.pow(real[i], .75) : 0; ver[i] += (obj - ver[i]) * (obj > ver[i] ? .55 : .16); if (ver[i] > .004) quieto = false; }
+  cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, w, h);
+  const color = getComputedStyle(document.querySelector('.label')).color;
+  const gr = cx.createLinearGradient(0, h, 0, 0); gr.addColorStop(0, color); gr.addColorStop(1, 'transparent');
+  if (ONDA === 'linea') {
+    // una línea suave que pasa por todas las notas, con el relleno debajo
+    const pts = Array.from(ver, (v, i) => [i / (NB - 1) * w, h - 2 - v * (h - 4)]);
+    cx.beginPath(); cx.moveTo(0, h); cx.lineTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < NB; i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i]; cx.quadraticCurveTo(x0, y0, (x0 + x1) / 2, (y0 + y1) / 2); }
+    cx.lineTo(w, pts[NB - 1][1]); cx.lineTo(w, h); cx.closePath(); cx.fillStyle = gr; cx.fill();
+    cx.beginPath(); cx.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < NB; i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i]; cx.quadraticCurveTo(x0, y0, (x0 + x1) / 2, (y0 + y1) / 2); }
+    cx.strokeStyle = color; cx.lineWidth = 2; cx.stroke();
+  } else {
+    const paso = w / NB, ancho = Math.max(2, paso * .62);
+    cx.fillStyle = gr;
+    for (let i = 0; i < NB; i++) { const bh = Math.max(2, ver[i] * (h - 2)), x = i * paso + (paso - ancho) / 2;
+      cx.beginPath(); cx.roundRect ? cx.roundRect(x, h - bh, ancho, bh, [ancho / 2, ancho / 2, 0, 0]) : cx.rect(x, h - bh, ancho, bh); cx.fill(); }
+  }
+  // el ecualizador pequeño de «Ahora suena» también sigue la música (graves, medios y agudos)
+  const eq = document.querySelectorAll('.eq i'), tramos = [[0, 10], [10, 26], [26, 48]];
+  if (sonando) eq.forEach((el, k) => { let m = 0; for (let i = tramos[k][0]; i < tramos[k][1]; i++) m = Math.max(m, ver[i]); el.style.animation = 'none'; el.style.height = (3 + m * 8) + 'px'; });
+  if (!sonando && quieto) { animando = false; cx.clearRect(0, 0, w, h); return; }
+  requestAnimationFrame(dibujar);
+}
+
+if (param('demo', '0') === '1') {
+  // vista previa de la página de Overlays
+  let pos = 62;
+  const demo = () => pintar({ title: 'Tití Me Preguntó', artist: 'Bad Bunny', playing: true, position: pos, duration: 244,
+    by: '@tu_usuario', byPlatform: 'kick' });
+  demo(); setInterval(() => { pos = pos >= 244 ? 0 : pos + 1; demo(); }, 1000);
+} else {
+  conectar({ onMusica: pintar, onEspectro: espectro });
+}
+</script>
+</body>
+</html>

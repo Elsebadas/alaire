@@ -1,0 +1,11 @@
+{
+ "id": "heroe",
+ "nombre": "Héroe",
+ "tipo": "tema",
+ "version": "1.0.0",
+ "autor": "AlAire",
+ "premium": false,
+ "integrado": true,
+ "descripcion": "Tipo cómic: formas inclinadas, letras gruesas y naranja con azul. Gratis.",
+ "fondo": "linear-gradient(150deg,#1a2140,#10162c)"
+}

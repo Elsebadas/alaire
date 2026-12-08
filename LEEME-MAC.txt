@@ -1,0 +1,40 @@
+ALAIRE EN MAC · PASO A PASO
+====================================
+
+Instalarlo (la primera vez)
+---------------------------
+1. Descarga el zip para tu Mac desde la página de descargas:
+   - Mac con chip Apple (M1, M2, M3, M4…): el que termina en «mac-arm64.zip»
+   - Mac con Intel: el que termina en «mac-x64.zip»
+   (¿No sabes cuál? Menú Apple → Acerca de este Mac → «Chip» = Apple; «Procesador» = Intel.)
+2. Abre el zip (doble clic) y arrastra «AlAire» a la carpeta Aplicaciones.
+3. Ábrelo. La primera vez el Mac dice que no puede comprobar el desarrollador:
+   pulsa «Aceptar», ve a Ajustes del Sistema → Privacidad y seguridad → abajo, «Abrir igualmente»,
+   y confirma. Solo hace falta una vez. (Pasa porque la app aún no está firmada por Apple.)
+
+Ya no hace falta instalar Node.js ni usar la Terminal.
+
+
+Usarlo
+------
+- En Inicio pon tus canales (TikTok, Kick, Twitch, YouTube) y dale a «Conectar».
+- En OBS: Fuentes → + → Navegador → pega el enlace «Todo en uno» que sale en Inicio
+  (1920 × 1080 para horizontal).
+- Si cierras la ventana, la app sigue abierta para que los overlays funcionen:
+  vuelve a ella con el icono del Dock o el de la barra de arriba. Para cerrarla del todo: Cmd + Q.
+- Música: el overlay enseña lo que suena en Spotify (gratis o Premium). La primera vez el Mac
+  pregunta si AlAire puede «controlar Spotify»: di que sí (solo lee el título de la canción).
+- Voces del lector de chat: usa las de «Edge» (las de «Windows» no existen en Mac).
+
+
+Versiones nuevas
+----------------
+La app te avisa («✨ Versión nueva», abajo a la izquierda). En Mac: pulsa «Descargar», abre el zip
+y arrastra la app nueva a Aplicaciones (reemplaza la anterior). Tus ajustes se quedan.
+
+
+Si algo falla
+-------------
+- «La app está dañada y no se puede abrir»: descargaste el zip del otro tipo de Mac (Intel / Apple).
+- No sale lo que suena: Ajustes del Sistema → Privacidad y seguridad → Automatización →
+  AlAire → activa «Spotify».

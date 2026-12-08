@@ -1,0 +1,17 @@
+/* Tema Glitch · ?diseno=glitch */
+html.d-glitch { --font: "Cascadia Mono", Consolas, monospace; --font-display: "Cascadia Mono", Consolas, monospace;
+  --bg: 6 7 12; --ink: #e6fff7; --ink-2: rgba(230, 255, 247, .72); --ink-3: rgba(57, 255, 136, .75);
+  --hair: rgba(0, 240, 255, .18); --track: rgba(0, 240, 255, .14); --g1: #00f0ff; --g2: #ff00c8; --g3: #39ff88; }
+html.d-glitch .display, html.d-glitch .title, html.d-glitch .user, html.d-glitch .views .n, html.d-glitch .nums b {
+  font-weight: 700; letter-spacing: -.02em; text-shadow: 2px 0 var(--g2), -2px 0 var(--g1), 0 0 3px rgba(0, 0, 0, .9); }
+html.d-glitch .label { color: var(--g3); letter-spacing: .12em; }
+html.d-glitch .label::before { content: '> ' !important; width: auto !important; height: auto !important; background: none !important; color: var(--g3); }
+html.d-glitch:not(.transparente) .surface { border-radius: 0;
+  background: repeating-linear-gradient(0deg, rgba(0, 240, 255, .05) 0 2px, transparent 2px 4px), rgb(var(--bg) / var(--op));
+  box-shadow: inset 0 0 0 1px rgba(0, 240, 255, .6), 3px 3px 0 rgba(255, 0, 200, .55);
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px)); }
+html.d-glitch .bar { border-radius: 0; height: 8px; } html.d-glitch .bar .seg { border-radius: 0 !important; }
+html.d-glitch .timer { background: var(--g3); opacity: 1; }
+html.d-glitch .pic, html.d-glitch .ico, html.d-glitch .cover { border-radius: 0 !important; }
+html.d-glitch .np .bar div { background: var(--g1); } html.d-glitch .np .label, html.d-glitch .np .eq { color: var(--g3); }
+html.d-glitch .pedir b { border-radius: 0; background: var(--g2); color: #fff; }

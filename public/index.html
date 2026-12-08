@@ -1,0 +1,571 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Panel Multistream</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e0f13">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="/icono.png" type="image/png">
+<style>
+  :root { --bg:#0e0f13; --card:#171920; --line:#262a35; --txt:#e8e9ee; --mut:#8a8fa0; --tt:#ff2d6f; --kick:#53fc18; --tw:#9146ff; --yt:#ff0033; --gold:#ffc94d; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { height:100%; }
+  body { margin:0; background:var(--bg); color:var(--txt); font:14px/1.4 system-ui, Segoe UI, Roboto, sans-serif; height:100dvh; display:flex; flex-direction:column; }
+  header { display:flex; gap:8px; align-items:center; padding:10px 14px; padding-top:max(10px, env(safe-area-inset-top)); border-bottom:1px solid var(--line); }
+  header h1 { font-size:15px; margin:0; flex:1; white-space:nowrap; }
+  .cfg { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  input[type=text] { background:var(--card); border:1px solid var(--line); color:var(--txt); padding:7px 9px; border-radius:6px; width:150px; font-size:14px; }
+  button { background:#2c3140; color:var(--txt); border:0; padding:7px 12px; border-radius:6px; cursor:pointer; font-size:14px; }
+  button.main { background:#4a6cff; }
+  button.icon { padding:7px 10px; }
+  a.icon { background:#2c3140; color:var(--txt); padding:7px 10px; border-radius:6px; font-size:14px; }
+  #btnCfg { display:none; }
+  label.f { color:var(--mut); font-size:12px; display:flex; align-items:center; gap:4px; white-space:nowrap; }
+  .stats { display:grid; grid-template-columns:repeat(6,1fr); gap:10px; padding:12px 14px; }
+  .stat { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 12px; min-width:0; }
+  .stat .lbl { color:var(--mut); font-size:12px; display:flex; justify-content:space-between; gap:6px; white-space:nowrap; overflow:hidden; }
+  .stat .val { font-size:28px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .tt .val { color:var(--tt); } .kk .val { color:var(--kick); } .tw .val { color:#a970ff; } .yt .val { color:#ff4d6d; } .don .val { color:var(--gold); }
+  .sub { color:var(--mut); font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:#555; margin-right:4px; }
+  .dot.live { background:#3ddc84; box-shadow:0 0 6px #3ddc84; }
+  .tabs { display:none; }
+  main { flex:1; display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr); gap:10px; padding:0 14px 14px; min-height:0; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:10px; display:flex; flex-direction:column; min-height:0; }
+  section h2 { font-size:13px; margin:0; padding:9px 12px; border-bottom:1px solid var(--line); color:var(--mut); display:flex; justify-content:space-between; }
+  .list { overflow-y:auto; padding:6px 10px; flex:1; overscroll-behavior:contain; }
+  .msg { padding:3px 0; word-wrap:break-word; }
+  .tag { font-size:10px; font-weight:700; padding:1px 5px; border-radius:4px; margin-right:6px; color:#000; vertical-align:1px; }
+  .tag.tiktok { background:var(--tt); color:#fff; } .tag.kick { background:var(--kick); } .tag.twitch { background:var(--tw); color:#fff; } .tag.youtube { background:var(--yt); color:#fff; } .tag.system { background:#4a6cff; color:#fff; }
+  .user { font-weight:600; margin-right:4px; }
+  .msg.system { color:var(--mut); font-style:italic; font-size:12px; }
+  .msg.follow { color:#9db4ff; }
+  .gift { background:#221f14; border-left:3px solid var(--gold); padding:6px 8px; border-radius:6px; margin:5px 0; }
+  .gift .amt { color:var(--gold); font-weight:700; float:right; margin-left:6px; }
+  .time { color:var(--mut); font-size:11px; margin-right:5px; }
+  #toast { position:fixed; left:50%; bottom:calc(16px + env(safe-area-inset-bottom)); transform:translate(-50%, 150%); background:#2a2412; border:1px solid var(--gold); color:var(--txt); padding:10px 14px; border-radius:10px; max-width:92vw; transition:transform .25s; z-index:20; box-shadow:0 6px 24px #0008; }
+  #toast.show { transform:translate(-50%, 0); }
+  .emo { height:22px; vertical-align:middle; }
+  .temo { display:inline-block; background:#2a2d38; color:#c9cbd6; border-radius:4px; padding:0 4px; font-size:12px; }
+  /* ----- directos ----- */
+  main.withStreams { grid-template-rows:auto 1fr; }
+  #secStreams { display:none; grid-column:1 / -1; }
+  main.withStreams #secStreams { display:flex; }
+  .streams { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; padding:10px; width:100%; }
+  .scard { min-width:0; }
+  .shead { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; font-weight:600; gap:6px; }
+  .player { background:#000; border-radius:8px; overflow:hidden; aspect-ratio:16/9; max-height:34vh; width:100%; display:flex; align-items:center; justify-content:center; color:var(--mut); font-size:13px; text-align:center; }
+  /* directo vertical: el recuadro se hace alto y estrecho, centrado */
+  .player.portrait { width:auto; height:46vh; max-height:none; margin:0 auto; }
+  .player video, .player iframe { width:100%; height:100%; border:0; object-fit:contain; background:#000; }
+  .qual { display:flex; flex-wrap:wrap; gap:5px; margin-top:7px; }
+  .chip { background:#22252f; border:1px solid var(--line); border-radius:6px; padding:2px 7px; font-size:12px; color:var(--mut); white-space:nowrap; }
+  .chip.src { color:var(--txt); border-color:#4a6cff; background:#1b2140; }
+  .verdict { font-size:12px; margin-top:6px; }
+  .livestats { font-size:12px; color:var(--mut); margin-top:4px; font-variant-numeric:tabular-nums; }
+  .audio { display:grid; grid-template-columns:auto 1fr; gap:6px 8px; align-items:center; margin-top:7px; }
+  .audio input[type=range] { width:100%; accent-color:#4a6cff; }
+  .meter { grid-column:1 / -1; }
+  .bar { display:flex; align-items:center; gap:5px; margin:2px 0; }
+  .bar .ch { font-size:10px; color:var(--mut); width:9px; }
+  /* barra: degradado fijo (verde hasta -18 dB, amarillo hasta -6, rojo al final) que se tapa desde la derecha */
+  .track { position:relative; flex:1; height:8px; border-radius:4px; overflow:hidden;
+    background:linear-gradient(90deg, #3ddc84 0 70%, #ffc94d 70% 90%, #ff4d4d 90% 100%); }
+  .fill { position:absolute; top:0; bottom:0; right:0; width:100%; background:#22252f; }
+  .hold { position:absolute; top:0; bottom:0; width:2px; background:#fff; left:0; }
+  .mtxt { font-size:12px; color:var(--mut); margin-top:3px; }
+  .mtxt.ok { color:#3ddc84; } .mtxt.warn { color:var(--gold); } .mtxt.bad { color:#ff6b6b; }
+  button.on { background:#4a6cff; }
+  #qrBox { position:fixed; inset:0; background:#000c; display:none; align-items:center; justify-content:center; z-index:30; }
+  #qrBox.show { display:flex; }
+  #qrBox .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; text-align:center; max-width:320px; }
+  #qrBox svg { width:220px; height:220px; border-radius:8px; }
+  #qrBox code { display:block; margin:10px 0; color:var(--gold); font-size:15px; }
+  /* QR, IP y PIN difuminados hasta que haces clic (para que no salgan en el directo) */
+  #qrBox .secreto { filter:blur(9px); cursor:pointer; transition:filter .25s; }
+  #qrBox.ver .secreto { filter:none; }
+  #qrMira { display:inline-block; margin:6px 0 2px; }
+  #qrBox.ver #qrMira { display:none; }
+  #qrPin { margin:4px 0 8px; font-size:13px; color:var(--mut, #9aa0ad); }
+  #qrPin b { color:var(--txt, #fff); font-size:17px; letter-spacing:.25em; font-family:ui-monospace,Consolas,monospace; }
+
+  /* ----- móvil ----- */
+  @media (max-width:800px) {
+    header { flex-wrap:wrap; padding:8px 10px; }
+    #btnCfg { display:inline-block; }
+    #btnQr, #btnOverlays { display:none; }
+    .cfg { display:none; width:100%; padding-top:6px; }
+    .cfg.open { display:flex; }
+    .cfg input[type=text] { flex:1 1 45%; width:auto; }
+    .cfg button.main { flex:1 1 100%; padding:10px; }
+    .stats { grid-template-columns:1fr 1fr; gap:6px; padding:8px 10px; }
+    .stat { padding:7px 9px; border-radius:8px; }
+    .stat .val { font-size:22px; }
+    #sTT, #sKK, #sTW, #sYT { display:none; } /* en el móvil el estado ya lo indica el punto verde */
+    .stat.total { grid-column:1 / -1; display:flex; align-items:baseline; gap:10px; }
+    .stat.total .val { font-size:30px; }
+    .stat.don { display:none; }
+    .tabs { display:flex; gap:6px; padding:0 10px 8px; }
+    .tabs button { flex:1; white-space:nowrap; padding:8px 4px; background:var(--card); border:1px solid var(--line); color:var(--mut); }
+    .tabs button.on { color:var(--txt); border-color:#4a6cff; }
+    .badge { background:var(--gold); color:#000; border-radius:9px; padding:0 6px; font-size:11px; font-weight:700; margin-left:4px; }
+    main { grid-template-columns:1fr; padding:0 10px calc(10px + env(safe-area-inset-bottom)); gap:0; }
+    main section, main.withStreams #secStreams { display:none; }
+    main section.on, main #secStreams.on { display:flex; }
+    main.withStreams { grid-template-rows:none; }
+    #btnStreams { display:none; }
+    .streams { grid-template-columns:1fr; padding:8px; overflow-y:auto; }
+    .player { max-height:none; }
+    .player.portrait { height:62vh; }
+    section h2 { display:none; }
+    .msg { font-size:15px; padding:4px 0; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>🎥 Panel Multistream</h1>
+  <button class="icon" id="btnStreams" onclick="toggleStreams()" title="Ver los directos y su calidad">📺 Directos</button>
+  <button class="icon" id="btnOverlays" onclick="location.href='/overlays.html'" title="Overlays para OBS y TikTok LIVE Studio">🎨 Overlays</button>
+  <button class="icon" id="btnQr" onclick="showQr()" title="Abrir en el móvil">📱 Móvil</button>
+  <a class="icon" href="/botonera.html" title="Botones para pantallas, efectos, sonidos y la cola" style="text-decoration:none">🎛️ Botonera</a>
+  <button class="icon" id="btnCfg" onclick="$('cfg').classList.toggle('open')" title="Ajustes">⚙️</button>
+  <div class="cfg" id="cfg">
+    <input type="text" id="tiktok" placeholder="usuario TikTok" autocapitalize="off" autocorrect="off">
+    <input type="text" id="kick" placeholder="canal Kick" autocapitalize="off" autocorrect="off">
+    <input type="text" id="twitch" placeholder="canal Twitch" autocapitalize="off" autocorrect="off">
+    <input type="text" id="youtube" placeholder="YouTube @canal" autocapitalize="off" autocorrect="off" title="La clave de API se pone en la app (Inicio)">
+    <input type="text" id="kickChatroomId" placeholder="chatroom ID (opcional)" inputmode="numeric" title="Solo si kick.com bloquea la API">
+    <button class="main" onclick="connect()">Conectar</button>
+    <button onclick="if(confirm('¿Poner a cero diamantes, kicks, subs y la meta?'))fetch('/api/reset',{method:'POST'})">Reiniciar totales</button>
+    <button onclick="if(confirm('¿Poner la meta y el top de donadores a cero? Los diamantes, kicks y subs no se tocan.'))fetch('/api/goal/reset',{method:'POST'})">Reiniciar meta</button>
+    <label class="f"><input type="checkbox" id="fTT" checked> TikTok</label>
+    <label class="f"><input type="checkbox" id="fKK" checked> Kick</label>
+    <label class="f"><input type="checkbox" id="fTW" checked> Twitch</label>
+    <label class="f"><input type="checkbox" id="fYT" checked> YouTube</label>
+    <label class="f"><input type="checkbox" id="fSys"> Avisos</label>
+    <label class="f"><input type="checkbox" id="fVib"> Vibrar con donaciones</label>
+    <label class="f" title="Simula donaciones cada 6 s para ver cómo queda. Al apagarlo, los totales vuelven a cero."><input type="checkbox" id="fDemo" onchange="fetch('/api/demo',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({on:this.checked})})"> 🧪 Modo prueba</label>
+  </div>
+</header>
+
+<div class="stats">
+  <div class="stat total"><div class="lbl">👀 Espectadores totales</div><div class="val" id="vTotal">–</div><div class="sub" id="vTotalSub"></div></div>
+  <div class="stat tt"><div class="lbl"><span><span class="dot" id="dTT"></span>TikTok <span id="nTT"></span></span><span id="sTT"></span></div><div class="val" id="vTT">–</div><div class="sub" id="xTT"></div></div>
+  <div class="stat kk"><div class="lbl"><span><span class="dot" id="dKK"></span>Kick <span id="nKK"></span></span><span id="sKK"></span></div><div class="val" id="vKK">–</div><div class="sub" id="xKK"></div></div>
+  <div class="stat tw"><div class="lbl"><span><span class="dot" id="dTW"></span>Twitch <span id="nTW"></span></span><span id="sTW"></span></div><div class="val" id="vTW">–</div><div class="sub" id="xTW"></div></div>
+  <div class="stat yt"><div class="lbl"><span><span class="dot" id="dYT"></span>YouTube <span id="nYT"></span></span><span id="sYT"></span></div><div class="val" id="vYT">–</div><div class="sub" id="xYT"></div></div>
+  <div class="stat don"><div class="lbl">🎁 Donaciones de la sesión</div><div class="val" id="vDon">0</div><div class="sub" id="xDon"></div></div>
+</div>
+
+<div class="tabs">
+  <button id="tabChat" class="on" onclick="tab('chat')">💬 Chat</button>
+  <button id="tabGifts" onclick="tab('gifts')">🎁 Regalos<span class="badge" id="badge" hidden></span></button>
+  <button id="tabStreams" onclick="tab('streams')">📺 Directo</button>
+</div>
+
+<main id="main">
+  <section id="secStreams">
+    <div class="streams">
+      <div class="scard">
+        <div class="shead"><span><span class="tag tiktok">TT</span><span id="stTT">TikTok</span></span><span class="sub" id="lsTT"></span></div>
+        <div class="player" id="pTT">TikTok no está en vivo</div>
+        <div class="audio">
+          <button id="abTT" onclick="toggleListen('TT')">🎧 Escuchar</button>
+          <input type="range" min="0" max="1" step="0.05" id="avTT" oninput="setVol('TT', this.value)" title="Volumen">
+          <div class="meter" id="mtTT">
+            <div class="bar"><span class="ch">L</span><div class="track"><div class="fill bL"></div><div class="hold hL"></div></div></div>
+            <div class="bar"><span class="ch">R</span><div class="track"><div class="fill bR"></div><div class="hold hR"></div></div></div>
+            <div class="mtxt">Toca la página para activar el medidor de audio</div>
+          </div>
+        </div>
+        <div class="verdict" id="vdTT"></div>
+        <div class="qual" id="qTT"></div>
+      </div>
+      <div class="scard">
+        <div class="shead"><span><span class="tag kick">KICK</span><span id="stKK">Kick</span></span><span class="sub" id="lsKK"></span></div>
+        <div class="player" id="pKK">Kick no está en vivo</div>
+        <div class="audio">
+          <button id="abKK" onclick="toggleListen('KK')">🎧 Escuchar</button>
+          <input type="range" min="0" max="1" step="0.05" id="avKK" oninput="setVol('KK', this.value)" title="Volumen">
+          <div class="meter" id="mtKK">
+            <div class="bar"><span class="ch">L</span><div class="track"><div class="fill bL"></div><div class="hold hL"></div></div></div>
+            <div class="bar"><span class="ch">R</span><div class="track"><div class="fill bR"></div><div class="hold hR"></div></div></div>
+            <div class="mtxt">Toca la página para activar el medidor de audio</div>
+          </div>
+        </div>
+        <div class="verdict" id="vdKK"></div>
+        <div class="qual" id="qKK"></div>
+      </div>
+    </div>
+  </section>
+  <section id="secChat" class="on"><h2><span>💬 Chat unificado</span><span id="cnt"></span></h2><div class="list" id="chat"></div></section>
+  <section id="secGifts"><h2><span>🎁 Regalos, subs y donaciones</span></h2><div class="list" id="gifts"></div></section>
+</main>
+
+<div id="toast"></div>
+<div id="qrBox" onclick="this.classList.remove('show')">
+  <div class="card" onclick="event.stopPropagation()">
+    <div style="font-weight:600;margin-bottom:10px">📱 Ábrelo en tu móvil</div>
+    <div id="qrImg" class="secreto" onclick="$('qrBox').classList.add('ver')"></div>
+    <button id="qrMira" onclick="$('qrBox').classList.add('ver')">👁 Mostrar QR e IP</button>
+    <code id="qrUrl" class="secreto" onclick="$('qrBox').classList.add('ver')"></code>
+    <div id="qrPin" hidden>🔒 PIN para el móvil: <b class="secreto" id="qrPinN"></b></div>
+    <div class="sub" style="white-space:normal">Escanéalo con la cámara de Android. El móvil tiene que estar en la <b>misma WiFi</b> que este PC.</div>
+    <button style="margin-top:12px" onclick="$('qrBox').classList.remove('show')">Cerrar</button>
+  </div>
+</div>
+
+<script src="/lib/hls.min.js"></script>
+<script src="/lib/mpegts/mpegts.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt = n => n == null ? '–' : n.toLocaleString('es');
+const hhmm = t => new Date(t).toLocaleTimeString('es', { hour:'2-digit', minute:'2-digit' });
+const isMobile = () => matchMedia('(max-width:800px)').matches;
+let nMsgs = 0, nGifts = 0, unseen = 0, currentTab = 'chat';
+
+// preferencias guardadas en este dispositivo
+['fTT','fKK','fTW','fYT','fSys','fVib'].forEach(id => { const v = localStorage.getItem(id); if (v != null) $(id).checked = v === '1'; });
+
+function connect() {
+  fetch('/api/connect', { method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ tiktok:$('tiktok').value, kick:$('kick').value, twitch:$('twitch').value, youtube:$('youtube').value, kickChatroomId:$('kickChatroomId').value }) });
+  $('cfg').classList.remove('open');
+}
+
+async function showQr() {
+  const r = await (await fetch('/api/mobile')).json();
+  $('qrImg').innerHTML = r.qr || '<div class="sub">No encontré la red WiFi de este PC.</div>';
+  $('qrUrl').textContent = r.url || '';
+  // el PIN solo se ve desde el PC (en el móvil ya lo pusiste)
+  const p = await fetch('/api/pin').then(x => x.json()).catch(() => ({}));
+  $('qrPin').hidden = !p.pin; $('qrPinN').textContent = p.pin || '';
+  $('qrBox').classList.remove('ver'); $('qrBox').classList.add('show');
+}
+
+function tab(name) {
+  currentTab = name;
+  for (const [t, s, n] of [['tabChat','secChat','chat'], ['tabGifts','secGifts','gifts'], ['tabStreams','secStreams','streams']]) {
+    $(t).classList.toggle('on', name === n); $(s).classList.toggle('on', name === n);
+  }
+  if (name === 'gifts') { unseen = 0; $('badge').hidden = true; }
+  if (name !== 'streams') { const box = $(name); box.scrollTop = box.scrollHeight; }
+  updatePlayers();
+}
+
+// ================= DIRECTOS Y CALIDAD =================
+let streamsOpenDesktop = localStorage.getItem('streams') === '1', lastState = null;
+const players = { TT: { key: null }, KK: { key: null } };
+function toggleStreams() {
+  streamsOpenDesktop = !streamsOpenDesktop; localStorage.setItem('streams', streamsOpenDesktop ? '1' : '0');
+  updatePlayers();
+}
+// los vídeos solo se cargan cuando se ven, para no gastar datos
+const streamsVisible = () => isMobile() ? currentTab === 'streams' : streamsOpenDesktop;
+
+function verdict(q, platform) {
+  if (!q) return '';
+  const [w, h] = (q.resolution || '0x0').split('x').map(Number), short = Math.min(w, h), mbps = q.kbps / 1000;
+  const fps = q.fps ? ` a ${q.fps} fps` : '';
+  const what = `${short}p${fps}, ${mbps.toFixed(1)} Mbps`;
+  if (platform === 'TT') // TikTok re-codifica: esto es lo mejor que ofrece al público
+    return short >= 720 ? `✅ El público lo ve como máximo en ${what}.` : `⚠️ El público lo ve como máximo en ${what}. Sube la resolución o el bitrate en tu app/OBS.`;
+  if (short >= 1080 && mbps >= 6) return `✅ Excelente: envías ${what}.`;
+  if (short >= 720 && mbps >= 3) return `✅ Buena: envías ${what}.`;
+  return `⚠️ Calidad baja: envías ${what}. Sube la resolución o el bitrate en OBS.`;
+}
+function renderQualities(id, s) {
+  const qs = s?.qualities || [];
+  $('q' + id).innerHTML = qs.map((q, i) => `<span class="chip ${i === 0 ? 'src' : ''}" title="${esc(q.codec || '')}">${esc(q.name)} · ${esc(q.resolution)}${q.fps ? ' · ' + q.fps + ' fps' : ''} · ${(q.kbps / 1000).toFixed(1)} Mbps</span>`).join('');
+  $('vd' + id).innerHTML = qs.length ? verdict(qs[0], id) : '';
+}
+
+// ---------- reproductor (igual para TikTok y Kick) ----------
+function stopPlayer(id) {
+  const p = players[id];
+  if (p.hls) { p.hls.destroy(); p.hls = null; }
+  if (p.mp) { try { p.mp.destroy(); } catch {} p.mp = null; }
+  if (p.src) { try { p.src.disconnect(); } catch {} p.src = null; }
+  clearInterval(p.timer); p.key = null; p.video = null; $('ls' + id).textContent = '';
+  const box = $('p' + id); box.style.aspectRatio = ''; box.classList.remove('portrait');
+}
+const streamKey = st => st && (st.hls || st.flv) || '';
+// mode: 'hls' (lo normal) o 'flv' (TikTok cuando no ofrece HLS, típico de directos desde el móvil)
+function startPlayer(id, st, mode) {
+  mode = mode || (st.hls ? 'hls' : 'flv');
+  const url = mode === 'hls' ? st.hls : st.flv;
+  stopPlayer(id); const p = players[id]; p.key = streamKey(st); p.mode = mode;
+  const box = $('p' + id); box.innerHTML = '';
+  const v = document.createElement('video');
+  Object.assign(v, { muted: true, autoplay: true, playsInline: true }); v.title = 'Doble clic: pantalla completa';
+  v.ondblclick = () => v.requestFullscreen?.();
+  // el recuadro toma la forma del directo (vertical u horizontal)
+  const fit = () => { if (!v.videoWidth) return; box.style.aspectRatio = `${v.videoWidth} / ${v.videoHeight}`; box.classList.toggle('portrait', v.videoHeight > v.videoWidth); };
+  v.addEventListener('loadedmetadata', fit); v.addEventListener('resize', fit);
+  box.appendChild(v); p.video = v;
+  const fail = () => {
+    if (mode === 'hls' && st.flv) return startPlayer(id, st, 'flv'); // HLS falla → probamos FLV
+    stopPlayer(id); p.key = streamKey(st);
+    if (st.embed) { // Kick: si el proxy falla, al menos el reproductor oficial (sin medidor de audio)
+      box.innerHTML = `<iframe src="${esc(st.embed)}" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
+      $('ls' + id).textContent = 'reproductor oficial (sin medidor de audio)';
+    } else { box.textContent = 'No se pudo cargar el vídeo de este directo'; $('ls' + id).textContent = '⚠️'; }
+  };
+  if (mode === 'flv') {
+    if (!(window.mpegts && mpegts.getFeatureList().mseLivePlayback)) return fail();
+    const mp = mpegts.createPlayer({ type: 'flv', isLive: true, url }, { enableWorker: true, liveBufferLatencyChasing: true, liveBufferLatencyMaxLatency: 6, liveBufferLatencyMinRemain: 1.5, lazyLoad: false });
+    p.mp = mp;
+    mp.on(mpegts.Events.ERROR, fail);
+    mp.attachMediaElement(v); mp.load();
+  } else if (window.Hls && Hls.isSupported()) {
+    const h = new Hls({ liveSyncDurationCount: 2, enableWebVTT: false }); p.hls = h;
+    h.on(Hls.Events.ERROR, (_, e) => { if (e.fatal) fail(); });
+    // empezar en la mejor calidad (la que queremos revisar); si no da el ancho de banda, bajará sola
+    h.on(Hls.Events.MANIFEST_PARSED, () => { const best = h.levels.reduce((b, l, i) => l.bitrate > h.levels[b].bitrate ? i : b, 0); h.startLevel = best; h.nextLevel = best; });
+    h.loadSource(url); h.attachMedia(v);
+  } else { v.src = url; v.onerror = fail; } // HLS nativo
+  v.play().catch(() => {});
+  if (actx) connectAudio(id); // si el audio ya está activado, el nuevo vídeo entra en el medidor
+  // medición en vivo de lo que realmente se está viendo
+  p.timer = setInterval(() => {
+    if (!v.videoWidth) return;
+    const pq = v.getVideoPlaybackQuality ? v.getVideoPlaybackQuality() : null;
+    const lat = p.hls?.latency ?? (v.buffered.length ? v.buffered.end(v.buffered.length - 1) - v.currentTime : null);
+    $('ls' + id).textContent = `▶ ${v.videoWidth}x${v.videoHeight}` + (p.mode === 'flv' ? ' (FLV)' : '') + (pq ? ` · ${pq.droppedVideoFrames} perdidos` : '') + (lat != null && p.hls ? ` · retraso ${lat.toFixed(0)} s` : lat != null ? ` · búfer ${lat.toFixed(1)} s` : '');
+  }, 2000);
+}
+function updatePlayers() {
+  $('main').classList.toggle('withStreams', !isMobile() && streamsOpenDesktop);
+  $('btnStreams').classList.toggle('on', streamsOpenDesktop);
+  const s = lastState, show = streamsVisible();
+  if (!s) return;
+  for (const [id, plat, label] of [['TT', s.tiktok, s.tiktok.user ? ' @' + s.tiktok.user : ' TikTok'], ['KK', s.kick, ' ' + (s.kick.user || 'Kick')]]) {
+    const st = plat.stream;
+    $('st' + id).textContent = label;
+    renderQualities(id, st);
+    const key = streamKey(st);
+    if (show && key) { if (players[id].key !== key) startPlayer(id, st); }
+    else { stopPlayer(id); $('p' + id).textContent = key ? 'Vídeo en pausa (abre esta vista para verlo)' : `${id === 'TT' ? 'TikTok' : 'Kick'} no está en vivo`; }
+  }
+}
+addEventListener('resize', () => updatePlayers());
+['TT','KK'].forEach(id => $('av' + id).value = (localStorage.getItem('vol' + id) ?? 0.8));
+
+// ---------- audio: escuchar + medidor de nivel ----------
+let actx = null, listening = null;
+const vol = { TT: Number(localStorage.getItem('volTT') ?? 0.8), KK: Number(localStorage.getItem('volKK') ?? 0.8) };
+// el navegador no deja procesar audio hasta que tocas la página: lo activamos en el primer toque
+function enableAudio() {
+  if (!actx) {
+    actx = new (window.AudioContext || window.webkitAudioContext)();
+    for (const id of ['TT', 'KK']) {
+      const p = players[id];
+      p.gain = actx.createGain(); p.gain.gain.value = 0; p.gain.connect(actx.destination);
+      p.split = actx.createChannelSplitter(2);
+      p.an = [actx.createAnalyser(), actx.createAnalyser()];
+      p.an.forEach((a, i) => { a.fftSize = 2048; p.split.connect(a, i); });
+      p.meter = { peak: [-90, -90], hold: [-90, -90], clipT: 0, lowT: 0, silentT: 0, imbT: 0, rms: -90, recent: -90 };
+      connectAudio(id);
+    }
+    requestAnimationFrame(meterLoop);
+  }
+  if (actx.state === 'suspended') actx.resume();
+}
+function connectAudio(id) {
+  const p = players[id];
+  if (!actx || !p.video || p.src) return;
+  try {
+    p.src = actx.createMediaElementSource(p.video);
+    p.src.connect(p.gain); p.src.connect(p.split);
+    p.video.muted = false; // ahora el volumen lo controla el panel
+  } catch (e) { console.warn('audio', e); }
+}
+document.addEventListener('pointerdown', enableAudio);
+
+function toggleListen(id) {
+  enableAudio();
+  listening = listening === id ? null : id; // solo uno a la vez: los dos directos son el mismo audio con distinto retraso
+  applyGains();
+}
+function applyGains() {
+  for (const id of ['TT', 'KK']) {
+    const p = players[id], on = listening === id;
+    if (p.gain) p.gain.gain.setTargetAtTime(on ? vol[id] : 0, actx.currentTime, 0.05);
+    $('ab' + id).textContent = on ? '🔊 Escuchando' : '🎧 Escuchar';
+    $('ab' + id).classList.toggle('on', on);
+  }
+}
+function setVol(id, v) { vol[id] = Number(v); localStorage.setItem('vol' + id, v); applyGains(); }
+
+const buf = new Float32Array(2048);
+function chanLevel(a) {
+  a.getFloatTimeDomainData(buf);
+  let peak = 0, sum = 0;
+  for (let i = 0; i < buf.length; i++) { const x = Math.abs(buf[i]); if (x > peak) peak = x; sum += x * x; }
+  const db = v => v > 0 ? 20 * Math.log10(v) : -90;
+  return { peak: db(peak), rms: db(Math.sqrt(sum / buf.length)) };
+}
+let lastT = performance.now();
+function meterLoop(t) {
+  const dt = (t - lastT) / 1000; lastT = t;
+  for (const id of ['TT', 'KK']) {
+    const p = players[id], m = p.meter, el = $('mt' + id);
+    if (!p.src || !p.video || p.video.paused) { el.querySelector('.mtxt').textContent = p.video ? 'esperando audio…' : '—'; continue; }
+    const L = chanLevel(p.an[0]), R = chanLevel(p.an[1]);
+    [L, R].forEach((c, i) => { m.peak[i] = Math.max(c.peak, m.peak[i] - 30 * dt); if (c.peak > m.hold[i]) m.hold[i] = c.peak; else m.hold[i] -= 6 * dt; });
+    m.rms = m.rms * 0.9 + Math.max(L.rms, R.rms) * 0.1;
+    const top = Math.max(L.peak, R.peak);
+    // diagnósticos con un poco de memoria para no parpadear
+    m.clipT = top > -1 ? 3 : Math.max(0, m.clipT - dt);
+    m.silentT = top < -60 ? m.silentT + dt : 0;
+    m.recent = Math.max(top, m.recent - 2 * dt); // pico reciente que baja despacio: las pausas al hablar no cuentan
+    m.lowT = m.recent < -24 && top > -60 ? m.lowT + dt : 0;
+    m.imbT = Math.abs(L.rms - R.rms) > 12 && top > -50 ? m.imbT + dt : 0;
+    ['L', 'R'].forEach((ch, i) => {
+      const pct = x => Math.max(0, Math.min(100, (x + 60) / 60 * 100)); // escala de -60 a 0 dB
+      el.querySelector('.b' + ch).style.width = (100 - pct(m.peak[i])) + '%'; // tapa lo que está por encima del nivel
+      el.querySelector('.h' + ch).style.left = pct(m.hold[i]) + '%';
+    });
+    let msg, cls;
+    if (m.silentT > 4) { msg = '🔇 Sin sonido: ¿micro o audio del escritorio silenciado en OBS?'; cls = 'bad'; }
+    else if (m.clipT > 0) { msg = '🔴 Satura (llega a 0 dB): baja la ganancia del micro o del audio en OBS'; cls = 'bad'; }
+    else if (m.lowT > 4) { msg = '🔈 Muy bajo: sube el volumen del micro o del audio en OBS'; cls = 'warn'; }
+    else if (m.imbT > 4) { msg = '⚠️ Suena casi solo por un lado (micro en mono): activa «Mono» en OBS'; cls = 'warn'; }
+    else { msg = '✅ Nivel correcto'; cls = 'ok'; }
+    const t = el.querySelector('.mtxt'); t.textContent = `${top.toFixed(0)} dB · ${msg}`; t.className = 'mtxt ' + cls;
+  }
+  requestAnimationFrame(meterLoop);
+}
+
+// ================= EMOJIS DE TIKTOK =================
+// TikTok manda sus emojis "secretos" como [nombre]; los pasamos a su emoji equivalente
+const TT_EMOJI = { smile:'🙂', happy:'😊', angry:'😠', cry:'😭', embarrassed:'😳', surprised:'😮', wronged:'🥺', shout:'😤', flushed:'😳', yummy:'😋', complacent:'😌', drool:'🤤', scream:'😱', weep:'😢', speechless:'😶', funnyface:'🤪', laughwithtears:'😂', wicked:'😈', facewithrollingeyes:'🙄', sulk:'😒', thinking:'🤔', lovely:'🥰', greedy:'🤑', wow:'😯', joyful:'😁', hehe:'😆', slap:'👋', tears:'🥲', stun:'😵', cute:'🥹', blink:'😉', disdain:'😏', astonish:'😲', rage:'🤬', cool:'😎', excited:'🤩', proud:'😤', smileface:'😃', evil:'👿', angel:'😇', laugh:'😄', pride:'🏳️‍🌈', nap:'😴', loveface:'😍', awkward:'😬', shock:'😨', heart:'❤️', like:'👍', thumbsup:'👍', ok:'👌', clap:'👏', rose:'🌹', fire:'🔥', gift:'🎁', kiss:'😘', sad:'😢', love:'😍', party:'🥳' };
+const TT_GUESS = [[/think/,'🤔'],[/laugh|lol|haha/,'😂'],[/cry|tear|sob/,'😭'],[/love|heart/,'❤️'],[/angry|mad|rage/,'😠'],[/cool/,'😎'],[/wow|shock|omg/,'😮'],[/sad/,'😢'],[/happy|smile|joy/,'😊'],[/fire/,'🔥'],[/clap/,'👏'],[/kiss/,'😘'],[/sleep|nap/,'😴']];
+function ttEmoji(name) {
+  const n = name.toLowerCase();
+  if (TT_EMOJI[n]) return TT_EMOJI[n];
+  for (const [re, e] of TT_GUESS) if (re.test(n)) return e;
+  return null;
+}
+function renderTikTokText(e) {
+  // primero las imágenes de emotes, en su posición dentro del texto
+  const chars = Array.from(e.text || ''), byIndex = {};
+  (e.emotes || []).forEach(x => (byIndex[x.index] = byIndex[x.index] || []).push(x.url));
+  let out = '';
+  for (let i = 0; i <= chars.length; i++) {
+    (byIndex[i] || []).forEach(u => out += `<img class="emo" src="${esc(u)}" alt="">`);
+    if (i < chars.length) out += esc(chars[i]);
+  }
+  // luego los [nombre]
+  return out.replace(/\[([a-zA-Z0-9_]+)\]/g, (m, name) => { const em = ttEmoji(name); return em ? `<span title="${name}">${em}</span>` : `<span class="temo">${name}</span>`; });
+}
+
+function renderState(s) {
+  const t = s.tiktok, k = s.kick;
+  // solo tocamos los reproductores si cambió algo del vídeo (el estado llega muy a menudo por los likes)
+  const sig = JSON.stringify([t.stream, k.stream, t.user, k.user]);
+  if (sig !== lastState?.sig) { lastState = { ...s, sig }; updatePlayers(); } else lastState = { ...s, sig };
+  $('fDemo').checked = !!s.demo;
+  document.querySelector('header h1').textContent = s.demo ? '🧪 Panel (modo prueba)' : '🎥 Panel Multistream';
+  $('vTT').textContent = fmt(t.viewers); $('vKK').textContent = fmt(k.viewers);
+  $('nTT').textContent = t.user ? '@'+t.user : ''; $('nKK').textContent = k.user || '';
+  $('sTT').textContent = t.status; $('sKK').textContent = k.status;
+  $('dTT').classList.toggle('live', t.status === 'en vivo'); $('dKK').classList.toggle('live', k.status === 'en vivo');
+  $('xTT').textContent = `❤️ ${fmt(t.likes)} · 💎 ${fmt(t.diamonds)}`;
+  $('xKK').textContent = `⭐ ${fmt(k.subs)} subs · 🟩 ${fmt(k.kicks)}`;
+  const w = s.twitch || {};
+  $('vTW').textContent = fmt(w.viewers); $('nTW').textContent = w.user || ''; $('sTW').textContent = w.status || '';
+  $('dTW').classList.toggle('live', w.status === 'en vivo');
+  $('xTW').textContent = `⭐ ${fmt(w.subs || 0)} subs · 💜 ${fmt(w.bits || 0)} bits`;
+  const y = s.youtube || {};
+  $('vYT').textContent = fmt(y.viewers); $('nYT').textContent = y.user || ''; $('sYT').textContent = y.status || '';
+  $('dYT').classList.toggle('live', y.status === 'en vivo');
+  $('xYT').textContent = `⭐ ${fmt(y.miembros || 0)} miembros · 💲 ${fmt(y.superchats || 0)} pts`;
+  const vs = [t.viewers, k.viewers, w.viewers, y.viewers].filter(v => v != null);
+  $('vTotal').textContent = vs.length ? fmt(vs.reduce((a,b)=>a+b,0)) : '–';
+  $('vTotalSub').textContent = k.viewers == null && k.user ? 'Kick sin dato de espectadores' : '';
+  $('xDon').textContent = `💎 ${fmt(t.diamonds)} · 🟩 ${fmt(k.kicks)} kicks · 💜 ${fmt(w.bits || 0)} bits · 💲 ${fmt(y.superchats || 0)} super chats · ⭐ ${fmt(k.subs + (w.subs || 0) + (y.miembros || 0))} subs`;
+}
+
+function visible(e) {
+  if (e.platform === 'tiktok' && !$('fTT').checked) return false;
+  if (e.platform === 'kick' && !$('fKK').checked) return false;
+  if (e.platform === 'twitch' && !$('fTW').checked) return false;
+  if (e.platform === 'youtube' && !$('fYT').checked) return false;
+  if (e.kind === 'system' && !$('fSys').checked) return false;
+  return true;
+}
+
+function addTo(list, html, cls, e) {
+  const box = $(list);
+  const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+  const div = document.createElement('div');
+  div.className = cls; div.dataset.p = e.platform; div.dataset.k = e.kind;
+  div.style.display = visible(e) ? '' : 'none';
+  div.innerHTML = html;
+  box.appendChild(div);
+  while (box.children.length > 400) box.firstChild.remove();
+  if (atBottom) box.scrollTop = box.scrollHeight;
+}
+
+let toastTimer;
+function toast(html) {
+  $('toast').innerHTML = html; $('toast').classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.remove('show'), 5000);
+}
+
+function renderEvent(e, live) {
+  const tag = `<span class="tag ${e.platform}">${({ tiktok: 'TT', kick: 'KICK', twitch: 'TW', youtube: 'YT', system: 'APP' })[e.platform] || 'KICK'}</span>`;
+  const time = `<span class="time">${hhmm(e.time)}</span>`;
+  if (e.kind === 'gift') {
+    nGifts++; $('vDon').textContent = fmt(nGifts);
+    const html = `${e.amount ? `<span class="amt">${esc(e.amount)}</span>` : ''}${time}${tag}<span class="user">${esc(e.user)}</span>${esc(e.text)}`;
+    addTo('gifts', html, 'gift', e);
+    addTo('chat', html, 'msg gift', e);
+    if (live && visible(e)) {
+      if (isMobile() && currentTab !== 'gifts') { unseen++; $('badge').textContent = unseen; $('badge').hidden = false; }
+      if (isMobile()) toast(`🎁 ${tag}<b>${esc(e.user)}</b> ${esc(e.text)} ${e.amount ? `<b style="color:var(--gold)">${esc(e.amount)}</b>` : ''}`);
+      if ($('fVib').checked && navigator.vibrate) navigator.vibrate([120, 60, 120]);
+    }
+    return;
+  }
+  if (e.kind === 'system') return addTo('chat', `${time}${tag}${esc(e.text)}`, 'msg system', e);
+  const color = e.color ? ` style="color:${esc(e.color)}"` : (e.platform === 'tiktok' ? ' style="color:#ff8fb1"' : '');
+  if (e.kind === 'chat') $('cnt').textContent = `${++nMsgs} mensajes`;
+  let text = e.platform === 'tiktok' || e.platform === 'twitch' ? renderTikTokText(e) : esc(e.text);
+  if (e.platform === 'kick') text = text.replace(/\[emote:(\d+):([^\]]*)\]/g, (_, id, name) =>
+    `<img src="https://files.kick.com/emotes/${id}/fullsize" alt="${name}" title="${name}" style="height:22px;vertical-align:middle">`);
+  addTo('chat', `${time}${tag}<span class="user"${color}>${esc(e.user)}:</span>${text}`, 'msg ' + e.kind, e);
+}
+
+['fTT','fKK','fTW','fYT','fSys','fVib'].forEach(id => $(id).onchange = () => {
+  localStorage.setItem(id, $(id).checked ? '1' : '0');
+  document.querySelectorAll('.list > div').forEach(d => d.style.display = visible({ platform:d.dataset.p, kind:d.dataset.k }) ? '' : 'none');
+});
+
+function open() {
+  const ws = new WebSocket(`ws://${location.host}`);
+  ws.onmessage = m => {
+    const d = JSON.parse(m.data);
+    if (d.type === 'init') {
+      ['tiktok','kick','twitch','youtube','kickChatroomId'].forEach(k => $(k).value = d.config[k] || '');
+      if (!d.config.tiktok && !d.config.kick && !d.config.twitch && !d.config.youtube) $('cfg').classList.add('open');
+      // historial reciente para que el móvil no empiece vacío
+      $('chat').innerHTML = ''; $('gifts').innerHTML = ''; nMsgs = 0; nGifts = 0;
+      (d.history || []).forEach(e => renderEvent(e, false));
+      renderState(d.state);
+      tab(currentTab);
+    }
+    if (d.type === 'state') renderState(d.state);
+    if (d.type === 'event') renderEvent(d.event, true);
+  };
+  ws.onclose = () => setTimeout(open, 2000);
+}
+open();
+</script>
+</body>
+</html>

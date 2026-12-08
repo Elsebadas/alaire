@@ -1,0 +1,7 @@
+Aquí se guardan tus sonidos para las alertas.
+
+La forma fácil: en la página 🎨 Overlays del panel, sección Alertas, pulsa «Subir mi sonido».
+Después elige el sonido en la lista del aviso que quieras (donación, donación grande, suscripción,
+seguidor, host o canje). Formatos: mp3, wav, ogg, m4a o webm, hasta 15 MB.
+
+También puedes copiar los archivos a esta carpeta a mano; salen en las listas al recargar la página.
