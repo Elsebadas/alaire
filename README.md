@@ -63,6 +63,11 @@ Entra en **[Descargas](https://github.com/Elsebadas/alaire/releases/latest)** y 
 
 - **Windows**: si sale «Windows protegió su PC», pulsa **Más información → Ejecutar de todas formas**.
 - **Mac**: abre el zip y arrastra AlAire a **Aplicaciones**. Si dice que no puede comprobar el desarrollador: **Ajustes del Sistema → Privacidad y seguridad → Abrir igualmente**.
+  Si dice que **«AlAire está dañado»**, abre la app **Terminal**, pega esto y pulsa Enter (quita la marca de «descargado de internet»; no hace falta contraseña):
+
+  ```
+  xattr -cr /Applications/AlAire.app
+  ```
 
 ## Empezar en 1 minuto
 
