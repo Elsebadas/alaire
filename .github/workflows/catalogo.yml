@@ -28,3 +28,14 @@ jobs:
           gh release view catalogo --repo "$DESTINO" >/dev/null 2>&1 || \
             gh release create catalogo --repo "$DESTINO" --prerelease --title "Catálogo de módulos" --notes "Lo que sale en Módulos dentro de AlAire. No lo borres."
           gh release upload catalogo catalogo/catalogo.json catalogo/paquetes/* catalogo/vistas/* --repo "$DESTINO" --clobber
+      - name: Borrar lo que ya no está en el catálogo (versiones viejas, módulos renombrados)
+        env:
+          GH_TOKEN: ${{ secrets.TOKEN_DESCARGAS || github.token }}
+          DESTINO: ${{ vars.REPO_DESCARGAS || github.repository }}
+        run: |
+          (echo catalogo.json; ls catalogo/paquetes; ls catalogo/vistas) > actuales.txt
+          gh release view catalogo --repo "$DESTINO" --json assets -q '.assets[].name' | while read -r a; do
+            if ! grep -qxF "$a" actuales.txt; then
+              echo "Borrando $a"; gh release delete-asset catalogo "$a" --repo "$DESTINO" -y
+            fi
+          done
