@@ -15,3 +15,7 @@ html.d-glitch .timer { background: var(--g3); opacity: 1; }
 html.d-glitch .pic, html.d-glitch .ico, html.d-glitch .cover { border-radius: 0 !important; }
 html.d-glitch .np .bar div { background: var(--g1); } html.d-glitch .np .label, html.d-glitch .np .eq { color: var(--g3); }
 html.d-glitch .pedir b { border-radius: 0; background: var(--g2); color: #fff; }
+
+/* ===== ESTUDIO: lo escribe AlAire al guardar (no lo cambies a mano: se reescribe) ===== */
+html.d-glitch { --c1: #d4a74a; --accent: #d4a74a; --c2: #f3e2b5; --bg: 21 18 16; --ink: #f3e2b5; --ink-2: color-mix(in srgb, #f3e2b5 68%, transparent); --ink-3: color-mix(in srgb, #f3e2b5 45%, transparent); }
+/* ===== FIN ESTUDIO ===== */

@@ -1,3 +1,29 @@
-{ "id": "glitch", "nombre": "Glitch", "tipo": "tema", "version": "1.0.0", "autor": "AlAire", "premium": false,
-  "descripcion": "Estética hacker: letra monoespaciada, texto con desfase de color RGB y líneas de escáner.",
-  "fondo": "repeating-linear-gradient(0deg,rgba(0,240,255,.08) 0 2px,transparent 2px 4px),linear-gradient(135deg,#05060a,#101626)" }
+{
+ "id": "glitch",
+ "nombre": "Glitch",
+ "tipo": "tema",
+ "version": "1.0.1",
+ "autor": "AlAire",
+ "premium": false,
+ "descripcion": "Estética hacker: letra monoespaciada, texto con desfase de color RGB y líneas de escáner.",
+ "fondo": "linear-gradient(135deg,#151210,#d4a74a)",
+ "estudio": {
+  "base": "propio",
+  "c1": "#d4a74a",
+  "c2": "#f3e2b5",
+  "cfondo": "#151210",
+  "ctexto": "#f3e2b5",
+  "esquinas": null,
+  "brillo": 0,
+  "fuente": "",
+  "fuentet": "",
+  "textos": {
+   "follow": "",
+   "sub": "",
+   "subs": "",
+   "gift": "",
+   "raid": "",
+   "canje": ""
+  }
+ }
+}

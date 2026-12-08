@@ -15,7 +15,7 @@ const Marca = (() => {
     actual = 'clasico';
     if (FIJOS.includes(d)) { H.classList.add('d-' + d); css('/overlay/fuentes/fuentes.css'); actual = d; }
     // temas descargados como módulo (AlAire): /overlay/mod/<id>/tema.css
-    else if (/^[a-z0-9][a-z0-9-]{1,40}$/.test(d) && d !== 'clasico') { H.classList.add('d-' + d); css('/overlay/fuentes/fuentes.css'); css(param('pqvista', '0') === '1' ? `/overlay/paquete-vista/${d}/tema.css` : param('muestra', '0') === '1' ? `/overlay/muestra/${d}/tema.css` : `/overlay/mod/${d}/tema.css`); actual = d; } // muestra: vista previa antes de instalar
+    else if (/^[a-z0-9][a-z0-9-]{1,40}$/.test(d) && d !== 'clasico') { H.classList.add('d-' + d); css('/overlay/fuentes/fuentes.css'); css(param('estudio', '0') === '1' ? `/overlay/estudio-vista/${d}/tema.css` : param('pqvista', '0') === '1' ? `/overlay/paquete-vista/${d}/tema.css` : param('muestra', '0') === '1' ? `/overlay/muestra/${d}/tema.css` : `/overlay/mod/${d}/tema.css`); actual = d; } // muestra: vista previa antes de instalar
     colores(ultimos); // los colores propios van con el tema que haya
   }
   const info = id => {
@@ -40,7 +40,17 @@ const Marca = (() => {
     if (fo) st.setProperty('--bg', [1, 3, 5].map(i => parseInt(fo.slice(i, i + 2), 16)).join(' '));
     if (tx) { st.setProperty('--ink', tx); st.setProperty('--ink-2', `color-mix(in srgb, ${tx} 68%, transparent)`); st.setProperty('--ink-3', `color-mix(in srgb, ${tx} 45%, transparent)`); }
   }
-  return { tema, fuente, colores, actual: () => actual };
+  // textos que puede cambiar el tema (los pone el Estudio: --t-follow: "¡Bienvenido!")
+  function txt(clave, def) {
+    const v = getComputedStyle(H).getPropertyValue('--t-' + clave).trim().replace(/^["']|["']$/g, '');
+    return v || def;
+  }
+  // Estudio: la vista previa pide volver a leer el tema sin recargar la página
+  if (param('estudio', '0') === '1') addEventListener('message', ev => {
+    if (ev.data !== 'estudio-recargar') return;
+    document.querySelectorAll('link[href*="/overlay/estudio-vista/"]').forEach(l => { const n = l.cloneNode(); n.href = l.href.split('?')[0] + '?t=' + Date.now(); n.onload = () => l.remove(); l.after(n); });
+  });
+  return { tema, fuente, colores, txt, actual: () => actual };
 })();
 
 // ---------- personalización por parámetros del enlace ----------

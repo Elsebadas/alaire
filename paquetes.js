@@ -141,18 +141,22 @@ module.exports = function paquetes({ app, DATA_DIR, MODULOS, DIRECTO, esEstePC }
   }
   const subir = v => { const [a, b, c] = v.split('.').map(Number); return `${a}.${b}.${c + 1}`; };
   // guarda el .zip en la carpeta de paquetes (cada exportación sube la versión: el cliente ve que es nueva)
-  app.post('/api/paquetes/:id/exportar', (req, res) => {
-    const p = proyecto(req, res); if (!p) return;
+  function exportar(id, nueva = true) {
+    const p = leer(id); if (!p) throw new Error('Ese paquete no existe');
     const q = ED.limpiar(p);
     const hay = ED.contenidoDe(q);
-    if (!hay.tema && !hay.alertas && !hay.pantallas) return res.status(400).json({ error: 'El paquete está vacío: ponle un estilo, unas alertas o unas pantallas' });
-    if (req.body?.nueva !== false && p.exportado) q.version = subir(q.version);
-    const { buffer, faltan } = hacerZip(req.params.id, q);
+    if (!hay.tema && !hay.alertas && !hay.pantallas) throw new Error('El paquete está vacío: ponle un estilo, unas alertas o unas pantallas');
+    if (nueva !== false && p.exportado) q.version = subir(q.version);
+    const { buffer, faltan } = hacerZip(id, q);
     const dir = SALIDA(); fs.mkdirSync(dir, { recursive: true });
     const nombre = `${nombreArchivo(q.cliente ? q.cliente + ' - ' + q.nombre : q.nombre)} v${q.version}.zip`;
     fs.writeFileSync(path.join(dir, nombre), buffer);
-    guardar(req.params.id, { ...q, exportado: Date.now() });
-    res.json({ ok: true, archivo: path.join(dir, nombre), nombre, carpeta: dir, version: q.version, tamano: buffer.length, faltan });
+    guardar(id, { ...q, exportado: Date.now() });
+    return { ok: true, archivo: path.join(dir, nombre), nombre, carpeta: dir, version: q.version, tamano: buffer.length, faltan };
+  }
+  app.post('/api/paquetes/:id/exportar', (req, res) => {
+    if (!proyecto(req, res)) return;
+    try { res.json(exportar(req.params.id, req.body?.nueva)); } catch (e) { res.status(400).json({ error: e.message }); }
   });
   app.get('/api/paquetes/:id/descargar', (req, res) => {
     const p = proyecto(req, res); if (!p) return;
@@ -209,4 +213,15 @@ module.exports = function paquetes({ app, DATA_DIR, MODULOS, DIRECTO, esEstePC }
     } catch {}
     res.json({ ok: true });
   });
+  // para el Estudio: crea un paquete de cliente con un tema ya hecho (su CSS con «TEMA» y sus imágenes) y lo exporta
+  function crearDesdeTema({ nombre, cliente, css, imagenes }) {
+    const id = slug(cliente || nombre) + '-' + crypto.randomBytes(2).toString('hex');
+    const base = ED.porDefecto();
+    const p = ED.limpiar({ ...base, nombre: String(nombre || 'Paquete').slice(0, 60), cliente: String(cliente || '').slice(0, 60), autor: 'AlAire',
+      tema: { ...base.tema, incluir: true, base: 'propio', css } });
+    guardar(id, p);
+    for (const f of imagenes || []) fs.copyFileSync(f, path.join(archivos(id), path.basename(f)));
+    return id;
+  }
+  return { exportar, crearDesdeTema };
 };

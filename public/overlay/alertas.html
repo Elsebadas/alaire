@@ -181,9 +181,10 @@ const cargar = () => fetch('/api/alertas').then(r => r.json()).then(d => { D = A
 // tema y letra: los de las alertas (página Alertas) o, si no tienen, los del enlace (los de tus overlays)
 const COLORES_URL = { c1: param('c1', ''), c2: param('c2', ''), cfondo: param('cfondo', ''), ctexto: param('ctexto', '') };
 function estilo() {
-  Marca.tema(D.tema || param('diseno', 'clasico'));
+  Marca.tema(param('estudio', '0') === '1' ? param('diseno', 'clasico') : D.tema || param('diseno', 'clasico')); // en el Estudio manda el tema que estás editando
   Marca.colores(D.tema && D.tema !== param('diseno', 'clasico') ? {} : COLORES_URL); // tus colores son de tu tema de overlays
-  Marca.fuente(D.fuente || param('fuente', ''), D.fuentet || (D.fuente ? '' : param('fuentet', '')));
+  if (param('estudio', '0') === '1') Marca.fuente(param('fuente', ''), param('fuentet', '')); // en el Estudio, la letra del tema
+  else Marca.fuente(D.fuente || param('fuente', ''), D.fuentet || (D.fuente ? '' : param('fuentet', '')));
 }
 
 function rellenar(plantilla, e, datos) {
@@ -215,19 +216,20 @@ function describe(e) {
   if (e.kind === 'gift') {
     const g = giftInfo(e), sub = /sub|suscri|renov/i.test(g.kind);
     const meses = ((e.text || '').match(/\((\d+) mes/) || [])[1] || '';
-    return { label: `${platName(e.platform)} · ${g.kind}`,
+    const kt = g.kind === 'Subs regaladas' ? 'subs' : sub ? 'sub' : 'gift';
+    return { label: `${platName(e.platform)} · ${Marca.txt(kt, g.kind)}`,
       tipo: g.kind === 'Subs regaladas' ? 'subs' : sub ? 'sub' : (e.value || 0) >= D.grande ? 'big' : 'gift',
       datos: { regalo: g.what, cantidad: g.qty ? `${fmt(g.qty)}${g.unit ? ' ' + g.unit : ''}` : '', meses },
       line: g.qty && !/sub/.test(g.unit) ? `${esc(g.what)} · <b class="num">${fmt(g.qty)} ${g.unit}</b>` : `<b>${esc(g.what)}</b>`, message: g.message };
   }
-  if (e.type === 'host') return { label: `${platName(e.platform)} · ${e.platform === 'twitch' ? 'Raid' : 'Host'}`, glyph: 'host',
+  if (e.type === 'host') return { label: `${platName(e.platform)} · ${Marca.txt('raid', e.platform === 'twitch' ? 'Raid' : 'Host')}`, glyph: 'host',
     tipo: 'host', datos: { espectadores: fmt(e.viewers || 0) },
     line: `Te hostea con <b class="num">${fmt(e.viewers || 0)} espectadores</b>` };
-  if (e.type === 'reward') return { label: `${platName(e.platform)} · Canje`, glyph: 'reward',
+  if (e.type === 'reward') return { label: `${platName(e.platform)} · ${Marca.txt('canje', 'Canje')}`, glyph: 'reward',
     tipo: 'reward', datos: { recompensa: e.reward || '' },
     line: `Canjeó <b>${esc(e.reward || 'una recompensa')}</b>`, message: e.note };
   // seguidores (si llegan varios a la vez, se juntan en un solo aviso)
-  return { label: `${platName(e.platform)} · Nuevo seguidor`, glyph: 'follow', tipo: 'follow', grupo: !!e.extra, datos: {},
+  return { label: `${platName(e.platform)} · ${Marca.txt('follow', 'Nuevo seguidor')}`, glyph: 'follow', tipo: 'follow', grupo: !!e.extra, datos: {},
     line: e.extra ? `y <b>${e.extra} más</b> te empezaron a seguir` : 'Te empezó a seguir' };
 }
 

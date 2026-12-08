@@ -241,7 +241,9 @@ app.get('/overlay/portada-sistema', (req, res) => {
 // pedidos de música (!play) del chat de todas las plataformas → cola del reproductor, sin programas aparte
 const PEDIDOS = require('./pedidos')({ app, broadcast: (...a) => broadcast(...a), DATA_DIR, reproductor: SPOTIFY });
 // paquetes para clientes (escenas a medida que se mandan en un .zip): solo en la versión del dueño
-if (EDICION === 'mio') require('./paquetes')({ app, DATA_DIR, MODULOS, DIRECTO, esEstePC });
+const PAQUETES = EDICION === 'mio' ? require('./paquetes')({ app, DATA_DIR, MODULOS, DIRECTO, esEstePC }) : null;
+// Estudio (solo tu versión): editar los temas de catalogo-fuente/ sin tocar código y exportarlos para clientes
+if (EDICION === 'mio') require('./estudio')({ app, ROOT: __dirname, DATA_DIR, MODULOS, PAQUETES, broadcast: (...a) => broadcast(...a) });
 app.get('/api/edicion', (req, res) => res.json({ edicion: EDICION }));
 // actualizaciones: «Hay una versión nueva» → Actualizar (versión de clientes, desde GitHub Releases)
 require('./actualizar')({ app, DATA_DIR, EDICION, broadcast: (...a) => broadcast(...a), esEstePC });
