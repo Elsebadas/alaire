@@ -27,6 +27,7 @@
 - **Meta del directo** que suma lo que llega de todas las plataformas.
 - **Música**: el overlay enseña lo que suena en tu PC (Spotify gratis o Premium). Con Premium, el chat puede pedir canciones con `!play`.
 - **Encuestas, sorteos y partidas con viewers** que el chat usa escribiendo en el chat.
+- **Botonera en el móvil**: desde el celular cambias de pantalla, lanzas efectos y sonidos, y manejas la cola de partidas (quién juega, quién espera, subir o quitar gente).
 - **Módulos**: estilos (Digital, Pop, Noir, Táctico, Héroe, Sakura…), sonidos y overlays extra que se instalan con un clic.
 - **Actualizaciones automáticas**: cuando hay versión nueva te avisa y se instala sola.
 
@@ -39,6 +40,10 @@
 | Alertas | Módulos y estilos |
 |---|---|
 | ![Alertas](docs/capturas/alertas.png) | ![Módulos](docs/capturas/modulos.png) |
+
+**Botonera en el móvil**, con la cola de partidas:
+
+<img src="docs/capturas/botonera.png" alt="Botonera en el móvil con la cola de partidas" width="320">
 
 **Así se ve en el directo** (modo prueba):
 
