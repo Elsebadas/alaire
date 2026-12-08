@@ -1,6 +1,6 @@
 ## Novedades de la versión 0.2.0
 
-- **Nuevo nombre: AlAire** (antes Stream Launcher), con logo nuevo. Tus ajustes y overlays se quedan igual.
+- **AlAire**: chat, overlays, alertas y botonera para Kick, TikTok, Twitch y YouTube, todo en una sola app.
 - **Actualizaciones automáticas**: cuando haya una versión nueva te sale «✨ Versión nueva» abajo a la izquierda. Un clic y listo.
 - **«Ahora suena» con Spotify gratis**: el overlay de Música enseña la canción que suena en tu PC sin necesitar Premium.
 - **Más estilos en Módulos**: Digital, Pop, Táctico, Héroe y Noir se instalan gratis con su vista previa.
