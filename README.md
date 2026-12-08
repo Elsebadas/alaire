@@ -1,0 +1,75 @@
+<p align="center">
+  <img src="docs/logo.png" width="128" alt="Logo de AlAire">
+</p>
+
+<h1 align="center">AlAire</h1>
+
+<p align="center">
+  <b>La app gratis para streamers.</b> Overlays, alertas, multichat y bots para <b>Kick, TikTok, Twitch y YouTube</b>, todo en un solo sitio.
+</p>
+
+<p align="center">
+  <a href="https://github.com/Elsebadas/alaire/releases/latest"><b>⬇ Descargar para Windows y Mac</b></a>
+  &nbsp;·&nbsp;
+  <a href="https://ko-fi.com/sebadas">❤️ Apoyar el proyecto</a>
+</p>
+
+---
+
+![Overlays de AlAire](docs/capturas/overlays.png)
+
+## ¿Qué hace?
+
+- **Overlays «Todo en uno»**: pegas **un solo enlace** en OBS o en TikTok LIVE Studio y ya tienes meta del directo, top de donadores, top de likes, chat, alertas, música, redes sociales, encuestas, sorteos y más. Lo mueves y lo cambias desde la app, sin tocar OBS.
+- **Horizontal y vertical**: diseños para Kick/OBS (1920×1080) y para TikTok (1080×1920).
+- **Multichat**: el chat de todas tus plataformas junto, con regalos, subs y donaciones en una sola lista.
+- **Alertas** con sonido para regalos, subs, kicks, bits y donaciones.
+- **Meta del directo** que suma lo que llega de todas las plataformas.
+- **Música**: el overlay enseña lo que suena en tu PC (Spotify gratis o Premium). Con Premium, el chat puede pedir canciones con `!play`.
+- **Encuestas, sorteos y partidas con viewers** que el chat usa escribiendo en el chat.
+- **Módulos**: estilos (LCD, Pop, Noir, Táctico, Héroe, Sakura…), sonidos y overlays extra que se instalan con un clic.
+- **Actualizaciones automáticas**: cuando hay versión nueva te avisa y se instala sola.
+
+## Capturas
+
+| Inicio | Multichat |
+|---|---|
+| ![Inicio](docs/capturas/inicio.png) | ![Multichat](docs/capturas/multichat.png) |
+
+| Alertas | Módulos y estilos |
+|---|---|
+| ![Alertas](docs/capturas/alertas.png) | ![Módulos](docs/capturas/modulos.png) |
+
+**Así se ve en el directo** (modo prueba):
+
+![Overlays en el directo](docs/capturas/en-directo.png)
+
+## Descargar e instalar
+
+Entra en **[Descargas](https://github.com/Elsebadas/alaire/releases/latest)** y elige:
+
+| Tu equipo | Archivo |
+|---|---|
+| **Windows 10 y 11** | `AlAire.Setup.X.exe` |
+| **Mac con chip Apple** (M1, M2, M3, M4…) | el que termina en `mac-arm64.zip` |
+| **Mac con Intel** | el que termina en `mac-x64.zip` |
+
+**Avisos normales la primera vez** (la app aún no está firmada, que cuesta dinero cada año):
+
+- **Windows**: si sale «Windows protegió su PC», pulsa **Más información → Ejecutar de todas formas**.
+- **Mac**: abre el zip y arrastra AlAire a **Aplicaciones**. Si dice que no puede comprobar el desarrollador: **Ajustes del Sistema → Privacidad y seguridad → Abrir igualmente**.
+
+## Empezar en 1 minuto
+
+1. Abre AlAire y, en **Inicio**, escribe tus canales (TikTok, Kick, Twitch, YouTube) → **Conectar**.
+2. Copia el enlace **«Todo en uno»**.
+3. En OBS: **Fuentes → + → Navegador** → pega el enlace (1920 × 1080). En TikTok LIVE Studio usa el enlace vertical.
+4. Personaliza todo en **Overlays**. Para probar sin estar en directo, activa el **Modo prueba** en Ajustes.
+
+## ¿Quieres overlays hechos a tu medida?
+
+Con tu nombre, tus colores y tu estilo, listos para instalar con un clic. Escríbeme por **Discord: `Sebadas`**.
+
+## Apoya el proyecto
+
+AlAire es **gratis y sin anuncios**. Si te sirve, puedes invitarme un café en **[Ko-fi](https://ko-fi.com/sebadas)** ☕ y ayudarme a sacar más estilos y mejoras.

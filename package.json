@@ -51,6 +51,8 @@
       "!*.bat",
       "!*.command",
       "!LEEME*",
+      "!README.md",
+      "!docs/**",
       "!perfil-ventana/**",
       "!**/*.log",
       "!config.json",
