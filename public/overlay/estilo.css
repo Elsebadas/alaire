@@ -74,31 +74,31 @@ html.sinlogos .mark { display: none; }
 /* ?animar=0 quita las animaciones */
 html.quieto *, html.quieto *::before, html.quieto *::after { animation: none !important; transition: none !important; }
 
-/* ===================== DISEÑOS (?diseno=lcd | neon | pop) =====================
+/* ===================== DISEÑOS (?diseno=digital | neon | pop) =====================
    Cambian letra, colores y forma de todos los overlays. «Clásico» es lo de arriba. */
 
-/* ---------- Digital (id «lcd»): pantalla retro, letras de reloj digital, verde menta y naranja ---------- */
-html.d-lcd {
+/* ---------- Digital: pantalla retro, letras de reloj digital, verde menta y naranja ---------- */
+html.d-digital {
   --font: "Barlow", "Segoe UI", sans-serif; --font-display: "Barlow Condensed", "Bahnschrift", sans-serif;
   --bg: 18 17 21; --ink: #f4f4f6; --ink-2: rgba(244, 244, 246, .66); --ink-3: rgba(244, 244, 246, .45);
-  --hair: rgba(244, 244, 246, .09); --track: rgba(244, 244, 246, .1); --lcd: #98ffde; --lcd-2: #d5903f;
+  --hair: rgba(244, 244, 246, .09); --track: rgba(244, 244, 246, .1); --digital: #98ffde; --digital-2: #d5903f;
 }
-html.d-lcd.transparente { --ink-3: rgba(255, 255, 255, .78); --track: rgba(0, 0, 0, .5); }
-html.d-lcd .display, html.d-lcd .title, html.d-lcd .user, html.d-lcd .views .n, html.d-lcd .nums b, html.d-lcd .name, html.d-lcd .pts {
+html.d-digital.transparente { --ink-3: rgba(255, 255, 255, .78); --track: rgba(0, 0, 0, .5); }
+html.d-digital .display, html.d-digital .title, html.d-digital .user, html.d-digital .views .n, html.d-digital .nums b, html.d-digital .name, html.d-digital .pts {
   font-family: var(--font-display); font-weight: 800; font-style: italic; text-transform: uppercase; letter-spacing: .04em; }
-html.d-lcd .label { font-family: var(--font-display); font-weight: 700; letter-spacing: .16em; color: var(--lcd); }
-html.d-lcd:not(.transparente) .surface { border-radius: 0; border-left: 4px solid var(--pc, var(--lcd)); border-bottom: 2px solid var(--lcd);
+html.d-digital .label { font-family: var(--font-display); font-weight: 700; letter-spacing: .16em; color: var(--digital); }
+html.d-digital:not(.transparente) .surface { border-radius: 0; border-left: 4px solid var(--pc, var(--digital)); border-bottom: 2px solid var(--digital);
   clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%); padding-right: 30px; }
-html.d-lcd .bar { border-radius: 0; height: 10px; transform: skewX(-14deg); }
-html.d-lcd .bar .seg { border-radius: 0 !important; }
-html.d-lcd .label::before { border-radius: 0 !important; transform: rotate(45deg); background: var(--lcd) !important; }
-html.d-lcd .dot { border-radius: 0; transform: rotate(45deg); }
-html.d-lcd .timer { height: 3px; background: var(--lcd); opacity: 1; }
-html.d-lcd .pic, html.d-lcd .ico, html.d-lcd .cover, html.d-lcd .msg { border-radius: 0 !important; }
-html.d-lcd .what b, html.d-lcd .legend .pct, html.d-lcd .bar div#bar { color: var(--lcd); }
-html.d-lcd .np .bar div { background: var(--lcd); }
-html.d-lcd .np .label, html.d-lcd .np .eq { color: var(--lcd); }
-html.d-lcd .pedir b { border-radius: 0; background: var(--lcd); color: #0e0e11; }
+html.d-digital .bar { border-radius: 0; height: 10px; transform: skewX(-14deg); }
+html.d-digital .bar .seg { border-radius: 0 !important; }
+html.d-digital .label::before { border-radius: 0 !important; transform: rotate(45deg); background: var(--digital) !important; }
+html.d-digital .dot { border-radius: 0; transform: rotate(45deg); }
+html.d-digital .timer { height: 3px; background: var(--digital); opacity: 1; }
+html.d-digital .pic, html.d-digital .ico, html.d-digital .cover, html.d-digital .msg { border-radius: 0 !important; }
+html.d-digital .what b, html.d-digital .legend .pct, html.d-digital .bar div#bar { color: var(--digital); }
+html.d-digital .np .bar div { background: var(--digital); }
+html.d-digital .np .label, html.d-digital .np .eq { color: var(--digital); }
+html.d-digital .pedir b { border-radius: 0; background: var(--digital); color: #0e0e11; }
 
 /* ---------- NEÓN: cian y magenta con brillo ---------- */
 html.d-neon {
@@ -222,11 +222,11 @@ html.claro { --din-n-bg: rgba(16, 18, 22, .1); }
 html.acento { --din-1: var(--accent); }
 .op, .ruleta, .gente span { transition: box-shadow .3s; }
 
-html.d-lcd { --din-1: var(--lcd); --din-fill: color-mix(in srgb, var(--lcd) 30%, transparent); --din-gana: var(--lcd-2); --din-n-bg: var(--lcd); --din-n-ink: #0e0e11; }
-html.d-lcd .op, html.d-lcd .ruleta, html.d-lcd .gente span, html.d-lcd .como b, html.d-lcd .op .n { border-radius: 0 !important; }
-html.d-lcd .op { clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%); border-left: 3px solid var(--lcd); }
-html.d-lcd .op .t, html.d-lcd .op .p, html.d-lcd .rollo div, html.d-lcd .cuenta b { font-family: var(--font-display); font-style: italic; text-transform: uppercase; letter-spacing: .04em; }
-html.d-lcd .op .n { transform: skewX(-12deg); }
+html.d-digital { --din-1: var(--digital); --din-fill: color-mix(in srgb, var(--digital) 30%, transparent); --din-gana: var(--digital-2); --din-n-bg: var(--digital); --din-n-ink: #0e0e11; }
+html.d-digital .op, html.d-digital .ruleta, html.d-digital .gente span, html.d-digital .como b, html.d-digital .op .n { border-radius: 0 !important; }
+html.d-digital .op { clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%); border-left: 3px solid var(--digital); }
+html.d-digital .op .t, html.d-digital .op .p, html.d-digital .rollo div, html.d-digital .cuenta b { font-family: var(--font-display); font-style: italic; text-transform: uppercase; letter-spacing: .04em; }
+html.d-digital .op .n { transform: skewX(-12deg); }
 
 html.d-neon { --din-1: var(--n1); --din-fill: linear-gradient(90deg, rgba(34, 228, 255, .45), rgba(255, 43, 214, .45)); --din-gana: var(--n2); --din-n-bg: transparent; --din-n-ink: var(--n1); }
 html.d-neon .op { box-shadow: inset 0 0 0 1px rgba(34, 228, 255, .45); border-radius: 10px; }
@@ -276,7 +276,7 @@ html.d-noir .como b { box-shadow: 0 0 0 1px var(--oro); color: var(--oro); }
 :root { --pan-bg: #0b0c11; --pan-a: #7c5cff; --pan-b: #ff4d8d; }
 html.claro { --pan-bg: #eef0f5; }
 html.acento { --pan-a: var(--accent); }
-html.d-lcd { --pan-bg: #121115; --pan-a: var(--lcd); --pan-b: var(--lcd-2); }
+html.d-digital { --pan-bg: #121115; --pan-a: var(--digital); --pan-b: var(--digital-2); }
 html.d-neon { --pan-bg: #07041a; --pan-a: var(--n1); --pan-b: var(--n2); }
 html.d-pop { --pan-bg: #2a0b4d; --pan-a: var(--pop-2); --pan-b: var(--pop-3); }
 html.d-tactico { --pan-bg: #0f1923; --pan-a: var(--vr); --pan-b: #ece8e1; }

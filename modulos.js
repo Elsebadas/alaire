@@ -17,6 +17,15 @@ module.exports = function modulos(app, { DATA_DIR, SOUND_DIR, ROOT, broadcast })
   const MOD_DIR = path.join(DATA_DIR, 'modulos');
   const CAT_DIR = process.env.CATALOGO_DIR || path.join(ROOT, 'catalogo');
   fs.mkdirSync(MOD_DIR, { recursive: true }); fs.mkdirSync(SOUND_DIR, { recursive: true });
+  // el tema Digital se llamaba «lcd»: si estaba instalado con ese nombre, pasa a «digital»
+  try {
+    const viejo = path.join(MOD_DIR, 'lcd'), nuevo = path.join(MOD_DIR, 'digital');
+    if (fs.existsSync(viejo) && !fs.existsSync(nuevo)) {
+      fs.renameSync(viejo, nuevo);
+      const f = path.join(nuevo, 'modulo.json'), m = JSON.parse(fs.readFileSync(f, 'utf8'));
+      m.id = 'digital'; fs.writeFileSync(f, JSON.stringify(m, null, 1));
+    }
+  } catch {}
 
   // todo desbloqueado para todos (ya no hay Premium); se deja para las partes que aún lo preguntan
   const esPremium = () => true;

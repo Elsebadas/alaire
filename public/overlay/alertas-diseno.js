@@ -53,7 +53,7 @@
     const p = porDefecto(); d = d && typeof d === 'object' ? d : {};
     const fu = v => /^(p:[\w.\- ]{1,80}\.(ttf|otf|woff2?)|[a-z0-9]{1,40})$/i.test(String(v || '')) ? String(v) : '';
     const out = { min: Math.round(num(d.min, 0, 1e7, p.min)), grande: Math.round(num(d.grande, 1, 1e8, p.grande)),
-      tema: /^[a-z0-9][a-z0-9-]{1,40}$/.test(String(d.tema || '')) ? d.tema : '', fuente: fu(d.fuente), fuentet: fu(d.fuentet), tipos: {} };
+      tema: d.tema === 'lcd' ? 'digital' : /^[a-z0-9][a-z0-9-]{1,40}$/.test(String(d.tema || '')) ? d.tema : '', fuente: fu(d.fuente), fuentet: fu(d.fuentet), tipos: {} };
     for (const k in TIPOS) {
       const t = (d.tipos && d.tipos[k]) || {}, b = p.tipos[k];
       out.tipos[k] = {

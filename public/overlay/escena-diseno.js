@@ -41,7 +41,7 @@
   }
   const vacio = () => ({ fondos: { empezando: '', pausa: '', fin: '' }, piezas: [] });
   // el estilo de todos los overlays: un tema de serie (o «propio»: el CSS del paquete) con sus colores y letras
-  const TEMAS = { clasico: 'Clásico', lcd: 'Digital', neon: 'Neón', pop: 'Pop', tactico: 'Táctico', heroe: 'Héroe', noir: 'Noir', propio: 'Propio (CSS del paquete)' };
+  const TEMAS = { clasico: 'Clásico', digital: 'Digital', neon: 'Neón', pop: 'Pop', tactico: 'Táctico', heroe: 'Héroe', noir: 'Noir', propio: 'Propio (CSS del paquete)' };
   const temaVacio = () => ({ incluir: true, base: 'clasico', c1: '', c2: '', cfondo: '', ctexto: '', fuente: '', fuentet: '', css: '' });
   const porDefecto = () => ({ nombre: 'Paquete nuevo', cliente: '', autor: '', version: '1.0.0', tema: temaVacio(), alertas: null, formatos: { h: vacio(), v: vacio() } });
 
@@ -78,7 +78,7 @@
     .replace(/url\(\s*(['"]?)\s*(https?:|\/\/|file:|javascript:)[^)]*\)/gi, 'none');
   function limpiarTema(t) {
     t = t && typeof t === 'object' ? t : {};
-    return { incluir: t.incluir !== false, base: de(t.base, TEMAS, 'clasico'), c1: color(t.c1, ''), c2: color(t.c2, ''), cfondo: color(t.cfondo, ''), ctexto: color(t.ctexto, ''),
+    return { incluir: t.incluir !== false, base: de(t.base === 'lcd' ? 'digital' : t.base, TEMAS, 'clasico'), c1: color(t.c1, ''), c2: color(t.c2, ''), cfondo: color(t.cfondo, ''), ctexto: color(t.ctexto, ''),
       fuente: fuente(t.fuente), fuentet: fuente(t.fuentet), css: limpiarCss(t.css) };
   }
   // el diseño de las alertas lo limpia alertas-diseno.js (si está cargado; en el overlay de la escena no hace falta)

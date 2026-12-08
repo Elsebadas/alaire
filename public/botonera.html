@@ -40,12 +40,38 @@
   .cola-tx { font-size: 13px; color: var(--mut); margin: 6px 2px 0; }
   .pie { color: var(--mut); font-size: 12.5px; text-align: center; margin: 22px 0 0; }
   button.con-color { border-color: var(--c); background: color-mix(in srgb, var(--c) 22%, var(--card)); }
+  /* ---- cola de partidas con viewers ---- */
+  .cola { background: linear-gradient(160deg, rgba(124, 92, 255, .12), rgba(224, 69, 155, .05)) , var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 12px; margin: 4px 0 6px; }
+  .cola.abierta { border-color: rgba(124, 92, 255, .55); }
+  .cola-top { display: flex; align-items: center; gap: 10px; }
+  .cola-top div { flex: 1; min-width: 0; } .cola-top b { font-size: 15.5px; display: block; }
+  .cola-top small { color: var(--mut); font-size: 12.5px; } .cola-top small.on { color: #7ee2a8; }
+  button.mini { min-height: 0; padding: 8px 14px; border-radius: 11px; flex-direction: row; font-size: 13.5px; }
+  .cola .sec { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--mut); margin: 12px 2px 6px; font-weight: 700; }
+  .juegan { display: flex; flex-wrap: wrap; gap: 6px; }
+  .juegan > span { display: inline-flex; align-items: center; gap: 6px; background: rgba(61, 220, 132, .12); border: 1px solid rgba(61, 220, 132, .35); color: #b8f5d0; padding: 5px 6px 5px 10px; border-radius: 99px; font-size: 13.5px; font-weight: 600; }
+  .lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; max-height: 46vh; overflow-y: auto; }
+  .lista li { display: flex; align-items: center; gap: 9px; background: var(--card-2); border: 1px solid var(--line); border-radius: 11px; padding: 6px 6px 6px 10px; }
+  .lista .n { color: var(--mut); font-size: 12px; font-weight: 700; width: 18px; text-align: right; font-variant-numeric: tabular-nums; }
+  .lista .u { flex: 1; min-width: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pl { display: inline-block; width: 9px; height: 9px; border-radius: 50%; flex: none; background: var(--c, #888); margin-right: 7px; vertical-align: 1px; }
+  .juegan .pl { margin-right: 0; }
+  .x { min-height: 0; width: 34px; height: 34px; padding: 0; border-radius: 9px; font-size: 14px; flex: none; background: transparent; }
+  .juegan .x { width: 24px; height: 24px; border-radius: 99px; font-size: 11px; border-color: rgba(61, 220, 132, .3); }
+  .vacia { color: var(--mut); font-size: 13px; padding: 4px 2px; }
+  button.ancho { width: 100%; min-height: 50px; margin-top: 10px; flex-direction: row; }
   .vol { display: flex; align-items: center; gap: 10px; margin: 4px 2px 8px; color: var(--mut); font-size: 13px; } .vol input { flex: 1; accent-color: var(--acc); }
 </style>
 </head>
 <body>
-<header><h1>🎛️ Botonera</h1><a href="/">💬 Chat</a></header>
+<header><img src="/icono.png" alt="" style="width:30px;height:30px;border-radius:9px"><h1>Botonera</h1><a href="/">💬 Chat</a></header>
 <div class="vivo" id="vivo"></div>
+
+<!-- cola de partidas con viewers: quién juega, quién sigue, y manejarla desde el móvil -->
+<section class="cola" id="cola">
+  <div class="cola-top"><div><b>🎮 Cola de partidas</b><small id="colaEst">Cargando…</small></div><button class="mini" id="colaAbrir">Abrir</button></div>
+  <div id="colaCuerpo"></div>
+</section>
 
 <div id="botones"></div>
 <p class="pie">Cambia, añade o quita botones en la app: <b>🎬 Directo → Botonera</b>.</p>
@@ -80,8 +106,43 @@ async function pulsar(id, el) {
   } catch { toast('⚠ No llega al PC: ¿está abierta la app?'); }
 }
 
+// ---- cola de partidas: la ves y la manejas desde aquí ----
+const PCOL = { tiktok: '#ff2d6f', kick: '#53fc18', twitch: '#9146ff', youtube: '#ff0033' };
+async function colaApi(ruta, body, ok) {
+  navigator.vibrate?.(12);
+  try {
+    const r = await (await fetch('/api/cola/' + ruta, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) })).json();
+    if (r.pin) return pedirPin();
+    if (r.error) return toast('⚠ ' + r.error);
+    if (r.cola) { cola = r.cola; pintar(); }
+    if (ok) toast(ok);
+  } catch { toast('⚠ No llega al PC: ¿está abierta la app?'); }
+}
+function pintarCola() {
+  const c = cola; if (!c) return;
+  const box = $('cola'); box.classList.toggle('abierta', !!c.abierta);
+  const est = $('colaEst');
+  est.textContent = c.abierta ? `Abierta · escriben ${c.comando} para entrar` : (c.lista.length || c.jugando.length ? 'Cerrada · ya no entra nadie más' : 'Cerrada');
+  est.classList.toggle('on', !!c.abierta);
+  const ab = $('colaAbrir'); ab.textContent = c.abierta ? 'Cerrar' : 'Abrir'; ab.classList.toggle('pri', !c.abierta);
+  ab.onclick = () => colaApi('abrir', { abierta: !c.abierta }, c.abierta ? '🔒 Cola cerrada' : '🎮 Cola abierta');
+  const nombre = g => `<span class="pl" style="--c:${PCOL[g.platform] || '#888'}"></span>${esc(g.user)}`;
+  let h = '';
+  if (c.jugando.length) h += `<div class="sec">Jugando ahora · ${c.jugando.length}</div><div class="juegan">${c.jugando.map(g =>
+    `<span>${nombre(g)}<button class="x" data-quitar="${esc(g.k)}" aria-label="Quitar">✕</button></span>`).join('')}</div>`;
+  if (c.lista.length || c.abierta) h += `<div class="sec">Esperando · ${c.lista.length}</div>` + (c.lista.length
+    ? `<ol class="lista">${c.lista.map((g, i) => `<li><span class="n">${i + 1}</span><span class="u">${nombre(g)}</span>${i ? `<button class="x" data-primero="${esc(g.k)}" aria-label="Subir al primero">⬆</button>` : ''}<button class="x" data-quitar="${esc(g.k)}" aria-label="Quitar">✕</button></li>`).join('')}</ol>`
+    : `<div class="vacia">Nadie todavía. Cuando escriban <b>${esc(c.comando)}</b> en el chat aparecen aquí.</div>`);
+  if (c.lista.length || c.jugando.length) h += `<button class="pri ancho" id="colaSig">▶ ${c.lista.length ? `Que pasen los siguientes${c.grupo > 1 ? ' ' + Math.min(c.grupo, c.lista.length) : ''}` : 'Terminar partida'}</button>`;
+  $('colaCuerpo').innerHTML = h;
+  $('colaCuerpo').querySelectorAll('[data-quitar]').forEach(b => b.onclick = () => colaApi('quitar', { k: b.dataset.quitar }, '✕ Quitado de la cola'));
+  $('colaCuerpo').querySelectorAll('[data-primero]').forEach(b => b.onclick = () => colaApi('primero', { k: b.dataset.primero }, '⬆ Ahora va primero'));
+  const sig = $('colaSig'); if (sig) sig.onclick = () => colaApi('siguiente', {}, c.lista.length ? '🎮 ¡Siguientes!' : '✓ Partida terminada');
+}
+
 // estado en vivo: qué pantalla hay, la cola y el lector
 function pintar() {
+  pintarCola();
   botones.forEach(b => {
     const el = document.querySelector(`[data-id="${CSS.escape(b.id)}"]`); if (!el) return;
     el.classList.toggle('on', !!pant && b.pantalla === pant.modo);
@@ -90,7 +151,7 @@ function pintar() {
       : b.lector === 'silenciar' && lector ? (lector.silenciado ? 'silenciado' : 'leyendo') : '';
   });
   const v = estado ? ['tiktok', 'kick', 'twitch', 'youtube'].reduce((n, p) => n + (Number(estado[p]?.viewers) || 0), 0) : 0;
-  $('vivo').innerHTML = `<span class="${pant ? 'on' : ''}">${pant ? '● ' + PANT[pant.modo] : 'Sin pantalla'}</span><span>👀 ${v} viendo</span>${cola?.abierta ? `<span class="on">🎮 Cola abierta · ${cola.total}</span>` : ''}${cola?.jugando?.length ? `<span>Juegan: ${esc(cola.jugando.map(x => x.user).join(', '))}</span>` : ''}`;
+  $('vivo').innerHTML = `<span class="${pant ? 'on' : ''}">${pant ? '● ' + PANT[pant.modo] : 'Sin pantalla'}</span><span>👀 ${v} viendo</span>${cola?.abierta ? `<span class="on">🎮 Cola abierta · ${cola.total}</span>` : ''}`;
 }
 Promise.all(['/api/botonera', '/api/pantalla', '/api/cola'].map(u => fetch(u).then(r => r.json()))).then(([b, p, c]) => { if (b.pin) return pedirPin(); botones = b.botones; pant = p.pantalla; cola = c; pintarBotones(); }).catch(() => toast('⚠ No llega al PC: ¿está abierta la app?'));
 (function escuchar() {

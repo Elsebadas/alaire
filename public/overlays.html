@@ -292,7 +292,7 @@
 
     <fieldset id="estiloGen" class="adv"><legend>🎨 Estilo general</legend>
       <p class="desc">El diseño se elige arriba, encima de la vista previa. Aquí: claro u oscuro y el tamaño de todo.</p>
-      <div class="f" hidden><span>Diseño</span><div class="seg" data-k="diseno"><button data-v="clasico" class="on">Clásico</button><button data-v="lcd" hidden>Digital</button><button data-v="neon">Neón</button><button data-v="pop" hidden>Pop</button><button data-v="tactico" hidden title="Ángulos rectos y letras técnicas">Táctico</button><button data-v="heroe" hidden title="Colores vivos y formas inclinadas">Héroe</button><button data-v="noir" hidden title="Oscuro y elegante, con letra clásica">Noir</button></div></div>
+      <div class="f" hidden><span>Diseño</span><div class="seg" data-k="diseno"><button data-v="clasico" class="on">Clásico</button><button data-v="digital" hidden>Digital</button><button data-v="neon">Neón</button><button data-v="pop" hidden>Pop</button><button data-v="tactico" hidden title="Ángulos rectos y letras técnicas">Táctico</button><button data-v="heroe" hidden title="Colores vivos y formas inclinadas">Héroe</button><button data-v="noir" hidden title="Oscuro y elegante, con letra clásica">Noir</button></div></div>
       <div class="f"><span>Tema</span><div class="seg" data-k="tema"><button data-v="oscuro" class="on">Oscuro</button><button data-v="claro">Claro</button></div></div>
       <div class="f adv"><span>Fondo de tarjetas</span><div class="ctl"><input type="range" data-k="opacidad" min="0" max="1" step="0.05" value="0.9"><output></output></div></div>
       <div class="f adv"><span>Esquinas</span><div class="ctl"><input type="range" data-k="esquinas" min="0" max="20" step="1" value="10"><output></output></div></div>
@@ -1159,7 +1159,7 @@ $('medFile').addEventListener('change', async e => {
 // ---------- los temas en tarjetas, arriba (salen de los botones del diseño, también los de módulos) ----------
 const TEMAS = {
   clasico: { d: 'Limpio y moderno', c1: '#7c5cff', c2: '#22d3ee', fondo: 'linear-gradient(150deg, #1d1f2b, #121420)' },
-  lcd: { d: 'Pantalla retro', c1: '#98ffde', c2: '#d5903f', fondo: 'linear-gradient(150deg, #0e1a17, #07100e)', letra: 'Consolas, monospace', rad: '0' },
+  digital: { d: 'Pantalla retro', c1: '#98ffde', c2: '#d5903f', fondo: 'linear-gradient(150deg, #0e1a17, #07100e)', letra: 'Consolas, monospace', rad: '0' },
   neon: { d: 'Brilla como un letrero', c1: '#22e4ff', c2: '#ff2bd6', fondo: 'linear-gradient(150deg, #120a26, #07060f)', glow: '0 0 8px #ff2bd6' },
   pop: { d: 'Colorido y alegre', c1: '#7b2ff7', c2: '#ff4fa3', fondo: 'linear-gradient(150deg, #2a1450, #3b1036)', tinta: '#fff' },
   tactico: { d: 'Ángulos rectos, de shooter', c1: '#ff4655', c2: '#ece8e1', fondo: 'linear-gradient(150deg, #1b2027, #0f1317)', letra: 'Bahnschrift, "Arial Narrow", sans-serif', rad: '0' },

@@ -76,7 +76,7 @@
 // ?nombre=@tucanal ?donde=abajo-izq|abajo|abajo-der|arriba-izq|arriba|arriba-der · ?envivo=1 · ?brillo=1 · ?reaccion=1
 const B = document.body, M = document.getElementById('marco');
 // colores de cada diseño (si no eliges los tuyos)
-const DIS = { clasico: ['#7c5cff', '#22d3ee'], lcd: ['#98ffde', '#d5903f'], neon: ['#22e4ff', '#ff2bd6'], pop: ['#7b2ff7', '#ff4fa3'], tactico: ['#ff4655', '#ece8e1'], heroe: ['#ff9c1a', '#3aa0ff'], noir: ['#d4a64a', '#efe4cc'] };
+const DIS = { clasico: ['#7c5cff', '#22d3ee'], digital: ['#98ffde', '#d5903f'], neon: ['#22e4ff', '#ff2bd6'], pop: ['#7b2ff7', '#ff4fa3'], tactico: ['#ff4655', '#ece8e1'], heroe: ['#ff9c1a', '#3aa0ff'], noir: ['#d4a64a', '#efe4cc'] };
 const [d1, d2] = DIS[param('diseno', 'clasico')] || DIS.clasico;
 const hex = (k, d) => { const v = param(k, ''); return /^[0-9a-f]{6}$/i.test(v) ? '#' + v : d; };
 const acento = hex('acento', ''), c1 = hex('color', acento || d1), c2 = hex('color2', acento ? '#ffffff' : d2);

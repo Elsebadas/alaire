@@ -4,12 +4,13 @@
 const Marca = (() => {
   const H = document.documentElement, st = H.style, cargados = new Set();
   const css = h => { if (cargados.has(h)) return; cargados.add(h); const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = h; document.head.appendChild(l); };
-  const FIJOS = ['lcd', 'neon', 'pop', 'tactico', 'heroe', 'noir'];
+  const FIJOS = ['digital', 'neon', 'pop', 'tactico', 'heroe', 'noir'];
   // el color principal y el segundo de cada tema (las variables que usa estilo.css)
-  const VARS = { lcd: ['--lcd', '--lcd-2'], neon: ['--n1', '--n2'], pop: ['--pop-1', '--pop-2'], tactico: ['--vr', '--vr'], heroe: ['--ow', '--ow-2'], noir: ['--oro', '--alma'] };
+  const VARS = { digital: ['--digital', '--digital-2'], neon: ['--n1', '--n2'], pop: ['--pop-1', '--pop-2'], tactico: ['--vr', '--vr'], heroe: ['--ow', '--ow-2'], noir: ['--oro', '--alma'] };
   let actual = 'clasico', ultimos = {};
   function tema(d) {
     d = String(d || 'clasico');
+    if (d === 'lcd') d = 'digital'; // nombre viejo del tema Digital (enlaces de OBS ya puestos)
     H.classList.forEach(c => { if (c.startsWith('d-')) H.classList.remove(c); });
     actual = 'clasico';
     if (FIJOS.includes(d)) { H.classList.add('d-' + d); css('/overlay/fuentes/fuentes.css'); actual = d; }
@@ -56,7 +57,7 @@ const Marca = (() => {
   if (param('logos', '1') === '0') H.classList.add('sinlogos');
   if (param('fotos', '1') === '0') H.classList.add('sinfotos');
   if (param('bordes', '0') === '1') H.classList.add('bordes');
-  // diseño: ?diseno=lcd (Digital) | neon | pop | tactico | heroe | noir | un tema descargado como módulo
+  // diseño: ?diseno=digital | neon | pop | tactico | heroe | noir | un tema descargado como módulo
   // letra: ?fuente=<id de fuentes-lista.js> (todo) · ?fuentet=<id> (solo títulos) · «p:archivo.ttf» = una tuya
   // colores del tema: ?c1= (principal) · ?c2= (segundo) · ?cfondo= (fondo de las tarjetas) · ?ctexto= (texto), en hex sin #
   Marca.tema(param('diseno', 'clasico'));

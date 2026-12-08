@@ -27,6 +27,7 @@ jobs:
 
   mac:
     runs-on: macos-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -54,7 +55,9 @@ jobs:
           path: salida/*.zip
 
   release:
+    # se crea aunque falle el de Mac (a veces GitHub no tiene Macs libres): luego «Re-run failed jobs» lo añade
     needs: [windows, mac]
+    if: ${{ always() && needs.windows.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -70,4 +73,8 @@ jobs:
           V=$(node -p "require('./package.json').version")
           [ -f NOVEDADES.md ] && cp NOVEDADES.md notas.md || echo "Mejoras y arreglos." > notas.md
           ls -la archivos
-          gh release create "v$V" archivos/* --repo "$DESTINO" --draft --title "AlAire $V" --notes-file notas.md
+          if gh release view "v$V" --repo "$DESTINO" >/dev/null 2>&1; then
+            gh release upload "v$V" archivos/* --repo "$DESTINO" --clobber   # ya existe (p. ej. al repetir el de Mac): se añaden
+          else
+            gh release create "v$V" archivos/* --repo "$DESTINO" --draft --title "AlAire $V" --notes-file notas.md
+          fi

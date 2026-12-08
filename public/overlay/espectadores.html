@@ -12,9 +12,9 @@
      ?total=1 (en «fila», una casilla más con la suma) · ?ceros=0 (esconde las plataformas en 0) · ?cambio=0 (sin «▲ 12»)
      ?color=ff3b30 (color del contador) · ?cifras=4 (dígitos fijos en «digital») · ?solo=tiktok,kick */
   :root { --vc: var(--c1, #fff); --vivo: #ff3b30; }
-  html.d-lcd { --vc: var(--c1, var(--lcd)); } html.d-neon { --vc: var(--c1, var(--n1)); } html.d-pop { --vc: var(--c1, var(--pop-3)); }
+  html.d-digital { --vc: var(--c1, var(--digital)); } html.d-neon { --vc: var(--c1, var(--n1)); } html.d-pop { --vc: var(--c1, var(--pop-3)); }
   html.d-tactico { --vc: var(--c1, var(--vr)); } html.d-heroe { --vc: var(--c1, var(--ow)); } html.d-noir { --vc: var(--c1, var(--oro)); }
-  html.m-digital:not(.d-lcd):not(.d-neon):not(.d-pop):not(.d-tactico):not(.d-heroe):not(.d-noir) { --vc: var(--c1, #ff4a3d); }
+  html.m-digital:not(.d-digital):not(.d-neon):not(.d-pop):not(.d-tactico):not(.d-heroe):not(.d-noir) { --vc: var(--c1, #ff4a3d); }
   html.color { --vc: var(--color) !important; }
   body { padding: 14px; }
   #app { display: inline-flex; position: relative; }
