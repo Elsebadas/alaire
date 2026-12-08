@@ -15,7 +15,12 @@
     padding: max(14px, env(safe-area-inset-top)) 14px max(20px, env(safe-area-inset-bottom)); user-select: none; }
   header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
   header h1 { font-size: 20px; margin: 0; flex: 1; }
-  header a { color: var(--mut); font-size: 13px; text-decoration: none; padding: 6px 10px; border: 1px solid var(--line); border-radius: 9px; }
+  /* botón de volver: bien visible */
+  header a.volver { display:inline-flex; align-items:center; gap:8px; padding:9px 16px 9px 12px; border-radius:99px; text-decoration:none; font-weight:700; font-size:14px; color:#fff;
+    background:linear-gradient(135deg,#8b6cff,#e0459b); box-shadow:0 4px 16px rgba(139,108,255,.35); transition:transform .15s, box-shadow .15s; white-space:nowrap; }
+  header a.volver:hover { transform:translateY(-1px); box-shadow:0 6px 22px rgba(224,69,155,.45); }
+  header a.volver .fl { display:grid; place-items:center; width:22px; height:22px; border-radius:50%; background:rgba(255,255,255,.22); font-size:13px; }
+
   .vivo { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
   .vivo span { font-size: 12.5px; padding: 4px 10px; border-radius: 99px; background: var(--card-2); color: var(--mut); }
   .vivo span.on { background: rgba(255, 77, 109, .16); color: #ff9aae; }
@@ -64,7 +69,7 @@
 </style>
 </head>
 <body>
-<header><img src="/icono.png" alt="" style="width:30px;height:30px;border-radius:9px"><h1>Botonera</h1><a href="/">💬 Chat</a></header>
+<header><img src="/icono.png" alt="" style="width:30px;height:30px;border-radius:9px"><h1>Botonera</h1><a class="volver" href="/"><span class="fl">←</span> Panel</a></header>
 <div class="vivo" id="vivo"></div>
 
 <!-- cola de partidas con viewers: quién juega, quién sigue, y manejarla desde el móvil -->

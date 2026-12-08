@@ -16,6 +16,7 @@ else { // AlAire antes se llamaba «Stream Launcher»: si ya tenías datos con e
   const vieja = path.join(app.getPath('appData'), 'Stream Launcher');
   if (!fs.existsSync(path.join(app.getPath('userData'), 'datos')) && fs.existsSync(path.join(vieja, 'datos'))) app.setPath('userData', vieja);
 }
+if (process.platform === 'win32') app.setAppUserModelId('app.alaire.desktop'); // Windows: la barra de tareas la agrupa como «AlAire», con su logo
 if (!app.requestSingleInstanceLock()) app.quit(); // solo una copia abierta
 app.on('second-instance', () => mostrar());
 // Mac: clic en el icono del Dock = volver a enseñar la ventana

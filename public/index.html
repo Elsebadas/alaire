@@ -168,7 +168,9 @@
     section h2 { display:none; }
     .msg { font-size:15px; padding:4px 0; }
   }
+  html.en-app #btnOverlays, html.en-app #navBotonera { display:none; }
 </style>
+<script>try { if (window.parent !== window && typeof parent.ir === 'function') document.documentElement.classList.add('en-app'); } catch {}</script>
 </head>
 <body>
 <header>
@@ -177,7 +179,7 @@
     <button id="btnStreams" onclick="toggleStreams()" title="Ver los directos y su calidad">📺 Directos</button>
     <button id="btnOverlays" onclick="location.href='/overlays.html'" title="Overlays para OBS y TikTok LIVE Studio">🎨 Overlays</button>
     <button id="btnQr" onclick="showQr()" title="Abrir en el móvil">📱 Móvil</button>
-    <a href="/botonera.html" title="Botones para pantallas, efectos, sonidos y la cola">🎛️ Botonera</a>
+    <a id="navBotonera" href="/botonera.html" title="Botones para pantallas, efectos, sonidos y la cola">🎛️ Botonera</a>
   </nav>
   <button id="btnCfg" onclick="this.classList.toggle('on', $('cfg').classList.toggle('open'))" title="Canales, filtros y opciones">⚙ Canales</button>
   <div class="cfg" id="cfg">

@@ -204,6 +204,9 @@
   .voz .vel { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--mut); } .voz .vel input { width: 90px; }
   .voz .acc { display: flex; gap: 6px; }
   .voz .btn { padding: 7px 10px; }
+  .malas-lista { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; max-height: 150px; overflow: auto; }
+  .malas-lista span { font-size: 11.5px; padding: 2px 8px; border-radius: 99px; background: rgba(255, 59, 79, .1); border: 1px solid rgba(255, 59, 79, .25); color: #ffb3bb; filter: blur(3px); transition: filter .2s; }
+  .malas-lista:hover span { filter: none; }
   .voz-head { display: grid; grid-template-columns: 150px 150px 1fr 130px 150px auto; gap: 8px; padding: 0 13px 4px; color: var(--mut-2); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
   .lec details.card summary { cursor: pointer; font-weight: 700; }
   .lec details.card[open] summary { margin-bottom: 6px; }
@@ -316,6 +319,27 @@
 .falla dl { margin: 6px 0 0; display: grid; grid-template-columns: max-content 1fr; gap: 5px 12px; } .falla dt { color: #ffb4b4; font-weight: 600; } .falla dd { margin: 0; color: var(--mut); }
 #kcOk.si { color: #7ee2a0; font-weight: 600; } #kcOk.no { color: #ffb4b4; }
 .guiaYT { color: var(--mut); font-size: 12.5px; } .guiaYT summary { cursor: pointer; color: var(--txt, #e8e9ee); } .guiaYT ol { margin: 8px 0 6px; padding-left: 20px; line-height: 1.6; } .guiaYT p { margin: 0; }
+  /* bot de música: elegir la app */
+  .mus-app { margin: 0 0 14px; padding: 18px 20px; border-radius: 16px; border: 2px solid transparent;
+    background: linear-gradient(135deg, #141a17, #1a1420) padding-box, linear-gradient(120deg, #1ed760, #fa2d48) border-box; }
+  .mus-cab { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-bottom: 14px; }
+  .mus-cab b { font-size: 18px; } .mus-cab small { flex-basis: 100%; color: var(--mut); font-size: 13px; }
+  .mus-tag { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; padding: 3px 9px; border-radius: 99px; background: linear-gradient(135deg, #1ed760, #fa2d48); color: #fff; }
+  .mus-btns { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+  .mus-btns button { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 14px; border: 2px solid rgba(255, 255, 255, .1); background: rgba(255, 255, 255, .04); color: inherit; font: inherit; text-align: left; cursor: pointer; transition: border-color .15s, background .15s, transform .15s; }
+  .mus-btns button:hover { transform: translateY(-1px); border-color: rgba(255, 255, 255, .25); }
+  .mus-btns .lg { flex: none; width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; color: #fff; }
+  .mus-btns .lg svg { width: 26px; height: 26px; }
+  .mus-btns .lg.sp { background: #1ed760; color: #000; } .mus-btns .lg.ap { background: linear-gradient(135deg, #fa2d48, #fc5c7d); }
+  .mus-btns .tx b { display: block; font-size: 16px; } .mus-btns .tx small { color: var(--mut); font-size: 12px; }
+  .mus-btns button[data-m="spotify"].on { border-color: #1ed760; background: rgba(30, 215, 96, .1); }
+  .mus-btns button[data-m="apple"].on { border-color: #fa2d48; background: rgba(250, 45, 72, .1); }
+  .mus-btns button.on .tx b::after { content: ' ✓'; }
+  .mus-otras { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; font-size: 12.5px; }
+  .mus-otras button { background: none; border: 1px solid rgba(255, 255, 255, .12); color: var(--mut); border-radius: 99px; padding: 4px 11px; font: inherit; cursor: pointer; }
+  .mus-otras button.on { color: #fff; border-color: rgba(255, 255, 255, .45); }
+  .mus-otras i { font-style: normal; margin-left: auto; }
+  .mus-nota { margin: 10px 0 0; font-size: 12.5px; color: var(--mut); }
 </style>
 </head>
 <body>
@@ -359,9 +383,12 @@
         </div>
         <div class="card">
           <b>Enlaces para OBS / TikTok LIVE Studio</b>
-          <div class="link"><span class="lb">Horizontal · 1920×1080</span><code id="lH"></code><button class="btn" onclick="copiar('lH')">Copiar</button></div>
-          <div class="link"><span class="lb">Vertical · 1080×1920</span><code id="lV"></code><button class="btn" onclick="copiar('lV')">Copiar</button></div>
-          <p style="color:var(--mut);font-size:12.5px;margin:12px 0 0">Una sola fuente de navegador. Lo que actives en Overlays o en Módulos aparece solo.</p>
+          <div class="link"><span class="lb">🟩 Kick · horizontal</span><code id="lK"></code><button class="btn" onclick="copiar('lK')">Copiar</button></div>
+          <div class="link"><span class="lb">🟪 Twitch · horizontal</span><code id="lT"></code><button class="btn" onclick="copiar('lT')">Copiar</button></div>
+          <div class="link"><span class="lb">🟥 YouTube · horizontal</span><code id="lY"></code><button class="btn" onclick="copiar('lY')">Copiar</button></div>
+          <div class="link"><span class="lb">📱 TikTok · vertical</span><code id="lV"></code><button class="btn" onclick="copiar('lV')">Copiar</button></div>
+          <div class="link"><span class="lb">🌐 Todo en uno · horizontal</span><code id="lA"></code><button class="btn" onclick="copiar('lA')">Copiar</button></div>
+          <p style="color:var(--mut);font-size:12.5px;margin:12px 0 0">Una fuente de navegador en cada directo: sus alertas salen solo ahí. Lo que marques «🌐 En los 4 directos» en Overlays (chat, top, espectadores…) sale en todos.</p>
         </div>
       </div>
 
@@ -435,10 +462,19 @@
       </div>
       <div class="bot-pag" id="bot-musica" hidden>
       <h2>🎵 Bot de música</h2>
+      <!-- arriba del todo: qué app de música usas (lo que suena sale en el overlay de Música) -->
+      <div class="mus-app" id="sisSet" hidden>
+        <div class="mus-cab"><span class="mus-tag">🎧 Paso 1</span><b>Selecciona tu aplicación de música</b><small>Lo que suena sale solo en el overlay de Música. Sin conectar nada: solo ten la app abierta en este PC.</small></div>
+        <div class="mus-btns" id="sisApps">
+          <button data-m="spotify" onclick="modoSistema('spotify')"><span class="lg sp"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.6 14.4a.6.6 0 0 1-.9.2c-2.4-1.5-5.3-1.8-8.8-1a.6.6 0 1 1-.3-1.2c3.8-.9 7.1-.5 9.8 1.1.3.2.4.6.2.9zm1.2-2.7a.8.8 0 0 1-1 .3c-2.7-1.7-6.9-2.2-10.1-1.2a.8.8 0 1 1-.5-1.5c3.7-1.1 8.3-.6 11.4 1.4.4.2.5.7.2 1zm.1-2.8C14.6 9 9.2 8.8 6.1 9.7a.9.9 0 1 1-.5-1.8c3.6-1.1 9.5-.9 13.3 1.4a.9.9 0 0 1-1 1.6z"/></svg></span><span class="tx"><b>Spotify</b><small>Gratis o Premium</small></span></button>
+          <button data-m="apple" onclick="modoSistema('apple')"><span class="lg ap"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17 3.5v11.2a3 3 0 1 1-1.6-2.6V7.2l-6.4 1.5v7.9a3 3 0 1 1-1.6-2.6V6.4z"/></svg></span><span class="tx"><b>Apple Music</b><small>Windows (Apple Music o iTunes) y Mac</small></span></button>
+        </div>
+        <div class="mus-otras"><button data-m="todo" onclick="modoSistema('todo')">Otro reproductor del PC</button><button data-m="no" onclick="modoSistema('no')">Apagado</button><i id="sisAhora"></i></div>
+        <p class="mus-nota" id="sisNota" hidden>🍎 Con Apple Music se enseña lo que suena. Para que el chat pida canciones con <b>!play</b> hace falta Spotify Premium (abajo).</p>
+        <select id="sisModo" hidden><option value="spotify"></option><option value="apple"></option><option value="todo"></option><option value="no"></option></select>
+      </div>
       <div class="card">
         <div class="din-estado" id="pedEstado" style="margin-bottom:6px"></div>
-        <div class="set" id="sisSet" hidden style="padding-top:0"><div class="tx"><b>🎵 «Ahora suena» en tu directo · gratis</b><span>Enseña en el overlay de Música la canción que suena en este PC. Funciona con <b>Spotify gratis</b> (o Premium) sin conectar nada: solo ten abierta la app de Spotify. <i id="sisAhora" style="display:block;font-style:normal;margin-top:3px"></i></span></div>
-          <select id="sisModo" onchange="modoSistema(this.value)" style="max-width:220px"><option value="spotify">Solo Spotify</option><option value="todo">Cualquier música del PC</option><option value="no">Apagado</option></select></div>
         <div id="spBloque" hidden>
           <div id="spConectado" class="set" style="padding-top:0" hidden><div class="tx"><b>🟢 Spotify conectado</b><span>Ten Spotify abierto y sonando (en el PC o en el móvil): ahí entran los pedidos.</span></div><button class="btn" onclick="salirSpotify()">Desconectar</button></div>
           <details id="spGuia" class="sp-guia">
@@ -515,14 +551,15 @@
         <div class="set" id="lecCmdRow"><div class="tx"><b>Comando</b><span>Para elegir voz: <code id="lecEj">!tts ardilla hola</code></span></div><input type="text" id="lecCmd" style="width:120px" maxlength="16"></div>
         <div class="set"><div class="tx"><b>Plataformas</b><span>De dónde se leen los mensajes.</span></div>
           <div class="ctl"><label><input type="checkbox" id="lecTT"> TikTok</label> &nbsp; <label><input type="checkbox" id="lecKK"> Kick</label> &nbsp; <label><input type="checkbox" id="lecTW"> Twitch</label> &nbsp; <label><input type="checkbox" id="lecYT"> YouTube</label></div></div>
-        <div class="set"><div class="tx"><b>Donaciones con mensaje</b><span>Las lee siempre, con su propia voz, aunque no usen el comando.</span></div><input type="checkbox" id="lecDon"></div>
+        <div class="set"><div class="tx"><b>Donaciones con mensaje</b><span>Las lee siempre, con la voz de las donaciones, aunque no usen el comando.</span></div><input type="checkbox" id="lecDon"></div>
+        <div class="set"><div class="tx"><b>Leer también regalos, subs y bits</b><span>«Pablo envió 5 Rosa», con la voz de las donaciones. Si te llueven regalos, mejor apagado.</span></div><input type="checkbox" id="lecRegalos"></div>
         <div class="set"><div class="tx"><b>Decir quién lo escribe</b><span>«Pablo dice: …»</span></div><input type="checkbox" id="lecNombre"></div>
       </div>
 
       <h2>Voces</h2>
       <div class="card" style="margin-bottom:10px">
         <div class="set"><div class="tx"><b>Voz normal</b><span>La que se usa si no eligen ninguna.</span></div><select id="lecVozDef"></select></div>
-        <div class="set"><div class="tx"><b>Voz de las donaciones</b></div><select id="lecVozDon"></select></div>
+        <div class="set"><div class="tx"><b>Voz de las donaciones</b><span>Distinta de la del chat, para que se note cuando alguien dona o regala.</span></div><select id="lecVozDon"></select></div>
       </div>
       <div class="voz-head"><span>Nombre en el chat</span><span>Motor</span><span>Voz</span><span>Efecto</span><span>Velocidad</span><span></span></div>
       <div class="voces" id="lecVoces"></div>
@@ -535,7 +572,9 @@
         <div class="set"><div class="tx"><b>Espera por persona</b><span>Para que nadie acapare el lector.</span></div><div class="ctl"><input type="number" id="lecEspera" min="0" max="300"> s</div></div>
         <div class="set"><div class="tx"><b>Cola máxima</b><span>Si hay más mensajes esperando, los nuevos se ignoran.</span></div><div class="ctl"><input type="number" id="lecCola" min="1" max="30"> mensajes</div></div>
         <div class="set"><div class="tx"><b>Saltar mensajes con enlaces</b></div><input type="checkbox" id="lecLinks"></div>
-        <div class="set" style="display:block"><div class="tx" style="margin-bottom:8px"><b>Palabras prohibidas</b><span>Separadas por comas. Si un mensaje o un nombre las lleva, no se lee.</span></div><textarea id="lecProh" placeholder="palabra1, palabra2"></textarea></div>
+        <div class="set"><div class="tx"><b>🛡️ Bloquear groserías e insultos</b><span>Usa una lista ya hecha de <b id="lecMalasN">100+</b> palabras (español de varios países e inglés), también escritas con trucos como «p3nd3jo» o «p u t a». <a href="#" onclick="event.preventDefault(); $('lecMalasVer').hidden = !$('lecMalasVer').hidden">Ver la lista</a></span>
+          <div id="lecMalasVer" class="malas-lista" hidden></div></div><input type="checkbox" id="lecMalas"></div>
+        <div class="set" style="display:block"><div class="tx" style="margin-bottom:8px"><b>Tus palabras prohibidas</b><span>Además de la lista: separadas por comas. Si un mensaje o un nombre las lleva, no se lee.</span></div><textarea id="lecProh" placeholder="palabra1, palabra2"></textarea></div>
       </div>
       </div>
     </section>
@@ -755,8 +794,9 @@ const api = (u, body) => fetch(u, { method: 'POST', headers: { 'Content-Type': '
 const toast = t => { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), 2200); };
 function copiar(id) { navigator.clipboard.writeText($(id).textContent).then(() => toast('✓ Enlace copiado')); }
 $('host').textContent = 'Overlays activos en ' + location.host;
-$('lH').textContent = `${location.origin}/overlay/todo.html`;
-$('lV').textContent = `${location.origin}/overlay/todo.html?formato=vertical`;
+['kick:lK', 'twitch:lT', 'youtube:lY'].forEach(x => { const [p, id] = x.split(':'); $(id).textContent = `${location.origin}/overlay/todo.html?plataforma=${p}`; });
+$('lV').textContent = `${location.origin}/overlay/todo.html?plataforma=tiktok&formato=vertical`;
+$('lA').textContent = `${location.origin}/overlay/todo.html?plataforma=todas`;
 
 // ---------- navegación ----------
 function ir(p) {
@@ -765,6 +805,7 @@ function ir(p) {
   document.querySelectorAll('.page').forEach(s => s.classList.toggle('on', s.id === 'p-' + p));
   const f = document.querySelector(`#p-${p} iframe`);
   if (f && !f.src) f.src = f.dataset.src; // los paneles se cargan la primera vez que se abren
+  else if (f) { try { if (f.contentWindow.location.pathname !== new URL(f.dataset.src, location.href).pathname) f.src = f.dataset.src; } catch { f.src = f.dataset.src; } } // si se fue a otra página, vuelve
   if (p === 'overlays' && f && f.dataset.stale) { f.contentWindow.location.reload(); delete f.dataset.stale; }
   if (p === 'modulos') cargarModulos();
   if (p === 'bots') { cargarLector(); window.cargarBots?.(); }
@@ -1044,13 +1085,13 @@ $('imp').onchange = async e => {
 };
 
 // ---------- lector de chat ----------
-let LEC = null, LEC_EST = null, LEC_PREMIUM = true, LEC_EFECTOS = [], VOCES_DE = {};
+let LEC = null, LEC_EST = null, LEC_PREMIUM = true, LEC_EFECTOS = [], VOCES_DE = {}, LEC_MALAS = [];
 const MOTOR_TX = { windows: 'Windows (gratis)', edge: 'Edge · voz natural' };
 const EFECTO_TX = { ninguno: 'Sin efecto', ardilla: '🐿 Ardilla', gigante: '🗿 Gigante', robot: '🤖 Robot', eco: '🏟 Eco', radio: '📻 Radio' };
 const MODO_TX = { comando: 'Solo los que escriben el comando (recomendado).', todo: 'Lee todos los mensajes (menos otros comandos como !play).', donaciones: 'Solo las donaciones que traen mensaje.' };
 async function cargarLector() {
   const r = await (await fetch('/api/lector')).json();
-  LEC = r.config; LEC_EST = r.estado; LEC_PREMIUM = r.premium; LEC_EFECTOS = r.efectos;
+  LEC = r.config; LEC_EST = r.estado; LEC_PREMIUM = r.premium; LEC_EFECTOS = r.efectos; LEC_MALAS = r.malas || [];
   await Promise.all(['windows', 'edge'].map(cargarVocesDe));
   pintarLector();
 }
@@ -1082,6 +1123,8 @@ function pintarLector() {
   $('lecCmd').value = LEC.comando;
   $('lecEj').textContent = `${LEC.comando} ${LEC.voces[1]?.alias || 'voz'} hola`;
   $('lecTT').checked = LEC.plataformas.tiktok; $('lecKK').checked = LEC.plataformas.kick; $('lecTW').checked = LEC.plataformas.twitch !== false; $('lecYT').checked = LEC.plataformas.youtube !== false;
+  $('lecRegalos').checked = !!LEC.leerRegalos; $('lecMalas').checked = !!LEC.malasPalabras;
+  if (LEC_MALAS.length) { $('lecMalasN').textContent = LEC_MALAS.length; $('lecMalasVer').innerHTML = LEC_MALAS.map(p => `<span>${esc(p.replace('*', '…'))}</span>`).join(''); }
   $('lecDon').checked = LEC.donaciones; $('lecNombre').checked = LEC.leerNombre; $('lecLinks').checked = LEC.saltarEnlaces;
   $('lecVol').value = LEC.volumen; $('lecVolO').textContent = Math.round(LEC.volumen * 100) + '%';
   $('lecMax').value = LEC.maxLetras; $('lecEspera').value = LEC.espera; $('lecCola').value = LEC.maxCola;
@@ -1125,6 +1168,7 @@ document.querySelectorAll('#lecModo button').forEach(b => b.onclick = () => { LE
 const enlazar = (id, fn, ev = 'change') => $(id).addEventListener(ev, () => { fn($(id)); guardarLector(); });
 enlazar('lecCmd', el => LEC.comando = el.value.trim() || '!tts');
 enlazar('lecTT', el => LEC.plataformas.tiktok = el.checked); enlazar('lecKK', el => LEC.plataformas.kick = el.checked); enlazar('lecTW', el => LEC.plataformas.twitch = el.checked); enlazar('lecYT', el => LEC.plataformas.youtube = el.checked);
+enlazar('lecRegalos', el => LEC.leerRegalos = el.checked); enlazar('lecMalas', el => LEC.malasPalabras = el.checked);
 enlazar('lecDon', el => LEC.donaciones = el.checked); enlazar('lecNombre', el => LEC.leerNombre = el.checked); enlazar('lecLinks', el => LEC.saltarEnlaces = el.checked);
 enlazar('lecVol', el => { LEC.volumen = Number(el.value); $('lecVolO').textContent = Math.round(LEC.volumen * 100) + '%'; }, 'input');
 enlazar('lecMax', el => LEC.maxLetras = Number(el.value)); enlazar('lecEspera', el => LEC.espera = Number(el.value)); enlazar('lecCola', el => LEC.maxCola = Number(el.value));

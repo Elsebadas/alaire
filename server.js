@@ -456,6 +456,7 @@ app.post('/api/escena', (req, res) => {
   const clean = list => (Array.isArray(list) ? list : []).slice(0, 40).map(o => ({ // hasta 40: los de serie + cámara + tus imágenes
     id: String(o.id || '').slice(0, 20), on: o.on !== false, src: String(o.src || '').slice(0, 2000),
     x: Number(o.x) || 0, y: Number(o.y) || 0, w: Number(o.w) || 100, h: Number(o.h) || 100,
+    filtro: ['solo', 'plataforma'].includes(o.filtro) ? o.filtro : '', // el enlace de cada plataforma cambia este parámetro
   })).filter(o => o.src.startsWith('/overlay/'));
   if (escena) config.escena = { h: clean(escena.h), v: clean(escena.v) };
   if (ui && typeof ui === 'object') config.overlayUI = ui;

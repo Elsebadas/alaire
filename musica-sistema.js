@@ -71,7 +71,7 @@ return ""`;
 
 module.exports = function musicaSistema({ alSonar, log = () => {} }) {
   const SOPORTADO = process.platform === 'win32' || process.platform === 'darwin';
-  // modo: 'spotify' (solo Spotify) · 'todo' (cualquier música del PC) · 'no' (apagado)
+  // modo: 'spotify' (solo Spotify) · 'apple' (solo Apple Music / iTunes) · 'todo' (cualquier música del PC) · 'no' (apagado)
   let modo = 'spotify', proc = null, timer = null, ahora = null, portada = null, portadaV = 0, error = '', fallos = 0, buf = '';
 
   function poner(o) {
@@ -93,7 +93,8 @@ module.exports = function musicaSistema({ alSonar, log = () => {} }) {
   }
 
   function windows() {
-    const filtro = modo === 'spotify' ? 'Spotify' : '';
+    // Apple Music de Windows se anuncia como «AppleInc.AppleMusicWin…»; el iTunes de siempre, como «iTunes»
+    const filtro = modo === 'spotify' ? 'Spotify' : modo === 'apple' ? 'AppleMusic|iTunes' : '';
     proc = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', Buffer.from(PS(filtro), 'utf16le').toString('base64')],
       { windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
     buf = '';
@@ -121,8 +122,8 @@ module.exports = function musicaSistema({ alSonar, log = () => {} }) {
     const tick = async () => {
       if (ocupado) return; ocupado = true;
       try {
-        let txt = await leer(MAC_SPOTIFY);
-        if (!txt && modo === 'todo') txt = await leer(MAC_MUSICA);
+        let txt = modo === 'apple' ? '' : await leer(MAC_SPOTIFY); // Mac: «Música» es Apple Music
+        if (!txt && (modo === 'todo' || modo === 'apple')) txt = await leer(MAC_MUSICA);
         if (!txt) return poner(null);
         const [title, artist, cover, estado, pos, dur] = txt.split('\t');
         const num = v => Number(String(v || '').replace(',', '.')) || 0;
@@ -140,7 +141,7 @@ module.exports = function musicaSistema({ alSonar, log = () => {} }) {
   }
 
   return {
-    ponerModo(m) { m = ['spotify', 'todo', 'no'].includes(m) ? m : 'spotify'; if (m !== modo || (!proc && !timer)) { modo = m; arrancar(); } return modo; },
+    ponerModo(m) { m = ['spotify', 'apple', 'todo', 'no'].includes(m) ? m : 'spotify'; if (m !== modo || (!proc && !timer)) { modo = m; arrancar(); } return modo; },
     modo: () => modo, ahora: () => ahora, portada: () => portada, parar,
     estado: () => ({ modo, soportado: SOPORTADO, error, ahora: ahora ? { title: ahora.title, artist: ahora.artist, playing: ahora.playing } : null }),
   };

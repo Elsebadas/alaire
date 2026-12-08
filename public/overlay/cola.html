@@ -35,8 +35,8 @@
 <script src="fuentes-lista.js"></script>
 <script src="marca.js"></script>
 <script>
-// ?demo=1 (vista previa) · ?max=5 (cuántos de la cola se ven)
-const DEMO = param('demo', '0') === '1', MAX = numParam('max', 4);
+// ?demo=1 (vista previa) · ?max=5 (cuántos de la cola se ven) · ?titulo=… (nombre de la cola)
+const DEMO = param('demo', '0') === '1', MAX = numParam('max', 4), TITULO = (param('titulo', '') || '').trim().slice(0, 40) || 'Juega conmigo';
 const $ = id => document.getElementById(id);
 const PLAT = ['tiktok', 'kick', 'twitch', 'youtube'];
 const nombre = g => `${PLAT.includes(g.platform) ? mark(g.platform) : ''}${esc(g.user)}`;
@@ -48,7 +48,7 @@ function pintar() {
   const on = !!cola && (cola.abierta || cola.jugando.length > 0);
   $('cola').classList.toggle('on', on);
   if (!on) return;
-  $('lbl').textContent = cola.abierta ? 'Juega conmigo' : 'Cola cerrada';
+  $('lbl').textContent = cola.abierta ? TITULO : 'Cola cerrada';
   $('n').textContent = cola.total ? `${fmt(cola.total)} en cola` : '';
   const sig = cola.lista.slice(0, MAX), resto = cola.lista.length - sig.length;
   $('cuerpo').innerHTML = `${cola.abierta ? `<div class="como">Escribe <b>${esc(cola.comando)}</b> en el chat para entrar</div>` : ''}

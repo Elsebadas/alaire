@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<title>Overlays · Panel Multistream</title>
+<title>Overlays · AlAire</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="/icono.png" type="image/png">
 <style>
@@ -44,12 +44,41 @@
   .seg { display: inline-flex; background: var(--bg); border: 1px solid var(--line); border-radius: 7px; padding: 2px; }
   .seg button { background: none; border: 0; color: var(--mut); padding: 4px 9px; border-radius: 5px; cursor: pointer; font: inherit; }
   .seg button.on { background: #262830; color: var(--txt); }
+  #fmt button { padding: 6px 12px; font-weight: 600; }
+  #fmt button[data-v="kick"].on { background: #53fc18; color: #0b0d0a; }
+  #fmt button[data-v="twitch"].on { background: #9146ff; color: #fff; }
+  #fmt button[data-v="youtube"].on { background: #ff0033; color: #fff; }
+  #fmt button[data-v="tiktok"].on { background: linear-gradient(135deg, #25f4ee, #fe2c55); color: #fff; }
+  #fmt button[data-v="todas"].on { background: linear-gradient(135deg, #8b6cff, #e0459b); color: #fff; }
+  .junto-tx { display: block; font-size: 11.5px; color: var(--mut); font-weight: 400; margin-top: 2px; }
   .seg[data-k="diseno"] { flex-wrap: wrap; max-width: 230px; justify-content: flex-end; }
   main { padding: 18px 22px 40px; min-width: 0; }
   .bar { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
   .bar .sp { flex: 1; }
+  .bar.vp { margin-top: -4px; padding: 8px 10px; border-radius: 12px; background: rgba(255, 255, 255, .03); border: 1px solid var(--line, #2a2d38); }
+  .bar.vp .lbvp { font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--mut); margin-right: 2px; }
+  .bar.vp #data button[data-v="vivo"].on { background: linear-gradient(135deg, #e0459b, #ff5e5e); color: #fff; }
+  .bar.vp #data button[data-v="vivo"].on::before { content: '● '; }
+  .opv { display: grid; grid-template-columns: max-content 1fr; gap: 10px 16px; align-items: center; margin: -2px 0 12px; padding: 12px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+  .opv .lb { color: var(--mut); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+  .opv .fila { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+  .plegable { margin-top: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+  .plegable > summary { cursor: pointer; padding: 12px 16px; font-weight: 600; color: #c4c7cf; }
+  .plegable[open] > summary { border-bottom: 1px solid var(--line); }
+  .plegable > .opv { margin: 0; border: 0; background: none; }
+  .plegable > .links { margin: 0; padding: 12px 16px; }
   .btn { background: #1d1f26; color: var(--txt); border: 1px solid var(--line); padding: 6px 11px; border-radius: 7px; cursor: pointer; font: inherit; }
   .scene { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 8px; }
+  /* guías al mover: márgenes, centro y bordes de los demás */
+  .scene .guias { position: absolute; inset: 0; pointer-events: none; z-index: 60; }
+  .guias .margen { position: absolute; border: 1px dashed rgba(255, 255, 255, .45); border-radius: 4px; }
+  .guias .cen { position: absolute; background: rgba(255, 255, 255, .18); }
+  .guias .cen.v { top: 0; bottom: 0; width: 1px; } .guias .cen.h { left: 0; right: 0; height: 1px; }
+  .guias .gl { position: absolute; background: #ff3d9a; box-shadow: 0 0 6px #ff3d9a; }
+  .guias .gl.v { top: 0; bottom: 0; width: 2px; margin-left: -1px; } .guias .gl.h { left: 0; right: 0; height: 2px; margin-top: -1px; }
+  @keyframes destello { 0%, 100% { box-shadow: 0 0 0 0 rgba(139, 108, 255, 0); } 30% { box-shadow: 0 0 0 4px rgba(139, 108, 255, .55); } }
+  .destello { animation: destello 1.2s ease 1; border-radius: 12px; }
+  .guias .xy { position: absolute; font: 700 11px/1 "Segoe UI", sans-serif; color: #fff; background: rgba(0, 0, 0, .8); padding: 4px 7px; border-radius: 6px; white-space: nowrap; }
   .scene.oscuro { background: radial-gradient(ellipse at 72% 38%, rgba(255, 170, 80, .28), transparent 50%), radial-gradient(ellipse at 22% 82%, rgba(60, 120, 210, .42), transparent 55%), linear-gradient(160deg, #3a4a5e, #1a212c 55%, #2a2134); }
   .scene.claro { background: radial-gradient(ellipse at 30% 30%, rgba(255, 255, 255, .85), transparent 55%), linear-gradient(160deg, #c9d6e2, #9fb3c6 55%, #d8c8b5); }
   .scene.vert { aspect-ratio: 9 / 16; width: auto; height: min(78vh, 1100px); margin: 0 auto; }
@@ -85,26 +114,62 @@
   /* modo sencillo: menos botones; lo demás en «Más opciones» */
   body.sencillo .adv:not(fieldset.abierto .adv) { display: none !important; } /* el overlay que tocaste enseña TODAS sus opciones */
   /* editando uno: solo sus cosas (lo demás vuelve al cerrar con ✕) */
-  body.sencillo.editando #extras, body.sencillo.editando #selChips, body.sencillo.editando #selBox > .desc, body.sencillo.editando aside > .sub, body.sencillo.editando #imgAjustes:empty { display: none !important; }
+  /* al editar uno, la lista de overlays sigue a la vista (el que editas, resaltado) para saltar a otro con un toque */
+  body.sencillo.editando #extras, body.sencillo.editando #selBox > .desc, body.sencillo.editando aside > .sub, body.sencillo.editando #imgAjustes:empty { display: none !important; }
+  body.editando #selCtl { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
   .selcab { display: flex; align-items: center; gap: 8px; margin: 6px 0 2px; clear: both; } .selcab .nombre { flex: 1; margin: 0 !important; }
   .selcab .btn { padding: 4px 10px; }
-  .chips .gr { flex: 1 0 100%; color: var(--mut); font-size: 11.5px; font-weight: 600; margin: 4px 0 -2px; }
-  .chips button.add { border-style: dashed; color: #9aa0ad; }
-  .chips button.add::before { content: '＋ '; color: #7ee2a0; }
-  .chips button.add:hover { color: #fff; border-color: #7ee2a0; }
   /* el aviso de arriba */
   .toca { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; padding: 10px 14px; border-radius: 12px; font-size: 13.5px;
     background: linear-gradient(90deg, rgba(91, 141, 255, .16), rgba(91, 141, 255, .05)); border: 1px solid rgba(91, 141, 255, .35); }
-  .medida { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; padding: 12px 14px; border-radius: 12px; font-size: 13.5px;
-    background: linear-gradient(90deg, rgba(88, 101, 242, .22), rgba(255, 79, 163, .10)); border: 1px solid rgba(88, 101, 242, .5); }
-  .medida > div { flex: 1; } .medida .em { font-size: 22px; } .medida small { color: var(--mut); display: block; font-size: 12px; margin-top: 2px; }
-  .medida .btn.pri { background: #5865f2; border-color: #5865f2; color: #fff; white-space: nowrap; }
+  /* «Overlays a tu medida»: tarjeta grande con borde animado, qué incluye, cómo funciona y un ejemplo */
+  #medida { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; margin: 0 0 14px; padding: 24px 26px; border-radius: 18px; border: 2px solid transparent;
+    background: linear-gradient(135deg, #17132a, #1a1022 60%, #101425) padding-box, linear-gradient(120deg, #8b6cff, #e0459b, #5865f2, #8b6cff) border-box;
+    background-size: 100% 100%, 300% 300%; animation: mdBorde 7s linear infinite; box-shadow: 0 10px 40px rgba(139, 108, 255, .18); position: relative; overflow: hidden; }
+  #medida[hidden] { display: none; }
+  @keyframes mdBorde { to { background-position: 0 0, 300% 50%; } }
+  #medida::before { content: ''; position: absolute; right: -80px; top: -120px; width: 360px; height: 360px; border-radius: 50%; background: radial-gradient(circle, rgba(224, 69, 155, .22), transparent 65%); pointer-events: none; }
+  #medida .md-tx { flex: 1 1 420px; min-width: 0; position: relative; }
+  #medida .md-tag { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #fff; padding: 4px 10px; border-radius: 99px; background: linear-gradient(135deg, #8b6cff, #e0459b); }
+  #medida h3 { margin: 10px 0 6px; font-size: 24px; line-height: 1.15; }
+  #medida h3 .gr { background: linear-gradient(135deg, #a58cff, #ff6fb5); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  #medida p { margin: 0 0 12px; color: #c4c7cf; font-size: 13.5px; max-width: 560px; }
+  #medida .md-inc { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  #medida .md-inc span { font-size: 12.5px; padding: 5px 10px; border-radius: 9px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .1); }
+  #medida .md-pasos { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; font-size: 13px; color: #e4e6ee; }
+  #medida .md-pasos li { display: flex; align-items: center; gap: 8px; }
+  #medida .md-pasos b { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #5865f2; font-size: 12px; }
+  #medida .md-pasos li { padding: 6px 12px 6px 6px; border-radius: 99px; background: rgba(88, 101, 242, .12); border: 1px solid rgba(88, 101, 242, .3); }
+  #medida .md-pasos .md-user { color: #fff; font-weight: 700; margin-left: 4px; }
+  #medida #medidaUser { margin-left: -8px; }
+  #medida .md-lado { display: flex; flex-direction: column; align-items: stretch; gap: 14px; flex: 0 0 250px; position: relative; }
+  #medida .md-demo { display: grid; gap: 8px; transform: rotate(-2deg); }
+  #medida .mo { border-radius: 12px; padding: 10px 12px; background: rgba(12, 10, 20, .85); border: 1px solid rgba(165, 140, 255, .45); box-shadow: 0 6px 20px rgba(0, 0, 0, .4); }
+  #medida .mo small { display: block; font-size: 9.5px; font-weight: 800; letter-spacing: .12em; color: #ff6fb5; }
+  #medida .mo b { font-size: 14px; }
+  #medida .mo.meta i { display: block; height: 7px; margin-top: 6px; border-radius: 99px; background: rgba(255, 255, 255, .1); overflow: hidden; }
+  #medida .mo.meta i u { display: block; width: 68%; height: 100%; background: linear-gradient(90deg, #8b6cff, #e0459b); animation: mdBarra 3s ease-in-out infinite alternate; }
+  @keyframes mdBarra { from { width: 35%; } to { width: 82%; } }
+  #medida .mo.alerta { display: flex; align-items: center; gap: 10px; margin-left: 26px; border-color: rgba(255, 111, 181, .55); }
+  #medida .mo.alerta > span { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; font-weight: 800; background: linear-gradient(135deg, #8b6cff, #e0459b); }
+  #medida .btn.pri { background: #5865f2; border: 0; color: #fff; font-weight: 700; font-size: 15px; padding: 12px 18px; border-radius: 12px; white-space: nowrap; box-shadow: 0 6px 22px rgba(88, 101, 242, .45); transition: transform .15s; }
+  #medida .btn.pri:hover { transform: translateY(-2px); }
+  @media (prefers-reduced-motion: reduce) { #medida, #medida .mo.meta i u { animation: none; } }
   body.captura .medida { display: none; }
   .tcard.mas { border-style: dashed; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 6px; min-height: 120px; text-align: center; }
   .tcard.mas .mas-ic { font-size: 30px; color: #7ee2a0; line-height: 1; } .tcard.mas .nom { padding: 0 8px; }
   .tcard.mas:hover { border-color: #7ee2a0; }
   .toca .em { font-size: 20px; } .toca small { color: var(--mut); display: block; font-size: 12px; margin-top: 1px; }
-  body.captura .toca { display: none; }
+  body.captura .toca, body.captura .obs-link { display: none; }
+  /* el enlace para OBS: lo principal de la página, arriba y siempre a la vista */
+  .obs-link { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; padding: 14px 16px; border-radius: 14px;
+    background: linear-gradient(135deg, rgba(139,108,255,.16), rgba(224,69,155,.10)); border: 1px solid rgba(139,108,255,.45); }
+  .obs-link .em { font-size: 26px; }
+  .obs-link .tx { flex: 0 1 auto; min-width: 210px; } .obs-link .tx b { display: block; font-size: 15px; } .obs-link .tx small { color: var(--mut); font-size: 12px; }
+  .obs-link input { flex: 1; min-width: 160px; background: #0d0f14; border: 1px solid var(--line); color: #c4c7cf; border-radius: 9px; padding: 9px 11px; font: 12.5px ui-monospace, Consolas, monospace; }
+  .obs-link .btn.pri { background: linear-gradient(135deg, #8b6cff, #e0459b); border: 0; color: #fff; font-weight: 700; padding: 9px 18px; white-space: nowrap; }
+  .obs-link .como { color: #b9a8ff; font-size: 12.5px; white-space: nowrap; cursor: pointer; text-decoration: underline; }
+  @media (max-width: 900px) { .obs-link { flex-wrap: wrap; } .obs-link input { flex-basis: 100%; order: 3; } }
   /* el estilo, plegado en una línea */
   .temas .tt { align-items: center; }
   .temas .tt #temaAct { color: #b9d0ff; }
@@ -119,6 +184,7 @@
   body.sencillo #selBox { order: -3; }
   body.sencillo aside fieldset[data-ov] { display: none; }
   body.sencillo aside fieldset[data-ov].abierto { display: block; order: -2; } /* lo que tocaste, justo debajo */
+  body.sencillo #estiloGen { display: none; } body.sencillo #estiloGen.abierto { display: block; order: -3; border-color: #8b6cff; } /* sale al pulsar «Cambiar estilo» */
   aside fieldset[data-ov].abierto legend { color: #b9d0ff; }
   /* cámara e imágenes */
   body.sencillo #extras { order: -1; }
@@ -131,8 +197,21 @@
   .galeria button.puesto::after { content: '✓'; position: absolute; left: 3px; top: 2px; font-size: 11px; color: #7ee2a0; font-weight: 700; text-shadow: 0 0 3px #000; }
   #selBox .nada { color: var(--mut); margin: 8px 0 4px; }
   #selBox .nombre { font-size: 15px; font-weight: 600; margin: 8px 0 2px; }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; }
-  .chips button { background: #1a1c23; border: 1px solid var(--line); color: #c4c7cf; border-radius: 999px; padding: 4px 10px; cursor: pointer; font: inherit; font-size: 12px; }
+  /* lista «Tus overlays»: botones con icono; el que editas, con el degradado de AlAire */
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; margin: 10px 0 4px; clear: both; } /* clear: la leyenda va flotando y sin esto la lista se aplastaba a su lado */
+  .chips .gr { flex: 1 0 100%; display: flex; align-items: center; gap: 7px; color: #c4c7cf; font-size: 10.5px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; margin: 8px 0 1px; }
+  .chips .gr::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #ff3b4f; box-shadow: 0 0 8px #ff3b4f; }
+  .chips .gr.mas::before { background: #7ee2a0; box-shadow: none; }
+  .chips button { display: inline-flex; align-items: center; gap: 6px; background: linear-gradient(180deg, #1f2230, #191b24); border: 1px solid #2c3040; color: #e4e6ee;
+    border-radius: 11px; padding: 7px 11px; cursor: pointer; font: inherit; font-size: 12.5px; font-weight: 500; transition: transform .15s, box-shadow .15s, border-color .15s; }
+  .chips button .ic { font-size: 14px; line-height: 1; }
+  .chips button:hover { border-color: #8b6cff; transform: translateY(-1px); box-shadow: 0 4px 14px rgba(139, 108, 255, .25); }
+  .chips button.sel { background: linear-gradient(135deg, #8b6cff, #e0459b); border-color: transparent; color: #fff; font-weight: 700; box-shadow: 0 4px 16px rgba(224, 69, 155, .35); }
+  .chips button.add { background: transparent; border: 1px dashed #3a3f50; color: #9aa0ad; }
+  .chips button.add .ic { filter: grayscale(1); opacity: .7; }
+  .chips button.add::after { content: '＋'; color: #7ee2a0; font-weight: 700; }
+  .chips button.add:hover { border-color: #7ee2a0; color: #fff; background: rgba(126, 226, 160, .07); box-shadow: none; }
+  .chips button.add:hover .ic { filter: none; opacity: 1; }
   .chips button.off:not(.add) { opacity: .45; text-decoration: line-through; }
   .chips button.img { display: inline-flex; align-items: center; gap: 6px; padding-right: 5px; }
   .chips button .x { display: inline-grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; background: #2b2e38; color: #cfd2da; font-size: 10px; text-decoration: none; opacity: 1; }
@@ -140,7 +219,6 @@
   .f.capa { flex-wrap: wrap; row-gap: 6px; } .f.capa > span { flex: 1 0 100%; }
   .capas { display: flex; gap: 4px; flex: 1; } .capas .btn { flex: 1; padding: 6px 4px; font-size: 12.5px; white-space: nowrap; }
   .btn.rojo { border-color: #5a2a30; color: #ff9aa2; } .btn.rojo:hover { background: #3a1a1f; }
-  .chips button.sel { border-color: #6b9bff; color: #fff; background: #1f2a44; }
   .chk { display: inline-flex; align-items: center; gap: 6px; color: var(--mut); cursor: pointer; }
   details.help summary { cursor: pointer; font-weight: 600; color: var(--txt); }
   details.help[open] summary { margin-bottom: 6px; }
@@ -185,10 +263,10 @@
   aside select { max-width: 150px; min-width: 0; text-overflow: ellipsis; } aside { overflow-x: hidden; }
   .btn { border-radius: 9px; }
   /* interruptores en vez de casillas */
-  aside input[type=checkbox], .bar input[type=checkbox] { appearance: none; -webkit-appearance: none; width: 36px; height: 20px; border-radius: 999px; background: #2b2e38; position: relative; cursor: pointer; transition: background .2s; flex: none; margin: 0; }
-  aside input[type=checkbox]::after, .bar input[type=checkbox]::after { content: ''; position: absolute; left: 3px; top: 3px; width: 14px; height: 14px; border-radius: 50%; background: #9aa0ad; transition: transform .2s, background .2s; }
-  aside input[type=checkbox]:checked, .bar input[type=checkbox]:checked { background: #3d7bff; }
-  aside input[type=checkbox]:checked::after, .bar input[type=checkbox]:checked::after { transform: translateX(16px); background: #fff; }
+  aside input[type=checkbox], .bar input[type=checkbox], .opv input[type=checkbox] { appearance: none; -webkit-appearance: none; width: 36px; height: 20px; border-radius: 999px; background: #2b2e38; position: relative; cursor: pointer; transition: background .2s; flex: none; margin: 0; }
+  aside input[type=checkbox]::after, .bar input[type=checkbox]::after, .opv input[type=checkbox]::after { content: ''; position: absolute; left: 3px; top: 3px; width: 14px; height: 14px; border-radius: 50%; background: #9aa0ad; transition: transform .2s, background .2s; }
+  aside input[type=checkbox]:checked, .bar input[type=checkbox]:checked, .opv input[type=checkbox]:checked { background: #3d7bff; }
+  aside input[type=checkbox]:checked::after, .bar input[type=checkbox]:checked::after, .opv input[type=checkbox]:checked::after { transform: translateX(16px); background: #fff; }
   /* «Más efectos»: lo que casi nadie toca, plegado */
   details.mas { margin: 6px 0 4px; border-top: 1px dashed #2a2d37; padding-top: 6px; }
   details.mas > summary { cursor: pointer; color: #9fb6e8; font-weight: 600; font-size: 12.5px; list-style: none; padding: 4px 0; }
@@ -233,11 +311,19 @@
   .tcard .nom small { display: block; color: var(--mut); font-weight: 400; font-size: 11.5px; margin-top: 1px; }
   .temas .claro-osc { margin-left: auto; }
   body.captura .temas { display: none; }
+  /* botón de volver: bien visible */
+  a.volver { display:inline-flex; align-items:center; gap:8px; padding:9px 16px 9px 12px; border-radius:99px; text-decoration:none; font-weight:700; font-size:14px; color:#fff;
+    background:linear-gradient(135deg,#8b6cff,#e0459b); box-shadow:0 4px 16px rgba(139,108,255,.35); transition:transform .15s, box-shadow .15s; white-space:nowrap; }
+  a.volver:hover { transform:translateY(-1px); box-shadow:0 6px 22px rgba(224,69,155,.45); }
+  a.volver .fl { display:grid; place-items:center; width:22px; height:22px; border-radius:50%; background:rgba(255,255,255,.22); font-size:13px; }
+  html.en-app a.volver { display:none; }
 </style>
+<script>try { if (window.parent !== window && typeof parent.ir === 'function') document.documentElement.classList.add('en-app'); } catch {}</script>
 </head>
 <body>
 <div class="app">
   <aside>
+    <a class="volver" href="/" style="margin-bottom:14px; order:-5; align-self:flex-start"><span class="fl">←</span> Volver al panel</a>
     <h1>🎨 Overlays</h1>
     <p class="sub">Toca un overlay en la vista previa para cambiarlo. Todo se guarda solo.</p>
 
@@ -248,6 +334,8 @@
       <div id="selCtl" hidden>
         <div class="selcab"><div class="nombre" id="selName"></div><button class="btn" onclick="elegir(null)" title="Cerrar y ver todos">✕ Cerrar</button></div>
         <div class="f"><span>Sale en el directo</span><input type="checkbox" id="selOn" class="nolink"></div>
+        <div class="f" id="selJuntoF" hidden><span>🌐 En los 4 directos<small class="junto-tx" id="selJuntoTx"></small></span><input type="checkbox" id="selJunto" class="nolink"></div>
+        <div class="f" id="selSoloAl" hidden><span class="mut" id="selSoloAlTx"></span></div>
         <div class="f"><span>Tamaño de este</span><div class="ctl"><input type="range" id="selTam" class="nolink" min="0.5" max="2" step="0.05" value="1"><output></output></div></div>
         <div class="f"><span class="mut" id="selPos"></span><button class="btn" onclick="resetSel()">Volver a su sitio</button></div>
         <div class="f capa"><span>Capa <small id="selCapa" class="mut"></small></span><div class="capas">
@@ -290,8 +378,8 @@
 
     <div id="imgAjustes"></div>
 
-    <fieldset id="estiloGen" class="adv"><legend>🎨 Estilo general</legend>
-      <p class="desc">El diseño se elige arriba, encima de la vista previa. Aquí: claro u oscuro y el tamaño de todo.</p>
+    <fieldset id="estiloGen"><legend>🎨 Estilo general</legend>
+      <p class="desc">El estilo se elige a la derecha. Aquí: claro u oscuro, el tamaño de todo y los detalles.</p>
       <div class="f" hidden><span>Diseño</span><div class="seg" data-k="diseno"><button data-v="clasico" class="on">Clásico</button><button data-v="digital" hidden>Digital</button><button data-v="neon">Neón</button><button data-v="pop" hidden>Pop</button><button data-v="tactico" hidden title="Ángulos rectos y letras técnicas">Táctico</button><button data-v="heroe" hidden title="Colores vivos y formas inclinadas">Héroe</button><button data-v="noir" hidden title="Oscuro y elegante, con letra clásica">Noir</button></div></div>
       <div class="f"><span>Tema</span><div class="seg" data-k="tema"><button data-v="oscuro" class="on">Oscuro</button><button data-v="claro">Claro</button></div></div>
       <div class="f adv"><span>Fondo de tarjetas</span><div class="ctl"><input type="range" data-k="opacidad" min="0" max="1" step="0.05" value="0.9"><output></output></div></div>
@@ -411,6 +499,7 @@
 
     <fieldset data-ov="cola"><legend>🎮 Partidas con viewers</legend>
       <p class="desc">Se maneja en la página <b>🎬 Directo</b> de la app (o desde la botonera del móvil). Enseña quién juega ahora y los siguientes de la cola. Solo se ve con la cola abierta o con alguien jugando.</p>
+      <div class="f"><span>Nombre de la cola</span><input type="text" data-k="titulo" data-o="cola" maxlength="40" placeholder="Juega conmigo"></div>
       <div class="f"><span>Cuántos de la cola se ven</span><div class="ctl"><input type="range" data-k="max" data-o="cola" min="1" max="10" step="1" value="4"><output></output></div></div>
     </fieldset>
 
@@ -454,9 +543,23 @@
   </aside>
 
   <main>
-    <div class="medida" id="medida" hidden><span class="em">✨</span><div><b>¿Quieres overlays hechos a tu medida?</b> Con tu nombre, tus colores y tu estilo.
-      <small>Escríbeme por Discord<span id="medidaUser"></span> y te preparo el tuyo: lo instalas con un clic.</small></div><button class="btn pri" id="medidaBtn">💬 Hablar por Discord</button></div>
-    <div class="toca"><span class="em">👆</span><div><b>Toca un overlay de la vista previa</b> para editarlo · arrástralo para moverlo.</div></div>
+    <div class="medida" id="medida" hidden>
+      <div class="md-tx">
+        <span class="md-tag">✨ Overlays a tu medida</span>
+        <h3>Haz que tu directo se vea <span class="gr">único</span></h3>
+        <p>Te diseño un paquete solo para tu canal: tu nombre, tu logo, tus colores y tu estilo en todos los overlays.</p>
+        <div class="md-inc"><span>🎨 Tus colores y tu logo</span><span>🔔 Alertas a juego</span><span>🖼️ Pantallas de inicio y pausa</span><span>📱 Horizontal y vertical</span></div>
+        <ol class="md-pasos"><li><b>1</b>Escríbeme por Discord<span id="medidaUser"></span></li><li><b>2</b>Te lo preparo</li><li><b>3</b>Lo instalas con un clic</li></ol>
+      </div>
+      <div class="md-lado">
+        <div class="md-demo" aria-hidden="true">
+          <div class="mo meta"><small>META DEL DIRECTO</small><b>Nueva webcam</b><i><u></u></i></div>
+          <div class="mo alerta"><span>N</span><div><small>NUEVO SEGUIDOR</small><b>NicoPlays</b></div></div>
+        </div>
+        <button class="btn pri" id="medidaBtn">💬 Hablar por Discord</button>
+      </div>
+    </div>
+    <div class="toca"><span class="em">👆</span><div><b>Toca el overlay que quieras editar</b> en la vista previa y sus opciones salen al lado. Arrástralo para moverlo: se pega solo a los márgenes, al centro y a los demás (con <b>Alt</b> va libre; con las <b>flechas</b> lo afinas).</div></div>
     <section class="temas" id="temas">
       <div class="tt"><b>🎨 Estilo: <span id="temaAct">Clásico</span></b><span>Cambia todos los overlays a la vez.</span><button class="btn" id="temaPlegar" onclick="plegarTemas()">Cambiar estilo ▾</button></div>
       <div id="temaCuerpo">
@@ -480,21 +583,21 @@
       </div>
     </section>
     <div class="bar">
-      <div class="seg" id="fmt"><button data-v="h" class="on">🖥 Horizontal · Kick / OBS</button><button data-v="v">📱 Vertical · TikTok</button></div>
-      <div class="seg adv" id="data"><button data-v="demo" class="on">Datos de ejemplo</button><button data-v="vivo">En vivo</button></div>
-      <div class="seg adv" id="solo" title="Qué plataforma cuentan la meta, el top, los espectadores, las alertas, el chat y el menú de regalos en este formato"><button data-v="">Todas juntas</button><button data-v="kick,twitch,youtube">Kick + Twitch + YouTube</button><button data-v="kick,twitch">Kick + Twitch</button><button data-v="kick">Solo Kick</button><button data-v="twitch">Solo Twitch</button><button data-v="tiktok">Solo TikTok</button></div>
-      <div class="seg adv" id="bg"><button data-v="oscuro" class="on">Fondo oscuro</button><button data-v="claro">Fondo claro</button></div>
+      <div class="seg" id="fmt" title="Cada plataforma tiene su enlace: sus alertas solo salen en su directo"><button data-v="kick" class="on">🟩 Kick</button><button data-v="twitch">🟪 Twitch</button><button data-v="youtube">🟥 YouTube</button><button data-v="tiktok">📱 TikTok · vertical</button><button data-v="todas" title="Un solo enlace horizontal con todo junto: alertas, chat, meta… de todas tus plataformas">🌐 Todo en uno</button></div>
       <span class="sp"></span>
       <span id="saved">✓ Guardado</span>
-      <label class="chk" title="Enseña el recuadro y el nombre de cada overlay en la vista previa"><input type="checkbox" id="marcos" class="nolink" checked> Ver marcos</label>
       <button class="btn" onclick="testAlert()" title="Sale aquí y en OBS / TikTok LIVE Studio (no cuenta para la meta)">🔔 Probar alerta</button>
-      <button class="btn adv" onclick="replay()">Repetir animaciones</button>
-      <button class="btn adv" onclick="resetPos()" title="Vuelve a poner los overlays de este formato en su sitio y tamaño de serie">Restablecer todo</button>
-      <button class="btn" id="modoBtn" onclick="cambiarModo()">⚙ Más opciones</button>
     </div>
+    <div class="bar vp"><span class="lbvp">👁 Vista previa</span><div class="seg" id="data"><button data-v="demo" class="on">Datos de ejemplo</button><button data-v="vivo">En vivo</button></div><div class="seg" id="bg"><button data-v="oscuro" class="on">Fondo oscuro</button><button data-v="claro">Fondo claro</button></div><label class="chk" title="Enseña el recuadro y el nombre de cada overlay en la vista previa"><input type="checkbox" id="marcos" class="nolink" checked> Ver marcos</label></div>
     <div class="scene oscuro" id="scene"></div>
-    <p class="hint">En OBS / TikTok se actualiza solo. El enlace para ponerlo está en <b>Inicio → Enlaces para OBS / TikTok LIVE Studio</b><span class="adv"> o aquí abajo</span>.</p>
-    <div class="links adv" id="links"></div>
+    <div class="obs-link" id="enlaceTodo"></div>
+    <details class="plegable"><summary>🔗 Enlaces de cada overlay por separado</summary><div class="links" id="links"></div></details>
+    <details class="plegable"><summary>⚙ Otros ajustes (animaciones, restablecer)</summary>
+    <div class="opv">
+      <span class="lb" hidden>Plataformas</span><div class="fila" hidden><div class="seg" id="solo" title="Qué plataforma cuentan la meta, el top, los espectadores, las alertas, el chat y el menú de regalos en este formato"><button data-v="">Todas juntas</button><button data-v="kick,twitch,youtube">Kick + Twitch + YouTube</button><button data-v="kick,twitch">Kick + Twitch</button><button data-v="kick">Solo Kick</button><button data-v="twitch">Solo Twitch</button><button data-v="tiktok">Solo TikTok</button></div></div>
+      <span class="lb">Overlays</span><div class="fila"><button class="btn" onclick="replay()">Repetir animaciones</button><button class="btn" onclick="resetPos()" title="Vuelve a poner los overlays de este formato en su sitio y tamaño de serie">Restablecer todo</button></div>
+    </div>
+    </details>
     <details class="help">
       <summary>¿Cómo lo pongo en OBS o TikTok LIVE Studio?</summary>
       <ol>
@@ -552,7 +655,14 @@ const LAYOUTS = {
     { x: 940, y: 900, w: 140, h: 480, t: '' },
   ] },
 };
-let fmtV = new URLSearchParams(location.search).get('formato') === 'vertical' ? 'v' : 'h';
+// cada plataforma tiene su enlace: Kick, Twitch y YouTube en horizontal (comparten el mismo sitio de cada overlay) y TikTok en vertical
+const PLATS = ['kick', 'twitch', 'youtube', 'tiktok', 'todas'], NOMPLAT = { kick: 'Kick', twitch: 'Twitch', youtube: 'YouTube', tiktok: 'TikTok', todas: 'todas tus plataformas' };
+let PLATV = (() => { const q = new URLSearchParams(location.search); if (PLATS.includes(q.get('plataforma'))) return q.get('plataforma'); if (q.get('formato') === 'vertical') return 'tiktok';
+  try { const g = localStorage.getItem('ov-plat'); if (PLATS.includes(g)) return g; } catch {} return 'kick'; })();
+let fmtV = PLATV === 'tiktok' ? 'v' : 'h';
+// lo que se puede juntar «en los 4 directos» (el resto, como las alertas, sale solo en su plataforma)
+const JUNTABLE = ['chat', 'top', 'espectadores', 'meta', 'regalos'];
+let JUNTO = { chat: true, top: true, espectadores: true, meta: false, regalos: false };
 let POS = {};                              // posiciones movidas a mano: { h | hd | v: { id: { x, y } } }
 let TAMS = {};                             // tamaño propio de cada overlay: { h | hd | v: { id: 1.2 } }
 let SOLO = { h: 'kick,twitch,youtube', v: 'tiktok' };     // qué plataforma cuentan meta, top, espectadores, alertas y chat en cada formato ('' = juntas)
@@ -644,17 +754,24 @@ function readParams(ov) {
   return out;
 }
 // en modo captura, los parámetros de la página pasan a los overlays
-function urlFor(o, forPreview) {
+function urlFor(o, forPreview, plat = PLATV) {
   const p = captura ? new URLSearchParams([...PQ].filter(([k]) => !['captura', 'fondojuego', 'formato', 'juego'].includes(k))) : readParams(o.f);
   new URLSearchParams(o.q || '').forEach((v, k) => { if (!p.has(k)) p.set(k, v); });
   // el tamaño de cada overlay en su sitio × el «Tamaño» general
   const esc = Math.round((Number(new URLSearchParams(o.q || '').get('escala')) || 1) * tam() * (o.ind || 1) * 1000) / 1000;
   if (esc === 1) p.delete('escala'); else p.set('escala', esc);
-  if (!captura && o.fmt && SOLO[o.fmt] && ['meta', 'top', 'likes', 'alertas', 'espectadores'].includes(o.f)) p.set('solo', SOLO[o.fmt]);
-  // chat en horizontal: solo el de esa plataforma (en vertical TikTok ya muestra su chat, ahí sigue el de Kick)
-  if (!captura && o.fmt === 'h' && SOLO.h && o.f === 'chat') p.set('plataforma', SOLO.h);
-  // menú de regalos: «las de este formato» = lo elegido arriba para este formato; «todas» = sin filtro
-  if (o.f === 'regalos' && !captura) { const v = p.get('plataforma'); if (v === 'todas') p.delete('plataforma'); else if (!v || v === 'auto') { if (SOLO[o.fmt]) p.set('plataforma', SOLO[o.fmt]); else p.delete('plataforma'); } }
+  if (!captura) {
+    // plataforma: la de la pestaña (o, en el enlace viejo sin plataforma, lo de «Plataformas»). Lo marcado «en los 4 directos» no se filtra
+    // «Todo en uno»: sin filtro, todo junto
+    const todas = plat === 'todas', junto = todas || JUNTABLE.includes(o.f) && !!JUNTO[o.f], pl = todas ? '' : plat || SOLO[o.fmt] || '';
+    if (['meta', 'top', 'alertas', 'espectadores'].includes(o.f) && !junto && pl) p.set('solo', pl);
+    if (o.f === 'likes' && SOLO[o.fmt]) p.set('solo', SOLO[o.fmt]);
+    // chat: en vertical TikTok ya muestra el suyo (por eso ahí, junto, va el de Kick, Twitch y YouTube)
+    if (o.f === 'chat' && todas) p.delete('plataforma');
+    if (o.f === 'chat' && !junto && (plat || (o.fmt === 'h' && SOLO.h))) p.set('plataforma', plat || SOLO.h);
+    // menú de regalos: «auto» = los de esta plataforma; «todas» = sin filtro
+    if (o.f === 'regalos') { const v = p.get('plataforma'); if (v === 'todas' || junto) p.delete('plataforma'); else if (!v || v === 'auto') { if (pl) p.set('plataforma', pl); else p.delete('plataforma'); } }
+  }
   // cámara: la forma de este formato · tus colores solo si marcaste «Mis colores»
   if (o.f === 'camara') {
     p.set('forma', p.get('forma' + layKey(o.fmt || fmtV)) || 'horizontal'); p.delete('formah'); p.delete('formav'); ['anchoh', 'altoh', 'anchov', 'altov'].forEach(q => p.delete(q));
@@ -682,7 +799,7 @@ function render() {
   scene.classList.toggle('vert', fmtV === 'v');
   scene.innerHTML = L.zones.map(z => `<div class="zone" data-x="${z.x}" data-y="${z.y}" style="width:${z.w}px;height:${z.h}px">${z.t}</div>`).join('')
     + OVS.filter(o => visible(fmtV, o.f)).map(o => `<iframe src="${urlFor(o, true)}" class="${AVECES.includes(o.f) ? 'aveces' : ''}" width="${o.w}" height="${o.h}" data-id="${o.f}" data-x="${o.x}" data-y="${o.y}"></iframe>`).join('')
-    + (captura ? '' : OVS.filter(o => visible(fmtV, o.f)).map(o => `<div class="drag${o.f === SEL ? ' sel' : ''}${AVECES.includes(o.f) ? ' aveces' : ''}" data-id="${o.f}" data-x="${o.x}" data-y="${o.y}" style="width:${o.w}px;height:${o.h}px"><span>${corto(o)}${o.ind !== 1 ? ' · ' + Math.round(o.ind * 100) + '%' : ''}${AVECES.includes(o.f) ? '<i> · solo a veces</i>' : ''}</span>${o.f === 'alertas' ? '<div class="aqui">🔔 Aquí salen las alertas (solo un momento)</div>' : ''}${o.f === 'camara' ? '<i class="asa" title="Arrastra para cambiar el ancho y el alto"></i>' : ''}</div>`).join(''));
+    + (captura ? '' : OVS.filter(o => visible(fmtV, o.f)).map(o => `<div class="drag${o.f === SEL ? ' sel' : ''}${AVECES.includes(o.f) ? ' aveces' : ''}" data-id="${o.f}" data-x="${o.x}" data-y="${o.y}" style="width:${o.w}px;height:${o.h}px"><span>${corto(o)}${o.ind !== 1 ? ' · ' + Math.round(o.ind * 100) + '%' : ''}${AVECES.includes(o.f) ? '<i> · solo a veces</i>' : ''}${JUNTABLE.includes(o.f) && JUNTO[o.f] ? '<i> · 🌐 los 4</i>' : ''}</span>${o.f === 'alertas' ? '<div class="aqui">🔔 Aquí salen las alertas (solo un momento)</div>' : ''}${o.f === 'camara' ? '<i class="asa" title="Arrastra para cambiar el ancho y el alto"></i>' : ''}</div>`).join(''));
   fit();
   scene.querySelectorAll('.drag').forEach(d => d.addEventListener('pointerdown', startDrag));
   // al pasar por encima de uno «a veces», se ve entero
@@ -691,15 +808,17 @@ function render() {
     d.addEventListener('pointerenter', () => f()?.classList.add('vivo')); d.addEventListener('pointerleave', () => d.dataset.id !== SEL && f()?.classList.remove('vivo'));
   });
   scene.querySelectorAll('.drag .asa').forEach(a => a.addEventListener('pointerdown', estirarCam));
-  $('solo').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === (SOLO[fmtV] || '')));
-  const todo = host() + DIR + 'todo.html' + (fmtV === 'v' ? '?formato=vertical' : '');
+  document.querySelectorAll('#fmt button').forEach(b => b.classList.toggle('on', b.dataset.v === PLATV));
+  const todo = host() + DIR + 'todo.html?plataforma=' + PLATV + (fmtV === 'v' ? '&formato=vertical' : '');
+  $('enlaceTodo').innerHTML = `<span class="em">${fmtV === 'v' ? '📱' : '📺'}</span>
+    <div class="tx">${PLATV === 'todas' ? `<b>Tu enlace «Todo en uno» · OBS</b><small>Un solo overlay horizontal con todo junto (alertas, chat, meta… de Kick, Twitch, YouTube y TikTok) · ${L.W} × ${L.H}.</small>`
+      : `<b>Tu enlace para ${NOMPLAT[PLATV]}${fmtV === 'v' ? ' · TikTok LIVE Studio' : ' · OBS'}</b><small>Pégalo como fuente de navegador en la escena de tu directo de ${NOMPLAT[PLATV]} · ${L.W} × ${L.H}. Las alertas salen solo las de ${NOMPLAT[PLATV]}; lo marcado 🌐 sale en los 4.</small>`}</div>
+    <input readonly value="${todo}"><button class="btn pri" onclick="copy(this)">Copiar</button>
+    <a class="como" onclick="const h=document.querySelector('details.help'); h.open=true; h.scrollIntoView({behavior:'smooth'})">¿Cómo?</a>`;
   document.getElementById('links').innerHTML = `
-    <div class="link todo"><div class="t">⭐ Todo en uno (recomendado)<span class="sz">${L.W} × ${L.H}</span></div>
-      <p>Una sola fuente con todo. Marca o desmarca abajo lo que quieres ver: se aplica solo en ${fmtV === 'v' ? 'TikTok LIVE Studio' : 'OBS'}, sin tocar nada allí.</p>
-      <div class="row"><input readonly value="${todo}"><button class="btn" onclick="copy(this)">Copiar</button></div></div>
-    <h3 class="adv">Qué se muestra · o cada uno por separado</h3>`
+    <h3>Marca lo que sale en «Todo en uno» · o copia cada uno por separado</h3>`
     + OVS.map(o => `
-    <div class="link adv${visible(fmtV, o.f) ? '' : ' off'}"><div class="t"><label><input type="checkbox" class="nolink" data-show="${o.f}"${visible(fmtV, o.f) ? ' checked' : ''}> ${o.name}</label><span class="sz">${o.w} × ${o.h}</span></div>
+    <div class="link${visible(fmtV, o.f) ? '' : ' off'}"><div class="t"><label><input type="checkbox" class="nolink" data-show="${o.f}"${visible(fmtV, o.f) ? ' checked' : ''}> ${o.name}</label><span class="sz">${o.w} × ${o.h}</span></div>
     <div class="row"><input readonly value="${urlFor(o, false)}"><button class="btn" onclick="copy(this)">Copiar</button></div></div>`).join('');
   document.querySelectorAll('[data-show]').forEach(c => c.addEventListener('change', () => { (SHOW[fmtV] ||= {})[c.dataset.show] = c.checked; render(); guardar(); }));
   $('camBtn').textContent = visible(fmtV, 'camara') ? 'Quitar' : 'Poner';
@@ -710,7 +829,17 @@ const corto = o => o.name.split(' (')[0].split(' · ')[0];
 const AVECES = ['encuesta', 'sorteo', 'cola'];
 // ---- overlay elegido: que se vea, su tamaño y sus opciones ----
 let SEL = PQ.get('elegir') || null;
-function elegir(id) { const nuevo = id && id !== SEL; SEL = id; pintarSel(); if (nuevo) document.querySelector('aside').scrollTop = 0; }
+function elegir(id) { const nuevo = id && id !== SEL; SEL = id; pintarSel(); if (nuevo) irAjustes(); }
+// baja el panel de la izquierda hasta los ajustes del que tocaste (y los resalta un momento)
+function irAjustes() {
+  requestAnimationFrame(() => {
+    const aside = document.querySelector('aside'), dest = $('selCtl'); if (!aside || !dest || dest.hidden) return;
+    const top = aside.scrollTop + dest.getBoundingClientRect().top - aside.getBoundingClientRect().top - 12;
+    aside.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+    const fs = document.querySelector('aside fieldset[data-ov].abierto') || dest;
+    fs.classList.remove('destello'); void fs.offsetWidth; fs.classList.add('destello');
+  });
+}
 function pintarSel() {
   const o = SEL && OVS.find(x => x.f === SEL);
   if (SEL && !o) SEL = null;
@@ -720,13 +849,14 @@ function pintarSel() {
   // tus imágenes llevan una ✕ para eliminarlas de la lista (el archivo sigue en la galería)
   document.body.classList.toggle('editando', !!o);
   // dos grupos: lo que ya sale en tu directo y lo que puedes añadir (un toque lo pone)
-  const chip = x => `<button data-id="${x.f}" class="${x.f === SEL ? 'sel' : ''}${visible(fmtV, x.f) ? '' : ' off add'}${x.file === 'imagen' ? ' img' : ''}" title="${x.name}">${corto(x)}${x.file === 'imagen' ? `<span class="x" data-quitar="${x.f}" title="Eliminar de la lista">✕</span>` : ''}</button>`;
+  const ICONO = { alertas: '🔔', chat: '💬', meta: '🎯', top: '🏆', espectadores: '👀', musica: '🎵', redes: '🌐', regalos: '🎁', encuesta: '📊', sorteo: '🎟️', cola: '🎮', camara: '📷', likes: '❤️', lector: '🗣️' };
+  const chip = x => `<button data-id="${x.f}" class="${x.f === SEL ? 'sel' : ''}${visible(fmtV, x.f) ? '' : ' off add'}${x.file === 'imagen' ? ' img' : ''}" title="${x.name}"><span class="ic">${x.file === 'imagen' ? '🖼️' : ICONO[x.f] || (/reloj/.test(x.f) ? '⏱️' : '✨')}</span>${corto(x)}${x.file === 'imagen' ? `<span class="x" data-quitar="${x.f}" title="Eliminar de la lista">✕</span>` : ''}</button>`;
   const enDir = OVS.filter(x => visible(fmtV, x.f)), fuera = OVS.filter(x => !visible(fmtV, x.f));
   $('selChips').innerHTML = `<small class="gr">En tu directo</small>${enDir.map(chip).join('') || '<small class="mut">Nada todavía</small>'}`
-    + (fuera.length ? `<small class="gr">Puedes añadir</small>${fuera.map(chip).join('')}` : '');
+    + (fuera.length ? `<small class="gr mas">Puedes añadir</small>${fuera.map(chip).join('')}` : '');
   $('selChips').querySelectorAll('button').forEach(b => b.onclick = e => {
     if (e.target.dataset.quitar) return quitarImagen(e.target.dataset.quitar);
-    if (b.classList.contains('add')) { (SHOW[fmtV] ||= {})[b.dataset.id] = true; SEL = b.dataset.id; render(); guardar(); document.querySelector('aside').scrollTop = 0; return; }
+    if (b.classList.contains('add')) { (SHOW[fmtV] ||= {})[b.dataset.id] = true; SEL = b.dataset.id; render(); guardar(); irAjustes(); return; }
     elegir(b.dataset.id === SEL ? null : b.dataset.id);
   });
   $('selCtl').hidden = !o;
@@ -739,6 +869,9 @@ function pintarSel() {
   $('selTam').value = o.ind; $('selTam').nextElementSibling.textContent = Math.round(o.ind * 100) + '%';
   $('selPos').textContent = (POS[layKey(fmtV)] || {})[o.f] || o.ind !== 1 ? 'Movido o cambiado por ti' : 'En su sitio de serie';
   $('selAlerta').hidden = o.f !== 'alertas';
+  const jb = JUNTABLE.includes(o.f) && PLATV !== 'todas'; $('selJuntoF').hidden = !jb;
+  if (jb) { $('selJunto').checked = !!JUNTO[o.f]; $('selJuntoTx').textContent = JUNTO[o.f] ? 'Junta Kick, Twitch, YouTube y TikTok en todos tus directos' : `Cada directo enseña solo lo suyo (aquí: ${NOMPLAT[PLATV]})`; }
+  $('selSoloAl').hidden = o.f !== 'alertas'; $('selSoloAlTx').textContent = PLATV === 'todas' ? '🔔 En «Todo en uno» salen las alertas de todas tus plataformas.' : `🔔 Cada directo tiene sus alertas: aquí salen solo las de ${NOMPLAT[PLATV]}.`;
   $('selQuitar').hidden = o.file !== 'imagen';
   // en qué capa está (contando solo los que se ven): 1 = el de más arriba
   const vis = OVS.filter(x => visible(fmtV, x.f)), pos = vis.findIndex(x => x.f === o.f);
@@ -764,14 +897,8 @@ function resetSel() {
 }
 $('selTam').addEventListener('input', e => { const v = Number(e.target.value); e.target.nextElementSibling.textContent = Math.round(v * 100) + '%'; cambiarTam(v); });
 $('selOn').addEventListener('change', e => { (SHOW[fmtV] ||= {})[SEL] = e.target.checked; render(); guardar(); });
-// ---- modo sencillo / más opciones (se recuerda en este ordenador) ----
-function ponerModo(avanzado) {
-  document.body.classList.toggle('sencillo', !avanzado);
-  $('modoBtn').textContent = avanzado ? '✨ Modo sencillo' : '⚙ Más opciones';
-  try { localStorage.setItem('ov-avanzado', avanzado ? '1' : '0'); } catch {}
-}
-function cambiarModo() { ponerModo(document.body.classList.contains('sencillo')); }
-ponerModo(PQ.get('avanzado') === '1' || (PQ.get('avanzado') !== '0' && (() => { try { return localStorage.getItem('ov-avanzado') === '1'; } catch { return false; } })()));
+$('selJunto').addEventListener('change', e => { JUNTO[SEL] = e.target.checked; render(); guardar(); });
+document.body.classList.add('sencillo'); // una sola forma: tocas un overlay y salen TODAS sus opciones al lado
 $('marcos').checked = (() => { try { return localStorage.getItem('ov-marcos') !== '0'; } catch { return true; } })();
 document.body.classList.toggle('sinmarcos', !$('marcos').checked);
 $('marcos').addEventListener('change', e => { document.body.classList.toggle('sinmarcos', !e.target.checked); try { localStorage.setItem('ov-marcos', e.target.checked ? '1' : '0'); } catch {} });
@@ -783,7 +910,7 @@ function snapshotUI() {
   document.querySelectorAll('[data-k]').forEach(el => {
     controls[uiKey(el)] = el.classList.contains('seg') ? el.querySelector('.on')?.dataset.v : el.type === 'checkbox' ? el.checked : el.value;
   });
-  return { controls, useAcc: $('useAcc').checked, acc: $('acc').value, show: SHOW, solo: SOLO, soloTw: 2, pos: POS, tams: TAMS, imagenes: IMAGENES, orden: ORDEN, porTema: { ...PORTEMA, [temaElegido()]: leerTemaAj() } };
+  return { controls, useAcc: $('useAcc').checked, acc: $('acc').value, show: SHOW, solo: SOLO, soloTw: 2, junto: JUNTO, pos: POS, tams: TAMS, imagenes: IMAGENES, orden: ORDEN, porTema: { ...PORTEMA, [temaElegido()]: leerTemaAj() } };
 }
 function restoreUI(ui) {
   const c = ui.controls || {};
@@ -803,6 +930,7 @@ function restoreUI(ui) {
   if (ui.show) SHOW = ui.show.h || ui.show.v ? { h: { ...ui.show.h }, v: { ...ui.show.v } }
     : { h: { ...ui.show }, v: { ...ui.show } }; // ajustes viejos: valían para los dos formatos
   if (ui.solo) SOLO = { ...SOLO, ...ui.solo };
+  if (ui.junto) JUNTO = { ...JUNTO, ...ui.junto };
   if (!ui.soloTw && SOLO.h === 'kick') SOLO.h = 'kick,twitch,youtube'; // antes no había Twitch ni YouTube: los añadimos a lo de Kick
   if (ui.soloTw === 1 && SOLO.h === 'kick,twitch') SOLO.h = 'kick,twitch,youtube';
   if (ui.pos) POS = ui.pos;
@@ -810,8 +938,16 @@ function restoreUI(ui) {
   if (ui.orden) ORDEN = { h: [...(ui.orden.h || [])], v: [...(ui.orden.v || [])] };
   OVS = lay(fmtV).ovs;
 }
-const relUrl = o => urlFor(o, false).replace(/^https?:\/\/[^/]+/, '');
-const escenaFor = f => lay(f).ovs.map(o => ({ id: o.f, on: visible(f, o.f), src: relUrl(o), x: o.x, y: o.y, w: o.w, h: o.h }));
+const relUrl = o => urlFor(o, false, null).replace(/^https?:\/\/[^/]+/, '');
+// «filtro»: qué parámetro cambia el enlace de cada plataforma (todo.html?plataforma=kick) para que salga solo lo suyo
+function filtroDe(o) {
+  if (JUNTABLE.includes(o.f) && JUNTO[o.f]) return '';
+  if (['meta', 'top', 'alertas', 'espectadores'].includes(o.f)) return 'solo';
+  if (o.f === 'chat') return 'plataforma';
+  if (o.f === 'regalos') { const v = readParams('regalos').get('plataforma'); return !v || v === 'auto' ? 'plataforma' : ''; }
+  return '';
+}
+const escenaFor = f => lay(f).ovs.map(o => ({ id: o.f, on: visible(f, o.f), src: relUrl(o), x: o.x, y: o.y, w: o.w, h: o.h, filtro: filtroDe(o) }));
 let gt;
 function guardar() {
   if (captura) return;
@@ -838,11 +974,25 @@ function startDrag(e) {
   d.setPointerCapture(e.pointerId); d.classList.add('on');
   if (SEL !== id) elegir(id);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  // imán: se pega a los márgenes, al centro y a los bordes de los demás (con Alt se mueve libre)
+  const g = guiasDe(L, id), capa = pintarGuias(L, k);
   const move = ev => {
-    const nx = clamp(Math.round(o.x + (ev.clientX - sx) / k), -o.w + 60, L.W - 60), ny = clamp(Math.round(o.y + (ev.clientY - sy) / k), -o.h + 60, L.H - 60);
+    let nx = Math.round(o.x + (ev.clientX - sx) / k), ny = Math.round(o.y + (ev.clientY - sy) / k);
+    let gx = null, gy = null;
+    if (!ev.altKey) {
+      const thr = 9 / k;
+      const pega = (v, tam, lista) => { let mejor = null; for (const off of [0, tam / 2, tam]) for (const t of lista) { const dd = Math.abs(v + off - t); if (dd <= thr && (!mejor || dd < mejor.d)) mejor = { d: dd, v: Math.round(t - off), t }; } return mejor; };
+      const px = pega(nx, o.w, g.x), py = pega(ny, o.h, g.y);
+      if (px) { nx = px.v; gx = px.t; } if (py) { ny = py.v; gy = py.t; }
+    }
+    nx = clamp(nx, -o.w + 60, L.W - 60); ny = clamp(ny, -o.h + 60, L.H - 60);
     for (const el of [d, fr]) if (el) { el.dataset.x = nx; el.dataset.y = ny; el.style.left = nx * k + 'px'; el.style.top = ny * k + 'px'; }
+    capa.querySelector('.gl.v').style.display = gx === null ? 'none' : ''; if (gx !== null) capa.querySelector('.gl.v').style.left = gx * k + 'px';
+    capa.querySelector('.gl.h').style.display = gy === null ? 'none' : ''; if (gy !== null) capa.querySelector('.gl.h').style.top = gy * k + 'px';
+    const xy = capa.querySelector('.xy'); xy.textContent = `x ${nx} · y ${ny}`; xy.style.left = Math.max(4, nx * k) + 'px'; xy.style.top = Math.max(4, ny * k - 24) + 'px';
   };
   const up = () => {
+    capa.remove();
     d.removeEventListener('pointermove', move); d.classList.remove('on');
     const key = layKey(fmtV), x = +d.dataset.x, y = +d.dataset.y;
     if (x === o.x && y === o.y) return;
@@ -852,6 +1002,33 @@ function startDrag(e) {
   d.addEventListener('pointermove', move);
   d.addEventListener('pointerup', up, { once: true });
 }
+// márgenes de seguridad (lo que no se debe pegar al borde) y centro del lienzo
+const MARGEN = 24;
+function guiasDe(L, id) {
+  const x = [0, MARGEN, L.W / 2, L.W - MARGEN, L.W], y = [0, MARGEN, L.H / 2, L.H - MARGEN, L.H];
+  for (const z of L.zones) { x.push(z.x, z.x + z.w); y.push(z.y, z.y + z.h); } // zonas que tapa TikTok
+  for (const v of L.ovs) if (v.f !== id && visible(fmtV, v.f)) { x.push(v.x, v.x + v.w / 2, v.x + v.w); y.push(v.y, v.y + v.h / 2, v.y + v.h); }
+  return { x, y };
+}
+function pintarGuias(L, k) {
+  const c = document.createElement('div'); c.className = 'guias';
+  c.innerHTML = `<div class="margen" style="left:${MARGEN * k}px;top:${MARGEN * k}px;right:${MARGEN * k}px;bottom:${MARGEN * k}px"></div>
+    <div class="cen v" style="left:${L.W / 2 * k}px"></div><div class="cen h" style="top:${L.H / 2 * k}px"></div>
+    <div class="gl v" style="display:none"></div><div class="gl h" style="display:none"></div><div class="xy"></div>`;
+  scene.appendChild(c); return c;
+}
+// flechas del teclado: mueven el elegido 1 px (con Mayús, 10 px)
+let tFlecha;
+addEventListener('keydown', e => {
+  if (!SEL || !/^Arrow/.test(e.key) || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName)) return;
+  const L = lay(fmtV), o = L.ovs.find(x => x.f === SEL), d = scene.querySelector(`.drag[data-id="${SEL}"]`); if (!o || !d) return;
+  e.preventDefault();
+  const paso = e.shiftKey ? 10 : 1, k = scene.clientWidth / L.W;
+  const nx = +d.dataset.x + (e.key === 'ArrowLeft' ? -paso : e.key === 'ArrowRight' ? paso : 0), ny = +d.dataset.y + (e.key === 'ArrowUp' ? -paso : e.key === 'ArrowDown' ? paso : 0);
+  for (const el of [d, scene.querySelector(`iframe[data-id="${SEL}"]`)]) if (el) { el.dataset.x = nx; el.dataset.y = ny; el.style.left = nx * k + 'px'; el.style.top = ny * k + 'px'; }
+  const key = layKey(fmtV), id = SEL;
+  clearTimeout(tFlecha); tFlecha = setTimeout(() => { POS[key] = { ...(POS[key] || {}), [id]: { x: nx, y: ny } }; OVS = lay(fmtV).ovs; pintarSel(); guardar(); }, 300);
+});
 // ---- marco de la cámara a tu medida ----
 // pone la forma en «A tu medida» con ese ancho y alto (en el formato que estás viendo)
 function medidaLibre(k, w, h) {
@@ -988,13 +1165,13 @@ document.querySelectorAll('.seg').forEach(s => s.addEventListener('click', e => 
   s.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
   if (s.id === 'bg') { scene.className = 'scene ' + b.dataset.v + (fmtV === 'v' ? ' vert' : ''); return; }
   if (s.id === 'data') mode = b.dataset.v;
-  if (s.id === 'fmt') { fmtV = b.dataset.v; OVS = lay(fmtV).ovs; }
+  if (s.id === 'fmt') { PLATV = b.dataset.v; fmtV = PLATV === 'tiktok' ? 'v' : 'h'; OVS = lay(fmtV).ovs; try { localStorage.setItem('ov-plat', PLATV); } catch {} if (SEL && !OVS.some(x => x.f === SEL)) SEL = null; }
   if (s.id === 'solo') SOLO[fmtV] = b.dataset.v;
   later();
 }));
 addEventListener('resize', fit);
 if (PQ.get('fondojuego') === 'claro') scene.className = 'scene ' + PQ.get('fondojuego');
-if (fmtV === 'v') document.querySelectorAll('#fmt button').forEach(b => b.classList.toggle('on', b.dataset.v === 'v'));
+document.querySelectorAll('#fmt button').forEach(b => b.classList.toggle('on', b.dataset.v === PLATV));
 // arranque: sonidos → ajustes guardados → vista previa (y se vuelve a guardar la escena, por si cambió algo)
 // ---------- módulos instalados (desde el launcher): temas, overlays y sus ajustes ----------
 async function cargarModulos() {
@@ -1192,7 +1369,8 @@ fetch('/api/proyecto').then(r => r.json()).then(p => {
   const el = $('medida'), u = p.discord || '';
   if (!u && !p.discordUser && !p.puedeCambiar) return; // en la de clientes, solo si ya hay Discord (enlace o usuario)
   el.hidden = false;
-  $('medidaUser').textContent = p.discordUser ? ` · ${p.discordUser}` : '';
+  $('medidaUser').textContent = '';
+  if (p.discordUser) { const u = document.createElement('span'); u.className = 'md-user'; u.textContent = p.discordUser; $('medidaUser').append(':', u); }
   $('medidaBtn').onclick = () => {
     if (u) return window.open(u, '_blank');
     if (p.discordUser) { // sin enlace: se copia el usuario para buscarlo en Discord → «Añadir amigo»
@@ -1209,6 +1387,7 @@ fetch('/api/proyecto').then(r => r.json()).then(p => {
 function plegarTemas(abrir) {
   const t = $('temas'); abrir ??= t.classList.contains('plegado');
   t.classList.toggle('plegado', !abrir); $('temaPlegar').textContent = abrir ? 'Listo ▴' : 'Cambiar estilo ▾';
+  $('estiloGen').classList.toggle('abierto', abrir); if (abrir) document.querySelector('aside').scrollTop = 0;
   try { localStorage.setItem('ov-temas', abrir ? '1' : '0'); } catch {}
 }
 plegarTemas((() => { try { return localStorage.getItem('ov-temas') === '1'; } catch { return false; } })());

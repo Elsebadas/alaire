@@ -7,4 +7,5 @@ if not exist "node_modules\electron\dist\electron.exe" (
 )
 rem tu versión: música con ytm-rs (la de clientes usa Spotify)
 set SL_EDICION=mio
-start "" "node_modules\electron\dist\electron.exe" .
+call scripts\exe-alaire.bat
+start "" "%EXE%" .

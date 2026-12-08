@@ -13,14 +13,17 @@ async function cargarSistema() {
   let s; try { s = await (await fetch('/api/musica/sistema')).json(); } catch { return; }
   $('sisSet').hidden = !s.soportado;
   if (!s.soportado) return;
-  if (document.activeElement !== $('sisModo')) $('sisModo').value = s.modo;
+  $('sisModo').value = s.modo;
+  document.querySelectorAll('#sisSet [data-m]').forEach(b => b.classList.toggle('on', b.dataset.m === s.modo));
+  $('sisNota').hidden = s.modo !== 'apple';
   $('sisAhora').textContent = s.modo === 'no' ? '⚪ Apagado' : s.error ? '🔴 ' + s.error
     : s.ahora ? `${s.ahora.playing ? '🟢 Suena' : '⏸ En pausa'}: ${s.ahora.title}${s.ahora.artist ? ' – ' + s.ahora.artist : ''}`
-    : s.modo === 'spotify' ? '⚪ Abre Spotify y dale play a algo' : '⚪ No suena nada ahora';
+    : s.modo === 'spotify' ? '⚪ Abre Spotify y dale play a algo' : s.modo === 'apple' ? '⚪ Abre Apple Music y dale play a algo' : '⚪ No suena nada ahora';
 }
 async function modoSistema(m) {
+  document.querySelectorAll('#sisSet [data-m]').forEach(b => b.classList.toggle('on', b.dataset.m === m)); $('sisNota').hidden = m !== 'apple';
   const r = await api('/api/musica/sistema', { modo: m }); if (r.error) return toast('⚠ ' + r.error);
-  toast({ spotify: '🎵 Enseña lo que suena en Spotify', todo: '🎵 Enseña cualquier música del PC', no: 'Apagado' }[r.modo]); setTimeout(cargarSistema, 2500);
+  toast({ spotify: '🎵 Enseña lo que suena en Spotify', apple: '🎵 Enseña lo que suena en Apple Music', todo: '🎵 Enseña cualquier música del PC', no: 'Apagado' }[r.modo]); setTimeout(cargarSistema, 2500);
 }
 setInterval(() => { if ($('bot-musica') && !$('bot-musica').hidden && document.visibilityState === 'visible') cargarSistema(); }, 4000);
 cargarSistema();

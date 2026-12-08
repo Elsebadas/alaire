@@ -7,4 +7,5 @@ if not exist "node_modules\electron\dist\electron.exe" (
 )
 rem version de clientes: musica con Spotify
 set SL_EDICION=clientes
-start "" "node_modules\electron\dist\electron.exe" .
+call scripts\exe-alaire.bat
+start "" "%EXE%" .

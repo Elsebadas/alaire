@@ -20,7 +20,18 @@
 <div id="aviso">Abre 🎨 Overlays en el panel para elegir qué se muestra</div>
 <script>
 const Q = new URLSearchParams(location.search);
-const FMT = Q.get('formato') === 'vertical' ? 'v' : 'h';
+// ?plataforma=kick|twitch|youtube|tiktok: el enlace de ese directo (sus alertas, su chat… solo los suyos; lo marcado «en los 4» va igual)
+// ?plataforma=todas: «Todo en uno» (horizontal, todo junto sin filtro)
+const PLAT = ['kick', 'twitch', 'youtube', 'tiktok', 'todas'].includes(Q.get('plataforma')) ? Q.get('plataforma') : '';
+const FMT = Q.get('formato') === 'vertical' || PLAT === 'tiktok' ? 'v' : 'h';
+// escenas guardadas antes de esto (sin «filtro»): lo de siempre por plataforma
+const FILTRO_VIEJO = { meta: 'solo', alertas: 'solo' };
+function dePlataforma(o) {
+  if (!PLAT) return o;
+  const k = 'filtro' in o ? o.filtro : FILTRO_VIEJO[o.id]; if (!k) return o;
+  const [ruta, qs] = o.src.split('?'), p = new URLSearchParams(qs || ''); if (PLAT === 'todas') p.delete(k); else p.set(k, PLAT);
+  return { ...o, src: ruta + '?' + p };
+}
 const W = FMT === 'v' ? 1080 : 1920, H = FMT === 'v' ? 1920 : 1080;
 const DEMO = Q.get('demo') === '1'; // solo para vistas previas
 const scene = document.getElementById('scene');
@@ -39,13 +50,13 @@ function estilo(list) {
   return q.toString();
 }
 function aplicar(escena) {
-  const list = (escena && escena[FMT]) || [], propios = new Set(list);
+  const list = ((escena && escena[FMT]) || []).map(dePlataforma), propios = new Set(list);
   document.getElementById('aviso').style.display = list.length ? 'none' : 'block';
   const keep = new Set();
   // lector de chat: si todavía no está en la escena (no has abierto Overlays desde que lo instalaste), va igual en su sitio de serie
   const todos = list.some(o => o.id === 'lector') ? list : [...list, { id: 'lector', on: true, ...LECTOR[FMT === 'v' ? 'v' : 'h'] }];
   // menú de regalos: igual que el lector, va en su sitio de serie hasta que lo coloques en Overlays (si no hay recompensas, no se ve)
-  if (!todos.some(o => o.id === 'regalos')) todos.push(FMT === 'v' ? { id: 'regalos', on: true, src: '/overlay/regalos.html?escala=1.05', x: 500, y: 784, w: 560, h: 165 } : { id: 'regalos', on: true, src: '/overlay/regalos.html', x: 1484, y: 236, w: 420, h: 170 });
+  if (!todos.some(o => o.id === 'regalos')) todos.push(dePlataforma(FMT === 'v' ? { id: 'regalos', on: true, src: '/overlay/regalos.html?escala=1.05', x: 500, y: 784, w: 560, h: 165, filtro: 'plataforma' } : { id: 'regalos', on: true, src: '/overlay/regalos.html', x: 1484, y: 236, w: 420, h: 170, filtro: 'plataforma' }));
   // encuesta y sorteo: igual, en su sitio de serie (solo se ven mientras hay uno)
   if (!todos.some(o => o.id === 'encuesta')) todos.push(FMT === 'v' ? { id: 'encuesta', on: true, src: '/overlay/encuesta.html?escala=1.15', x: 280, y: 560, w: 520, h: 330 } : { id: 'encuesta', on: true, src: '/overlay/encuesta.html', x: 16, y: 490, w: 420, h: 300 });
   if (!todos.some(o => o.id === 'sorteo')) todos.push(FMT === 'v' ? { id: 'sorteo', on: true, src: '/overlay/sorteo.html?escala=1.15', x: 280, y: 560, w: 520, h: 270 } : { id: 'sorteo', on: true, src: '/overlay/sorteo.html', x: 750, y: 280, w: 420, h: 240 });

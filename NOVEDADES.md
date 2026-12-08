@@ -1,3 +1,15 @@
+## Novedades de la versión 0.2.1
+
+- **Un enlace por plataforma**: Kick, Twitch y YouTube (horizontal) y TikTok (vertical). Las alertas de cada directo salen solo en el suyo.
+- **🌐 En los 4 directos**: tú eliges qué se junta en todos (chat, top de donadores, espectadores, meta, menú de regalos).
+- **Todo en uno**: si prefieres, un solo overlay horizontal con todo junto.
+- **Guías para colocar los overlays**: se pegan solos a los márgenes, al centro y a los demás. Con las flechas los afinas.
+- **Los overlays ya no se cortan**: si algo no cabe en su recuadro, se ajusta solo.
+- **Apple Music**: el overlay de Música enseña lo que suena en Apple Music (Windows y Mac). Elige tu app arriba del todo en el Bot de música.
+- **Lector de chat**: voz distinta para donaciones y regalos, y filtro de groserías e insultos.
+- **Partidas con viewers**: ponle el nombre que quieras a tu cola.
+- Al tocar un overlay, el panel baja solo a sus ajustes.
+
 ## Novedades de la versión 0.2.0
 
 - **AlAire**: chat, overlays, alertas y botonera para Kick, TikTok, Twitch y YouTube, todo en una sola app.

@@ -6,6 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { spawn } = require('child_process');
+const MALAS = require('./lector-malas'); // lista incluida de groserías e insultos
 
 const EFECTOS = ['ninguno', 'ardilla', 'gigante', 'robot', 'eco', 'radio'];
 const MOTORES = ["windows", "edge"];
@@ -17,10 +18,12 @@ const DEFECTO = {
   comando: '!tts',
   plataformas: { tiktok: true, kick: true, twitch: true, youtube: true },
   donaciones: true,           // lee también las donaciones que traen mensaje (aunque el modo sea «comando»)
+  leerRegalos: false,         // y también regalos, subs y bits sin mensaje («Pablo envió 5 Rosa»), con la voz de las donaciones
   leerNombre: true,           // «Pablo dice: …»
   maxLetras: 150,
   saltarEnlaces: true,
   prohibidas: '',             // separadas por comas
+  malasPalabras: false,       // además, la lista incluida de groserías e insultos (lector-malas.js)
   espera: 15,                 // segundos entre mensajes de la misma persona
   maxCola: 8,
   volumen: 0.9,
@@ -71,7 +74,7 @@ module.exports = function lector({ app, wss, broadcast, DATA_DIR, esPremium, ins
   function prohibido(t) {
     const lista = cfg.prohibidas.split(',').map(x => quitarAcentos(x.trim())).filter(Boolean);
     const n = quitarAcentos(t);
-    return lista.some(p => n.includes(p));
+    return lista.some(p => n.includes(p)) || (cfg.malasPalabras && MALAS.tieneMala(t));
   }
   const vozPorAlias = a => cfg.voces.find(v => v.alias.toLowerCase() === String(a || '').toLowerCase());
 
@@ -80,7 +83,7 @@ module.exports = function lector({ app, wss, broadcast, DATA_DIR, esPremium, ins
     if (!cfg.activo || !disponible() || !ev || !ev.user) return null;
     if (!['tiktok', 'kick', 'twitch', 'youtube'].includes(ev.platform)) return null;
     if (!cfg.plataformas[ev.platform]) return null;
-    let texto = '', voz = null, donacion = false;
+    let texto = '', voz = null, donacion = false, regalo = false;
     if (ev.kind === 'chat' && ev.text) {
       const cmd = (cfg.comando || '!tts').toLowerCase();
       const t = ev.text.trim();
@@ -92,10 +95,12 @@ module.exports = function lector({ app, wss, broadcast, DATA_DIR, esPremium, ins
       // «!tts ardilla hola» → voz «ardilla»
       const [primera, ...resto] = texto.split(' ');
       if (vozPorAlias(primera) && resto.length) { voz = vozPorAlias(primera); texto = resto.join(' '); }
-    } else if (ev.kind === 'gift' && cfg.donaciones && !ev.test) {
+    } else if (ev.kind === 'gift' && (cfg.donaciones || cfg.leerRegalos) && !ev.test) {
       const m = (ev.text || '').match(/: “(.+)”$/); // las donaciones de Kick pueden traer mensaje
-      if (!m) return null;
-      texto = m[1]; donacion = true;
+      if (m && cfg.donaciones) texto = m[1];
+      else if (cfg.leerRegalos && ev.text) { texto = ev.text.replace(/: “.+”$/, '').replace(/(\d+)×\s*/g, '$1 '); regalo = true; } // «envió 5 Rosa»
+      else return null;
+      donacion = true;
       voz = vozPorAlias(cfg.vozDonaciones);
     } else return null;
 
@@ -112,7 +117,7 @@ module.exports = function lector({ app, wss, broadcast, DATA_DIR, esPremium, ins
     voz = voz || vozPorAlias(cfg.vozDefecto) || cfg.voces[0];
     if (!voz) return null;
     const nombre = limpiar(ev.user).replace(/[_\d]+$/, '').replace(/_/g, ' ') || ev.user;
-    const habla = cfg.leerNombre ? `${nombre} ${donacion ? 'donó y dice' : 'dice'}: ${texto}` : texto;
+    const habla = regalo ? `${nombre} ${texto}` : cfg.leerNombre ? `${nombre} ${donacion ? 'donó y dice' : 'dice'}: ${texto}` : texto;
     return { id: crypto.randomUUID(), user: ev.user, platform: ev.platform, texto, habla, voz, donacion };
   }
 
@@ -242,10 +247,10 @@ module.exports = function lector({ app, wss, broadcast, DATA_DIR, esPremium, ins
     if (!/^[\w-]+\.(wav|mp3|ogg)$/.test(f)) return res.status(404).end();
     res.set('Cache-Control', 'no-store').sendFile(path.join(AUDIO, f), e => e && !res.headersSent && res.status(404).end());
   });
-  app.get('/api/lector', (req, res) => res.json({ config: publico(), estado: estado(), premium: esPremium(), efectos: EFECTOS, motores: MOTORES }));
+  app.get('/api/lector', (req, res) => res.json({ config: publico(), estado: estado(), premium: esPremium(), efectos: EFECTOS, motores: MOTORES, malas: MALAS.LISTA }));
   app.post('/api/lector', (req, res) => {
     const b = req.body || {}, n = { ...cfg };
-    for (const k of ['activo', 'donaciones', 'leerNombre', 'saltarEnlaces']) if (k in b) n[k] = !!b[k];
+    for (const k of ['activo', 'donaciones', 'leerRegalos', 'leerNombre', 'saltarEnlaces', 'malasPalabras']) if (k in b) n[k] = !!b[k];
     if (['comando', 'todo', 'donaciones'].includes(b.modo)) n.modo = b.modo;
     if (typeof b.comando === 'string' && /^!?[\w-]{1,15}$/.test(b.comando.trim())) n.comando = b.comando.trim().startsWith('!') ? b.comando.trim() : '!' + b.comando.trim();
     if (b.plataformas) n.plataformas = { tiktok: !!b.plataformas.tiktok, kick: !!b.plataformas.kick, twitch: !!b.plataformas.twitch, youtube: !!b.plataformas.youtube };
