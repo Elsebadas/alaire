@@ -77,7 +77,7 @@ html.quieto *, html.quieto *::before, html.quieto *::after { animation: none !im
 /* ===================== DISEÑOS (?diseno=lcd | neon | pop) =====================
    Cambian letra, colores y forma de todos los overlays. «Clásico» es lo de arriba. */
 
-/* ---------- LCD: como la web de la Liga Clandestina Deadlock ---------- */
+/* ---------- Digital (id «lcd»): pantalla retro, letras de reloj digital, verde menta y naranja ---------- */
 html.d-lcd {
   --font: "Barlow", "Segoe UI", sans-serif; --font-display: "Barlow Condensed", "Bahnschrift", sans-serif;
   --bg: 18 17 21; --ink: #f4f4f6; --ink-2: rgba(244, 244, 246, .66); --ink-3: rgba(244, 244, 246, .45);
@@ -191,7 +191,7 @@ html.d-heroe .np .bar div { background: var(--ow); }
 html.d-heroe .np .label, html.d-heroe .np .eq { color: var(--ow); }
 html.d-heroe .pedir b { border-radius: 0; background: var(--ow); color: #1a1208; transform: skewX(-12deg); display: inline-block; }
 
-/* ---------- NOIR (inspirado en Deadlock): Nueva York ocultista de los años 30, dorado y crema con letra de serifa ---------- */
+/* ---------- NOIR: Nueva York ocultista de los años 30, dorado y crema con letra de serifa ---------- */
 html.d-noir {
   --font: "Spectral", Georgia, serif; --font-display: "Cinzel", Georgia, serif;
   --bg: 24 19 14; --ink: #efe4cc; --ink-2: rgba(239, 228, 204, .72); --ink-3: rgba(239, 228, 204, .5);

@@ -43,9 +43,9 @@ $('alMin').onchange = () => { AL.min = Math.max(0, Number($('alMin').value) || 0
 $('alGrande').onchange = () => { AL.grande = Math.max(1, Number($('alGrande').value) || 1); cambioAl(); };
 
 // ---------- tema y letra de las alertas ----------
-// de serie: Clásico y Neón · LCD, Pop, Táctico, Héroe y Noir se instalan (gratis) desde Módulos y salen en AL_TEMAS_MOD
+// de serie: Clásico y Neón · Digital, Pop, Táctico, Héroe y Noir se instalan (gratis) desde Módulos y salen en AL_TEMAS_MOD
 const AL_TEMAS = [['clasico', 'Clásico'], ['neon', 'Neón']];
-const AL_NOM = { lcd: 'LCD', pop: 'Pop', tactico: 'Táctico', heroe: 'Héroe', noir: 'Noir' };
+const AL_NOM = { lcd: 'Digital', pop: 'Pop', tactico: 'Táctico', heroe: 'Héroe', noir: 'Noir' };
 function pintarTemaAl() {
   const nom = Object.fromEntries([...Object.entries(AL_NOM), ...AL_TEMAS, ...AL_TEMAS_MOD]);
   const ya = AL.tema && AL_NOM[AL.tema] && !AL_TEMAS_MOD.some(x => x[0] === AL.tema) ? [[AL.tema, AL_NOM[AL.tema]]] : []; // el que ya tenías puesto

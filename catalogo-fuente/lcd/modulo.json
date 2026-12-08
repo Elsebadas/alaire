@@ -1,8 +1,8 @@
 {
  "id": "lcd",
- "nombre": "LCD",
+ "nombre": "Digital",
  "tipo": "tema",
- "version": "1.0.0",
+ "version": "1.0.1",
  "autor": "AlAire",
  "premium": false,
  "integrado": true,

@@ -41,7 +41,7 @@
   }
   const vacio = () => ({ fondos: { empezando: '', pausa: '', fin: '' }, piezas: [] });
   // el estilo de todos los overlays: un tema de serie (o «propio»: el CSS del paquete) con sus colores y letras
-  const TEMAS = { clasico: 'Clásico', lcd: 'LCD', neon: 'Neón', pop: 'Pop', tactico: 'Táctico', heroe: 'Héroe', noir: 'Noir', propio: 'Propio (CSS del paquete)' };
+  const TEMAS = { clasico: 'Clásico', lcd: 'Digital', neon: 'Neón', pop: 'Pop', tactico: 'Táctico', heroe: 'Héroe', noir: 'Noir', propio: 'Propio (CSS del paquete)' };
   const temaVacio = () => ({ incluir: true, base: 'clasico', c1: '', c2: '', cfondo: '', ctexto: '', fuente: '', fuentet: '', css: '' });
   const porDefecto = () => ({ nombre: 'Paquete nuevo', cliente: '', autor: '', version: '1.0.0', tema: temaVacio(), alertas: null, formatos: { h: vacio(), v: vacio() } });
 

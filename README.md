@@ -27,7 +27,7 @@
 - **Meta del directo** que suma lo que llega de todas las plataformas.
 - **Música**: el overlay enseña lo que suena en tu PC (Spotify gratis o Premium). Con Premium, el chat puede pedir canciones con `!play`.
 - **Encuestas, sorteos y partidas con viewers** que el chat usa escribiendo en el chat.
-- **Módulos**: estilos (LCD, Pop, Noir, Táctico, Héroe, Sakura…), sonidos y overlays extra que se instalan con un clic.
+- **Módulos**: estilos (Digital, Pop, Noir, Táctico, Héroe, Sakura…), sonidos y overlays extra que se instalan con un clic.
 - **Actualizaciones automáticas**: cuando hay versión nueva te avisa y se instala sola.
 
 ## Capturas
