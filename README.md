@@ -1,100 +1,100 @@
 <p align="center">
-  <img src="docs/logo.png" width="128" alt="Logo de AlAire">
-</p>
-
-<h1 align="center">AlAire</h1>
-
-<p align="center">
-  <b>La app gratis para streamers.</b> Overlays, alertas, multichat y bots para <b>Kick, TikTok, Twitch y YouTube</b>, todo en un solo sitio.
+  <a href="https://alairetools.pages.dev"><img src="docs/banner.png" alt="AlAire: tu directo, al aire. Overlays, alertas, multichat y bots para Kick, TikTok, Twitch y YouTube." width="100%"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Elsebadas/alaire/releases/latest"><b>⬇ Descargar para Windows y Mac</b></a>
-  &nbsp;·&nbsp;
-  <a href="https://ko-fi.com/sebadas">❤️ Apoyar el proyecto</a>
+  <a href="https://github.com/Elsebadas/alaire/releases/latest"><img src="docs/boton-descargar.png" alt="Descargar gratis" height="52"></a>
+  &nbsp;
+  <a href="https://alairetools.pages.dev"><img src="docs/boton-web.png" alt="Web oficial" height="52"></a>
+  &nbsp;
+  <a href="https://ko-fi.com/sebadas"><img src="docs/boton-kofi.png" alt="Apoyar en Ko-fi" height="52"></a>
 </p>
 
----
+<p align="center">
+  <b>La app gratis para streamers.</b> Un solo enlace en OBS y tienes alertas, chat, metas, música y mucho más,<br>
+  para <b>Kick, TikTok, Twitch y YouTube</b> a la vez. Para <b>Windows</b> y <b>Mac</b>.
+</p>
 
-![Overlays de AlAire](docs/capturas/overlays.png)
+<br>
 
-## ¿Qué hace?
+<p align="center">
+  <img src="docs/funciones.png" alt="Todo lo que tu directo necesita: overlays, alertas, multichat, bots, música, lector de chat, encuestas, partidas con viewers, pantallas, estilos, estadísticas, AlAire Deck, recompensas, temas y actualizaciones automáticas" width="100%">
+</p>
 
-- **Overlays «Todo en uno»**: pegas **un solo enlace** en OBS o en TikTok LIVE Studio y ya tienes meta del directo, top de donadores, top de likes, chat, alertas, música, redes sociales, encuestas, sorteos y más. Lo mueves y lo cambias desde la app, sin tocar OBS.
-- **Un enlace por plataforma**: Kick, Twitch y YouTube en horizontal (1920×1080) y TikTok en vertical (1080×1920). Las alertas de cada directo salen solo en el suyo, y tú eliges qué se junta en los 4 (chat, top de donadores, espectadores…).
-- **Guías al colocar**: los overlays se pegan solos a los márgenes, al centro y a los demás.
-- **Multichat**: el chat de todas tus plataformas junto, con regalos, subs y donaciones en una sola lista.
-- **Alertas** con sonido para regalos, subs, kicks, bits y donaciones.
-- **Meta del directo** que suma lo que llega de todas las plataformas.
-- **Música**: el overlay enseña lo que suena en tu PC (**Spotify** gratis o Premium, o **Apple Music**). Con Spotify Premium, el chat puede pedir canciones con `!play`.
-- **Lector de chat**: lee el chat en voz alta, con voz distinta para donaciones y filtro de insultos. La voz puede sonar **desde la app**, así no se oye doble si emites con OBS y TikTok LIVE Studio a la vez.
-- **Encuestas, sorteos y partidas con viewers** que el chat usa escribiendo en el chat.
-- **Estadísticas**: cómo van tus directos y una ficha para enseñar a marcas. Con el overlay **Patrocinador**, AlAire cuenta cuántas veces salió su logo y ante cuánta gente, y te da el informe.
-- **Botonera en el móvil**: desde el celular cambias de pantalla, lanzas efectos y sonidos, y manejas la cola de partidas (quién juega, quién espera, subir o quitar gente).
-- **Módulos**: estilos (Digital, Pop, Noir, Táctico, Héroe, Sakura…), sonidos y overlays extra que se instalan con un clic.
-- **Actualizaciones automáticas**: cuando hay versión nueva te avisa y se instala sola.
+## Así se ve
 
-## Capturas
+<p align="center">
+  <img src="docs/capturas/overlays.png" alt="Editor de overlays de AlAire" width="100%">
+  <br><sub><b>Overlays «Todo en uno»</b>: tocas un overlay en la vista previa, lo cambias y lo mueves. Se pega solo a los márgenes y a los demás.</sub>
+</p>
 
-**Un enlace para cada directo**, con guías para colocar los overlays:
+<table>
+  <tr>
+    <td width="50%"><img src="docs/capturas/inicio.png" alt="Inicio"><br><sub><b>Inicio</b>: conecta tus canales y copia un solo enlace para OBS.</sub></td>
+    <td width="50%"><img src="docs/capturas/multichat.png" alt="Multichat"><br><sub><b>Multichat</b>: los 4 chats juntos, con regalos y donaciones.</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/capturas/alertas.png" alt="Alertas"><br><sub><b>Alertas</b>: forma, colores, sonido e imagen de cada aviso.</sub></td>
+    <td><img src="docs/capturas/modulos.png" alt="Módulos"><br><sub><b>Módulos</b>: estilos, sonidos y overlays con un clic.</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/capturas/musica.png" alt="Bot de música"><br><sub><b>Bot de música</b>: Spotify o Apple Music. Con Premium, el chat pide canciones.</sub></td>
+    <td><img src="docs/capturas/lector.png" alt="Lector de chat"><br><sub><b>Lector de chat</b>: lee el chat en voz alta, con filtro de insultos.</sub></td>
+  </tr>
+</table>
 
-![Overlays por plataforma](docs/capturas/plataformas.png)
-
-| Bot de música (Spotify o Apple Music) | Lector de chat |
-|---|---|
-| ![Bot de música](docs/capturas/musica.png) | ![Lector de chat](docs/capturas/lector.png) |
-
-| Inicio | Multichat |
-|---|---|
-| ![Inicio](docs/capturas/inicio.png) | ![Multichat](docs/capturas/multichat.png) |
-
-| Alertas | Módulos y estilos |
-|---|---|
-| ![Alertas](docs/capturas/alertas.png) | ![Módulos](docs/capturas/modulos.png) |
-
-**Botonera en el móvil**, con la cola de partidas:
-
-<img src="docs/capturas/botonera.png" alt="Botonera en el móvil con la cola de partidas" width="320">
-
-**Así se ve en el directo** (modo prueba):
-
-![Overlays en el directo](docs/capturas/en-directo.png)
+<table>
+  <tr>
+    <td width="34%" align="center"><img src="docs/capturas/botonera.png" alt="AlAire Deck en el móvil" width="260"></td>
+    <td>
+      <h3>AlAire Deck</h3>
+      Tus botones del directo en el móvil, con la misma WiFi que el PC:
+      <ul>
+        <li>Cambia de pantalla: «Empezamos pronto», «Vuelvo enseguida», «Fin».</li>
+        <li>Lanza efectos y sonidos: confeti, nieve, fanfarria…</li>
+        <li>Maneja la cola de partidas con viewers sin salir del juego.</li>
+      </ul>
+      <h3>A tu gusto</h3>
+      Modo oscuro, claro o como Windows, y 7 paletas de color: morado, neón, océano, tóxico, fuego, oro y sakura.
+    </td>
+  </tr>
+</table>
 
 ## Descargar e instalar
 
-Entra en **[Descargas](https://github.com/Elsebadas/alaire/releases/latest)** y elige:
+<table>
+  <tr><th>Tu equipo</th><th>Archivo en <a href="https://github.com/Elsebadas/alaire/releases/latest">Descargas</a></th></tr>
+  <tr><td><b>Windows 10 y 11</b></td><td><code>AlAire.Setup.X.exe</code></td></tr>
+  <tr><td><b>Mac con chip Apple</b> (M1, M2, M3, M4…)</td><td>el que termina en <code>mac-arm64.zip</code></td></tr>
+  <tr><td><b>Mac con Intel</b></td><td>el que termina en <code>mac-x64.zip</code></td></tr>
+</table>
 
-| Tu equipo | Archivo |
-|---|---|
-| **Windows 10 y 11** | `AlAire.Setup.X.exe` |
-| **Mac con chip Apple** (M1, M2, M3, M4…) | el que termina en `mac-arm64.zip` |
-| **Mac con Intel** | el que termina en `mac-x64.zip` |
-
-**Avisos normales la primera vez** (la app aún no está firmada, que cuesta dinero cada año):
-
-- **Windows**: si sale «Windows protegió su PC», pulsa **Más información → Ejecutar de todas formas**.
-- **Mac**: abre el zip y arrastra AlAire a **Aplicaciones**. Si dice que no puede comprobar el desarrollador: **Ajustes del Sistema → Privacidad y seguridad → Abrir igualmente**.
-  Si dice que **«AlAire está dañado»**, abre la app **Terminal**, pega esto y pulsa Enter (quita la marca de «descargado de internet»; no hace falta contraseña):
-
-  ```
-  xattr -cr /Applications/AlAire.app
-  ```
+> [!NOTE]
+> **Avisos normales la primera vez.** La app todavía no está firmada (la firma cuesta dinero cada año).
+> - **Windows**: si sale «Windows protegió su PC», pulsa **Más información → Ejecutar de todas formas**.
+> - **Mac**: abre el zip y arrastra AlAire a **Aplicaciones**. Si dice que no puede comprobar el desarrollador: **Ajustes del Sistema → Privacidad y seguridad → Abrir igualmente**. Si dice que **«AlAire está dañado»**, abre **Terminal**, pega esto y pulsa Enter (no pide contraseña):
+>
+>   ```
+>   xattr -cr /Applications/AlAire.app
+>   ```
 
 ## Empezar en 1 minuto
 
-1. Abre AlAire y, en **Inicio**, escribe tus canales (TikTok, Kick, Twitch, YouTube) → **Conectar**.
+1. Abre AlAire y, en **Inicio**, escribe tus canales (TikTok, Kick, Twitch, YouTube) y pulsa **Conectar**.
 2. Copia el enlace **«Todo en uno»**.
-3. En OBS: **Fuentes → + → Navegador** → pega el enlace (1920 × 1080). En TikTok LIVE Studio usa el enlace vertical.
-4. Personaliza todo en **Overlays**. Para probar sin estar en directo, activa el **Modo prueba** en Ajustes.
+3. En OBS: **Fuentes → + → Navegador**, pega el enlace y pon 1920 × 1080. En TikTok LIVE Studio usa el enlace vertical.
+4. Cambia todo a tu gusto en **Overlays**. Para probar sin estar en directo, activa el **Modo prueba** en Ajustes.
 
-## ¿Quieres overlays hechos a tu medida?
+Las versiones nuevas te avisan solas y se instalan con un clic.
+
+## ¿Overlays hechos a tu medida?
 
 Con tu nombre, tus colores y tu estilo, listos para instalar con un clic. Escríbeme por **Discord: `Sebadas`**.
 
 ## Licencia
 
-© 2026 Sebadas. **Todos los derechos reservados.** Puedes usar AlAire gratis en tus directos, pero el código es visible y **no es de código abierto**: no se puede copiar, modificar, redistribuir ni vender sin permiso. Detalles en [LICENSE](LICENSE).
+© 2026 Sebadas. **Todos los derechos reservados.** Puedes usar AlAire gratis en tus directos. El código se puede leer, pero **no es de código abierto**: no se puede copiar, modificar, redistribuir ni vender sin permiso. Detalles en [LICENSE](LICENSE).
 
 ## Apoya el proyecto
 
-AlAire es **gratis y sin anuncios**. Si te sirve, puedes invitarme un café en **[Ko-fi](https://ko-fi.com/sebadas)** ☕ y ayudarme a sacar más estilos y mejoras.
+AlAire es **gratis y sin anuncios**. Si te sirve, puedes invitarme un café en **[Ko-fi](https://ko-fi.com/sebadas)** y ayudarme a sacar más estilos y mejoras.

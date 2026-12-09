@@ -363,12 +363,21 @@
   .pat-pronto { background: linear-gradient(90deg, #8b5cf6, #ec4899); color: #fff; border-radius: 99px; padding: 2px 8px; font-size: 10px; letter-spacing: .06em; vertical-align: 2px; margin-left: 6px; }
   .redes-app { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; } .redes-app span { color: var(--mut); font-size: 13px; }
   .redes-ed { display: grid; grid-template-columns: repeat(3, 150px); gap: 6px; } .redes-ed input { width: 100%; } .redes-ed .btn { grid-column: 3; }
+  .ini-dos { grid-template-columns: 1.4fr 1fr; align-items: start; }
+  .ini-nota { color: var(--mut); font-size: 12.5px; margin: 6px 0 2px; }
+  .ini-links .link code { font-size: 13px; }
+  .ini-mas { margin-top: 12px; } .ini-mas summary { cursor: pointer; color: var(--acc-2); font-weight: 600; font-size: 13px; }
 </style>
+<link rel="stylesheet" href="/overlay/fuentes/fuentes.css">
+<link rel="stylesheet" href="/tema/colores.css">
+<link rel="stylesheet" href="tema-web.css">
+<script src="/tema/tema.js"></script>
+<script src="iconos.js" defer></script>
 </head>
 <body>
 <div class="app">
   <aside>
-    <div class="brand"><div class="logo" role="img" aria-label="AlAire"></div><div><b>Al<span class="aire">Aire</span></b><small id="verApp">beta</small></div></div>
+    <div class="brand"><div class="logo" role="img" aria-label="AlAire"><svg viewBox="0 0 64 64"><defs><linearGradient id="lgPlay" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--c1l)"/><stop offset="1" style="stop-color:var(--c2)"/></linearGradient><filter id="lgBrillo" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter></defs><rect width="64" height="64" rx="15" fill="#16151f"/><g filter="url(#lgBrillo)" opacity=".55"><path d="M16 20.5 38.5 32 16 43.5z" style="fill:var(--c1)"/><path d="M43 25a10 10 0 0 1 0 14M48 20a17 17 0 0 1 0 24" style="stroke:var(--c2l)" stroke-width="4" fill="none"/></g><path d="M16 20.5 38.5 32 16 43.5z" fill="url(#lgPlay)" stroke="url(#lgPlay)" stroke-width="4" stroke-linejoin="round"/><path d="M43 25a10 10 0 0 1 0 14M48 20a17 17 0 0 1 0 24" style="stroke:var(--c2l)" stroke-width="4" stroke-linecap="round" fill="none"/></svg></div><div><b>Al<span class="aire">Aire</span></b><small id="verApp"></small></div></div>
     <nav id="nav">
       <button data-p="inicio" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Inicio</button>
       <button data-p="panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Multichat</button>
@@ -383,8 +392,8 @@
       <button data-p="ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Ajustes</button>
     </nav>
     <div class="side-foot">
-      <button class="act" id="actCard" hidden onclick="verActualizacion()"><b id="actTit">✨ Versión nueva</b><span id="actSub">Pulsa para ver qué trae</span><i id="actBarra"></i></button>
-      <a class="apoyo" id="apoyo" target="_blank" rel="noopener" hidden><b>❤️ Apoya el proyecto</b><span>La app es gratis gracias a tus donaciones</span></a>
+      <button class="act" id="actCard" hidden onclick="verActualizacion()"><b id="actTit">Versión nueva</b><span id="actSub">Pulsa para ver qué trae</span><i id="actBarra"></i></button>
+      <a class="apoyo" id="apoyo" target="_blank" rel="noopener" hidden><b><svg class="corazon" viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 7 4.5c2.1 0 3.7 1.2 5 3 1.3-1.8 2.9-3 5-3 3.6 0 5.6 3.5 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg>Apoya el proyecto</b><span>La app es gratis gracias a tus donaciones</span></a>
       <div class="live-dot"><i></i><span id="host">Overlays activos</span></div>
     </div>
   </aside>
@@ -392,31 +401,9 @@
   <main>
     <!-- INICIO -->
     <section class="page on" id="p-inicio">
-      <h1>Hola 👋</h1>
+      <h1>Hola</h1>
       <p class="sub">Conecta tus plataformas y pega el enlace «Todo en uno» en OBS. Lo demás se cambia desde aquí.</p>
-      <div class="grid4" id="plats"></div>
-
-      <div class="two" style="margin-top:12px">
-        <div class="card goal">
-          <div class="t"><b id="gTitle">Meta</b><span><b id="gCur" style="font-size:16px">0</b> / <span id="gTar">0</span></span></div>
-          <div class="gbar"><i id="gTT" style="background:var(--tt);width:0"></i><i id="gKK" style="background:var(--kick);width:0"></i><i id="gTW" style="background:var(--twitch);width:0"></i><i id="gYT" style="background:var(--yt);width:0"></i></div>
-          <div class="legend"><span>TikTok <b id="gT">0</b></span><span>Kick <b id="gK">0</b></span><span>Twitch <b id="gW">0</b></span><span>YouTube <b id="gY">0</b></span><span style="margin-left:auto"><b id="gPct">0%</b></span></div>
-          <div class="quick">
-            <button class="btn" onclick="api('/api/test-alert',{})">🔔 Probar una alerta</button>
-          </div>
-        </div>
-        <div class="card">
-          <b>Enlaces para OBS / TikTok LIVE Studio</b>
-          <div class="link"><span class="lb">🟩 Kick · horizontal</span><code id="lK"></code><button class="btn" onclick="copiar('lK')">Copiar</button></div>
-          <div class="link"><span class="lb">🟪 Twitch · horizontal</span><code id="lT"></code><button class="btn" onclick="copiar('lT')">Copiar</button></div>
-          <div class="link"><span class="lb">🟥 YouTube · horizontal</span><code id="lY"></code><button class="btn" onclick="copiar('lY')">Copiar</button></div>
-          <div class="link"><span class="lb">📱 TikTok · vertical</span><code id="lV"></code><button class="btn" onclick="copiar('lV')">Copiar</button></div>
-          <div class="link"><span class="lb">🌐 Todo en uno · horizontal</span><code id="lA"></code><button class="btn" onclick="copiar('lA')">Copiar</button></div>
-          <p style="color:var(--mut);font-size:12.5px;margin:12px 0 0">Una fuente de navegador en cada directo: sus alertas salen solo ahí. Lo que marques «🌐 En los 4 directos» en Overlays (chat, top, espectadores…) sale en todos.</p>
-        </div>
-      </div>
-
-      <h2>Conectar canales</h2>
+      <h2>1 · Conecta tus canales</h2>
       <div class="card" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;align-items:end">
         <label>TikTok<input type="text" id="cTT" placeholder="usuario (sin @)"></label>
         <label>Kick<input type="text" id="cKK" placeholder="canal"></label>
@@ -425,14 +412,14 @@
         <label>Clave de API de YouTube<input type="password" id="cYK" placeholder="AIza…" autocomplete="off"></label>
         <button class="btn pri" onclick="conectar()">Conectar</button>
         <div class="guias" style="grid-column:1/-1">
-          <span class="gt">❓ Ayuda para conectar:</span>
-          <button class="btn" onclick="abrirGuia('guiaYTk')">📺 YouTube</button>
-          <button class="btn" onclick="abrirGuia('guiaKK')">🟩 Kick</button>
-          <button class="btn" onclick="irBot('musica')">🎧 Spotify</button>
+          <span class="gt">Ayuda para conectar:</span>
+          <button class="btn" onclick="abrirGuia('guiaYTk')"><i class="pt" style="--pc:var(--yt)"></i>YouTube</button>
+          <button class="btn" onclick="abrirGuia('guiaKK')"><i class="pt" style="--pc:var(--kick)"></i>Kick</button>
+          <button class="btn" onclick="irBot('musica')"><i class="pt" style="--pc:#1db954"></i>Spotify</button>
           <span class="gt">TikTok y Twitch: solo tu usuario.</span>
         </div>
         <details class="guiaYT guia" id="guiaYTk" style="grid-column:1/-1">
-          <summary><b>📺 YouTube: conseguir tu clave de API</b> · gratis, unos 3 minutos, una sola vez</summary>
+          <summary><b>YouTube: conseguir tu clave de API</b> · gratis, unos 3 minutos, una sola vez</summary>
           <p class="gi">YouTube no deja leer el chat sin una «clave» tuya de Google. Es gratis y no hace falta tarjeta.</p>
           <ol>
             <li>Crea un proyecto en Google Cloud con tu cuenta de Google. Ponle el nombre que quieras y pulsa <b>Crear</b>.<br>
@@ -458,7 +445,7 @@
           </div>
         </details>
         <details class="guiaYT guia" id="guiaKK" style="grid-column:1/-1">
-          <summary><b>🟩 Kick: ¿pone «falta el ID del chat»?</b> · se arregla en 1 minuto, una sola vez</summary>
+          <summary><b>Kick: ¿pone «falta el ID del chat»?</b> · se arregla en 1 minuto, una sola vez</summary>
           <p class="gi">A veces kick.com no deja a los programas pedir los datos de tu canal. El chat funciona igual si pones el número de tu chat:</p>
           <ol>
             <li>Escribe arriba tu canal de Kick y pulsa este botón (se abre en tu navegador; si sale «comprobando que eres humano», espera unos segundos):<br>
@@ -470,6 +457,34 @@
           <p class="gi">¿Prefieres buscarlo a mano? Pulsa Ctrl + F, busca <b>"chatroom":{"id":</b> y el número es el que va justo detrás.</p>
         </details>
       </div>
+
+      <h2>Tus canales ahora</h2>
+      <div class="grid4" id="plats"></div>
+
+      <h2>2 · Pega tu enlace en OBS</h2>
+      <div class="two ini-dos">
+        <div class="card ini-links">
+          <b>Enlace «Todo en uno»</b>
+          <p class="ini-nota">En OBS: <b>Fuentes → + → Navegador</b>, pega el enlace y pon 1920 × 1080. Sirve para Kick, Twitch y YouTube a la vez.</p>
+          <div class="link"><code id="lA"></code><button class="btn pri" onclick="copiar('lA')">Copiar</button></div>
+          <details class="ini-mas">
+            <summary>Ver un enlace para cada plataforma</summary>
+            <div class="link"><span class="lb"><i class="pt" style="--pc:var(--kick)"></i>Kick · horizontal</span><code id="lK"></code><button class="btn" onclick="copiar('lK')">Copiar</button></div>
+            <div class="link"><span class="lb"><i class="pt" style="--pc:var(--twitch)"></i>Twitch · horizontal</span><code id="lT"></code><button class="btn" onclick="copiar('lT')">Copiar</button></div>
+            <div class="link"><span class="lb"><i class="pt" style="--pc:var(--yt)"></i>YouTube · horizontal</span><code id="lY"></code><button class="btn" onclick="copiar('lY')">Copiar</button></div>
+            <div class="link"><span class="lb"><i class="pt" style="--pc:var(--tt)"></i>TikTok · vertical</span><code id="lV"></code><button class="btn" onclick="copiar('lV')">Copiar</button></div>
+            <p class="ini-nota">Con un enlace por plataforma, las alertas de cada una salen solo en su directo. Lo que marques «En los 4 directos» en Overlays sale en todos.</p>
+          </details>
+        </div>
+        <div class="card goal">
+          <div class="t"><b id="gTitle">Meta</b><span><b id="gCur" style="font-size:16px">0</b> / <span id="gTar">0</span></span></div>
+          <div class="gbar"><i id="gTT" style="background:var(--tt);width:0"></i><i id="gKK" style="background:var(--kick);width:0"></i><i id="gTW" style="background:var(--twitch);width:0"></i><i id="gYT" style="background:var(--yt);width:0"></i></div>
+          <div class="legend"><span>TikTok <b id="gT">0</b></span><span>Kick <b id="gK">0</b></span><span>Twitch <b id="gW">0</b></span><span>YouTube <b id="gY">0</b></span><span style="margin-left:auto"><b id="gPct">0%</b></span></div>
+          <div class="quick">
+            <button class="btn" onclick="api('/api/test-alert',{})">Probar una alerta</button>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- MULTICHAT (el panel de siempre) -->
@@ -479,45 +494,45 @@
 
     <!-- BOTS: ayudantes que trabajan solos en el directo (lector de chat, pedidos de música…) -->
     <section class="page lec din" id="p-bots">
-      <div class="lec-head"><div class="tx"><h1>🤖 Bots</h1><p>Ayudantes que trabajan solos durante el directo. Elige uno para configurarlo.</p></div></div>
+      <div class="lec-head"><div class="tx"><h1>Bots</h1><p>Ayudantes que trabajan solos durante el directo. Elige uno para configurarlo.</p></div></div>
       <div class="bots-sel" id="botsSel">
-        <button data-b="musica"><span class="ic">🎵</span><span class="tx"><b>Bot de música</b><small>El chat pide canciones con !play</small><i id="botEstMusica"></i></span></button>
-        <button data-b="lector"><span class="ic">🔊</span><span class="tx"><b>Lector de chat</b><small>Lee el chat en voz alta</small><i id="botEstLector"></i></span></button>
-        <button data-b="chat"><span class="ic">💬</span><span class="tx"><b>Bot de chat</b><small>Comandos, mensajes automáticos y antispam</small><i id="botEstChat"></i></span></button>
+        <button data-b="musica"><span class="ic" data-ic="musica"></span><span class="tx"><b>Bot de música</b><small>El chat pide canciones con !play</small><i id="botEstMusica"></i></span></button>
+        <button data-b="lector"><span class="ic" data-ic="voz"></span><span class="tx"><b>Lector de chat</b><small>Lee el chat en voz alta</small><i id="botEstLector"></i></span></button>
+        <button data-b="chat"><span class="ic" data-ic="chat"></span><span class="tx"><b>Bot de chat</b><small>Comandos, mensajes automáticos y antispam</small><i id="botEstChat"></i></span></button>
       </div>
       <div class="bot-pag" id="bot-musica" hidden>
-      <h2>🎵 Bot de música</h2>
+      <h2>Bot de música</h2>
       <!-- arriba del todo: qué app de música usas (lo que suena sale en el overlay de Música) -->
       <div class="mus-app" id="sisSet" hidden>
-        <div class="mus-cab"><span class="mus-tag">🎧 Paso 1</span><b>Selecciona tu aplicación de música</b><small>Lo que suena sale solo en el overlay de Música. Sin conectar nada: solo ten la app abierta en este PC.</small></div>
+        <div class="mus-cab"><span class="mus-tag">Paso 1</span><b>Selecciona tu aplicación de música</b><small>Lo que suena sale solo en el overlay de Música. Sin conectar nada: solo ten la app abierta en este PC.</small></div>
         <div class="mus-btns" id="sisApps">
           <button data-m="spotify" onclick="modoSistema('spotify')"><span class="lg sp"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.6 14.4a.6.6 0 0 1-.9.2c-2.4-1.5-5.3-1.8-8.8-1a.6.6 0 1 1-.3-1.2c3.8-.9 7.1-.5 9.8 1.1.3.2.4.6.2.9zm1.2-2.7a.8.8 0 0 1-1 .3c-2.7-1.7-6.9-2.2-10.1-1.2a.8.8 0 1 1-.5-1.5c3.7-1.1 8.3-.6 11.4 1.4.4.2.5.7.2 1zm.1-2.8C14.6 9 9.2 8.8 6.1 9.7a.9.9 0 1 1-.5-1.8c3.6-1.1 9.5-.9 13.3 1.4a.9.9 0 0 1-1 1.6z"/></svg></span><span class="tx"><b>Spotify</b><small>Gratis o Premium</small></span></button>
           <button data-m="apple" onclick="modoSistema('apple')"><span class="lg ap"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17 3.5v11.2a3 3 0 1 1-1.6-2.6V7.2l-6.4 1.5v7.9a3 3 0 1 1-1.6-2.6V6.4z"/></svg></span><span class="tx"><b>Apple Music</b><small>Windows (Apple Music o iTunes) y Mac</small></span></button>
         </div>
         <div class="mus-otras"><button data-m="todo" onclick="modoSistema('todo')">Otro reproductor del PC</button><button data-m="no" onclick="modoSistema('no')">Apagado</button><i id="sisAhora"></i></div>
-        <p class="mus-nota" id="sisNota" hidden>🍎 Con Apple Music se enseña lo que suena. Para que el chat pida canciones con <b>!play</b> hace falta Spotify Premium (abajo).</p>
+        <p class="mus-nota" id="sisNota" hidden>Con Apple Music se enseña lo que suena. Para que el chat pida canciones con <b>!play</b> hace falta Spotify Premium (abajo).</p>
         <select id="sisModo" hidden><option value="spotify"></option><option value="apple"></option><option value="todo"></option><option value="no"></option></select>
       </div>
       <div class="card">
         <div class="din-estado" id="pedEstado" style="margin-bottom:6px"></div>
         <div id="spBloque" hidden>
-          <div id="spConectado" class="set" style="padding-top:0" hidden><div class="tx"><b>🟢 Spotify conectado</b><span>Ten Spotify abierto y sonando (en el PC o en el móvil): ahí entran los pedidos.</span></div><button class="btn" onclick="salirSpotify()">Desconectar</button></div>
+          <div id="spConectado" class="set" style="padding-top:0" hidden><div class="tx"><b>Spotify conectado</b><span>Ten Spotify abierto y sonando (en el PC o en el móvil): ahí entran los pedidos.</span></div><button class="btn" onclick="salirSpotify()">Desconectar</button></div>
           <details id="spGuia" class="sp-guia">
             <summary><b>Que el chat pida canciones con !play: conectar Spotify</b> · una sola vez, unos 5 minutos. Necesitas Spotify Premium.</summary>
             <p class="nota" style="margin:8px 0 0">Spotify solo deja poner canciones en la cola desde otros programas con <b>Premium</b>, y desde 2026 también pide Premium para crear la app del paso 2. Para enseñar qué suena no hace falta: eso va solo (arriba).</p>
             <ol>
               <li>Abre el panel de desarrolladores de Spotify e inicia sesión con tu cuenta Premium.<br><button class="btn" onclick="window.open('https://developer.spotify.com/dashboard','_blank')">↗ Abrir developer.spotify.com</button></li>
               <li>Pulsa <b>Create app</b>. Nombre y descripción: lo que quieras (por ejemplo «Mi AlAire»).</li>
-              <li>En <b>Redirect URIs</b> pega esta dirección exacta y pulsa <b>Add</b>:<br><code id="spVuelta"></code> <button class="btn" onclick="copiarVuelta()">📋 Copiar</button></li>
+              <li>En <b>Redirect URIs</b> pega esta dirección exacta y pulsa <b>Add</b>:<br><code id="spVuelta"></code> <button class="btn" onclick="copiarVuelta()">Copiar</button></li>
               <li>En <b>Which API/SDKs are you planning to use?</b> marca <b>Web API</b>. Acepta las condiciones y pulsa <b>Save</b>.</li>
               <li>Dentro de tu app, en <b>Settings</b>, copia el <b>Client ID</b> y pégalo aquí:<br>
                 <span style="display:flex;gap:6px;margin-top:4px"><input type="text" id="spClient" maxlength="40" placeholder="32 letras y números" style="max-width:300px;font-family:monospace"><button class="btn" onclick="guardarClient()">Guardar</button></span></li>
-              <li>Pulsa el botón y acepta en la página de Spotify que se abre:<br><button class="btn pri" id="spEntrar" onclick="entrarSpotify()">🎧 Iniciar sesión con Spotify</button></li>
+              <li>Pulsa el botón y acepta en la página de Spotify que se abre:<br><button class="btn pri" id="spEntrar" onclick="entrarSpotify()">Iniciar sesión con Spotify</button></li>
             </ol>
             <p class="nota">No hace falta el «Client secret»: no lo copies ni se lo des a nadie. El permiso se guarda solo en este PC.</p>
             <div class="falla"><b>¿No funciona? Mira lo que pone arriba en rojo:</b>
               <dl>
-                <dt>«INVALID_CLIENT: Invalid redirect URI»</dt><dd>(sale en la página de Spotify) La dirección del paso 3 no está igual. En tu app: <b>Settings</b> → <b>Edit</b> → <b>Redirect URIs</b>, pégala con 📋 Copiar, <b>Add</b> y <b>Save</b>.</dd>
+                <dt>«INVALID_CLIENT: Invalid redirect URI»</dt><dd>(sale en la página de Spotify) La dirección del paso 3 no está igual. En tu app: <b>Settings</b> → <b>Edit</b> → <b>Redirect URIs</b>, pégala con Copiar, <b>Add</b> y <b>Save</b>.</dd>
                 <dt>«INVALID_CLIENT: Invalid client»</dt><dd>El Client ID está mal copiado: cópialo otra vez (son 32 letras y números) y pulsa Guardar.</dd>
                 <dt>«…User Management…» (error 403)</dt><dd>En tu app: <b>Settings</b> → <b>User Management</b>, añade tu nombre y el correo de tu cuenta de Spotify, y vuelve a iniciar sesión.</dd>
                 <dt>«Tu cuenta de Spotify no es Premium»</dt><dd>Spotify solo deja poner canciones desde otros programas con Premium. Sin Premium, usa ytm-rs.</dd>
@@ -536,14 +551,14 @@
         <div class="set"><div class="tx"><b>Bloqueados</b><span>Nombres que no pueden pedir, separados por comas.</span></div><input type="text" id="pedBloq" maxlength="2000" style="max-width:260px" onchange="ajustesPedidos()"></div>
         <div class="set"><div class="tx"><b>Probar aquí</b><span>Escribe una canción y se pide como si la escribieras en el chat. Entra en tu cola de <span class="pedDonde" style="display:inline">ytm-rs</span> de verdad.</span></div>
           <span style="display:flex;gap:6px"><input type="text" id="pedPrueba" maxlength="100" placeholder="bad bunny titi me pregunto" style="max-width:220px" onkeydown="event.key==='Enter'&&probarPedido()"><button class="btn pri" id="pedProbarBtn" onclick="probarPedido()">▶ Pedir</button></span></div>
-        <div class="din-vivo"><span class="lb">🎵 Últimos pedidos</span><div id="pedLista"></div></div>
+        <div class="din-vivo"><span class="lb">Últimos pedidos</span><div id="pedLista"></div></div>
         <p class="nota" style="margin:10px 0 0">⚠ Poner música con derechos de autor en directo puede hacer que Kick, TikTok o Twitch te silencien o te den un aviso.</p>
       </div>
 
       </div>
       <div class="bot-pag" id="bot-lector" hidden>
       <div class="lec-head">
-        <div class="tx"><h1>🔊 Lector de chat</h1><p id="lecSub">Lee en voz alta los mensajes del chat en tu directo.</p></div>
+        <div class="tx"><h1>Lector de chat</h1><p id="lecSub">Lee en voz alta los mensajes del chat en tu directo.</p></div>
         <span id="lecTxtOn" style="color:var(--mut);font-weight:600">Apagado</span>
         <div class="interruptor" id="lecOn" title="Encender / apagar el lector"></div>
       </div>
@@ -557,14 +572,14 @@
           <div class="leyendo" id="lecAhora">Nada en cola</div>
           <div class="botones">
             <button class="btn" onclick="api('/api/lector/saltar')" title="Atajo: Ctrl + Alt + S">⏭ Saltar</button>
-            <button class="btn" id="lecMute" onclick="api('/api/lector/silenciar')" title="Atajo: Ctrl + Alt + M">🔇 Silenciar</button>
+            <button class="btn" id="lecMute" onclick="api('/api/lector/silenciar')" title="Atajo: Ctrl + Alt + M">Silenciar</button>
           </div>
         </div>
         <div class="probar">
           <input type="text" id="lecTexto" value="¡Hola chat! Así sueno en el directo." maxlength="200">
           <select id="lecVozPrueba"></select>
           <button class="btn" onclick="probarVoz()">▶ Escuchar aquí</button>
-          <button class="btn" onclick="probarDirecto()" title="Lo lee en OBS / TikTok como si lo escribiera alguien del chat">📡 Probar en el directo</button>
+          <button class="btn" onclick="probarDirecto()" title="Lo lee en OBS / TikTok como si lo escribiera alguien del chat">Probar en el directo</button>
         </div>
         <div class="lec-err" id="lecErr" hidden></div>
       </div>
@@ -572,8 +587,8 @@
       <h2>Dónde suena la voz</h2>
       <div class="card lec-donde">
         <div class="lec-op" id="lecDonde">
-          <button data-v="overlay"><b>📺 En OBS / TikTok LIVE Studio</b><span>La voz sale del overlay de cada programa. Si emites con los dos a la vez, en tu PC la oirás dos veces.</span></button>
-          <button data-v="app"><b>💻 En la app (recomendado si usas OBS y TikTok a la vez)</b><span>Suena una sola vez, desde AlAire, por los altavoces o cascos de tu PC. Los overlays solo enseñan el mensaje.</span></button>
+          <button data-v="overlay"><b>En OBS / TikTok LIVE Studio</b><span>La voz sale del overlay de cada programa. Si emites con los dos a la vez, en tu PC la oirás dos veces.</span></button>
+          <button data-v="app"><b>En la app (recomendado si usas OBS y TikTok a la vez)</b><span>Suena una sola vez, desde AlAire, por los altavoces o cascos de tu PC. Los overlays solo enseñan el mensaje.</span></button>
         </div>
         <div class="lec-donde-ayuda" id="lecDondeAyuda"></div>
       </div>
@@ -606,25 +621,25 @@
         <div class="set"><div class="tx"><b>Espera por persona</b><span>Para que nadie acapare el lector.</span></div><div class="ctl"><input type="number" id="lecEspera" min="0" max="300"> s</div></div>
         <div class="set"><div class="tx"><b>Cola máxima</b><span>Si hay más mensajes esperando, los nuevos se ignoran.</span></div><div class="ctl"><input type="number" id="lecCola" min="1" max="30"> mensajes</div></div>
         <div class="set"><div class="tx"><b>Saltar mensajes con enlaces</b></div><input type="checkbox" id="lecLinks"></div>
-        <div class="set"><div class="tx"><b>🛡️ Bloquear groserías e insultos</b><span>Usa una lista ya hecha de <b id="lecMalasN">100+</b> palabras (español de varios países e inglés), también escritas con trucos como «p3nd3jo» o «p u t a». <a href="#" onclick="event.preventDefault(); $('lecMalasVer').hidden = !$('lecMalasVer').hidden">Ver la lista</a></span>
+        <div class="set"><div class="tx"><b>Bloquear groserías e insultos</b><span>Usa una lista ya hecha de <b id="lecMalasN">100+</b> palabras (español de varios países e inglés), también escritas con trucos como «p3nd3jo» o «p u t a». <a href="#" onclick="event.preventDefault(); $('lecMalasVer').hidden = !$('lecMalasVer').hidden">Ver la lista</a></span>
           <div id="lecMalasVer" class="malas-lista" hidden></div></div><input type="checkbox" id="lecMalas"></div>
         <div class="set" style="display:block"><div class="tx" style="margin-bottom:8px"><b>Tus palabras prohibidas</b><span>Además de la lista: separadas por comas. Si un mensaje o un nombre las lleva, no se lee.</span></div><textarea id="lecProh" placeholder="palabra1, palabra2"></textarea></div>
       </div>
       </div>
       <div class="bot-pag" id="bot-chat" hidden>
       <div class="lec-head">
-        <div class="tx"><h1>💬 Bot de chat</h1><p>Contesta comandos como <b>!redes</b>, manda mensajes automáticos y esconde el spam. Lee el chat de las 4 plataformas.</p></div>
+        <div class="tx"><h1>Bot de chat</h1><p>Contesta comandos como <b>!redes</b>, manda mensajes automáticos y esconde el spam. Lee el chat de las 4 plataformas.</p></div>
         <span id="cbTxtOn" style="color:var(--mut);font-weight:600">Apagado</span>
         <div class="interruptor" id="cbOn" title="Encender / apagar el bot de chat"></div>
       </div>
-      <div class="card cb-aviso"><span class="ic">📺</span><div class="tx"><b>Dónde contesta</b><span>Siempre en el <b>chat de tus overlays</b> (lo que ve tu público en el directo) y en el <b>Multichat</b>, en las 4 plataformas. Y si conectas tu cuenta aquí abajo, también <b>dentro del chat de Kick y de Twitch</b>. TikTok y YouTube no dejan que otros programas escriban en su chat.</span></div></div>
+      <div class="card cb-aviso"><span class="ic" data-ic="pantalla"></span><div class="tx"><b>Dónde contesta</b><span>Siempre en el <b>chat de tus overlays</b> (lo que ve tu público en el directo) y en el <b>Multichat</b>, en las 4 plataformas. Y si conectas tu cuenta aquí abajo, también <b>dentro del chat de Kick y de Twitch</b>. TikTok y YouTube no dejan que otros programas escriban en su chat.</span></div></div>
 
       <div class="card">
         <div class="set"><div class="tx"><b>Nombre del bot</b><span>Así firma sus mensajes en el chat.</span></div><input type="text" id="cbNombre" maxlength="24" style="width:160px"></div>
         <div class="cb-probar">
           <input type="text" id="cbPrueba" value="!redes" maxlength="200" placeholder="Escribe como si fueras del chat: !redes">
           <button class="btn" onclick="probarChatbot(false)">▶ Probar</button>
-          <button class="btn" onclick="probarChatbot(true)" title="Lo dice el bot en el chat de tus overlays">📡 Decirlo en el directo</button>
+          <button class="btn" onclick="probarChatbot(true)" title="Lo dice el bot en el chat de tus overlays">Decirlo en el directo</button>
         </div>
         <div class="cb-res" id="cbRes" hidden></div>
       </div>
@@ -633,7 +648,7 @@
       <div class="card">
         <div class="cb-cuenta" id="cbKick"></div>
         <div class="cb-cuenta" id="cbTwitch"></div>
-        <p class="nota" style="margin-bottom:0">💡 Puedes conectar <b>tu cuenta</b> o una <b>cuenta aparte para el bot</b> (por ejemplo «TuCanalBot»): el bot escribe en el canal que pusiste en Ajustes. Si usas una cuenta aparte, hazla moderadora de tu canal para que el modo lento o «solo seguidores» no la frenen.</p>
+        <p class="nota" style="margin-bottom:0">Puedes conectar <b>tu cuenta</b> o una <b>cuenta aparte para el bot</b> (por ejemplo «TuCanalBot»): el bot escribe en el canal que pusiste en Ajustes. Si usas una cuenta aparte, hazla moderadora de tu canal para que el modo lento o «solo seguidores» no la frenen.</p>
       </div>
 
       <h2>Comandos</h2>
@@ -659,7 +674,7 @@
         <div class="set"><div class="tx"><b>Saludo</b><span><code>{user}</code> es su nombre.</span></div><input type="text" id="cbBienvTxt" maxlength="200" style="width:300px"></div>
       </div>
 
-      <h2>🛡️ Filtro de spam</h2>
+      <h2>Filtro de spam</h2>
       <div class="card">
         <p class="nota" style="margin-top:0">Los mensajes que no pasan el filtro <b>no salen en tus overlays</b> y el lector no los lee. En el Multichat los ves tachados con el motivo. (En el chat de la plataforma siguen: para borrarlos usa la moderación de cada plataforma).</p>
         <div class="set"><div class="tx"><b>Filtro encendido</b></div><input type="checkbox" id="cbFiltro"></div>
@@ -675,7 +690,7 @@
 
     <!-- ALERTAS: el diseño de cada aviso -->
     <section class="page lec al" id="p-alertas">
-      <div class="lec-head"><div class="tx"><h1>🔔 Alertas</h1><p>Cómo se ve y cómo suena cada aviso: seguidores, donaciones, subs, raids y canjes. Se cambia en vivo en OBS y TikTok LIVE Studio.</p></div>
+      <div class="lec-head"><div class="tx"><h1>Alertas</h1><p>Cómo se ve y cómo suena cada aviso: seguidores, donaciones, subs, raids y canjes. Se cambia en vivo en OBS y TikTok LIVE Studio.</p></div>
         <span id="alGuardado" class="al-guardado"></span></div>
       <div class="al-tipos" id="alTipos"></div>
       <div class="al-grid">
@@ -684,10 +699,10 @@
           <div class="card al-vista">
             <div class="al-vista-bar"><b>Así se ve</b><span class="seg" id="alFondoVista"><button data-v="oscuro" class="on">Oscuro</button><button data-v="claro">Claro</button><button data-v="cuadros">Transparente</button></span></div>
             <div class="al-marco" id="alMarco"><iframe id="alFrame" title="Vista previa de la alerta"></iframe></div>
-            <div class="al-vista-bot"><button class="btn" onclick="alSonar()">🔈 Escuchar</button><button class="btn pri" onclick="alProbarDirecto()" title="Sale en OBS / TikTok LIVE Studio con sonido (no cuenta para la meta)">🔔 Probar en el directo</button></div>
+            <div class="al-vista-bot"><button class="btn" onclick="alSonar()">Escuchar</button><button class="btn pri" onclick="alProbarDirecto()" title="Sale en OBS / TikTok LIVE Studio con sonido (no cuenta para la meta)">🔔 Probar en el directo</button></div>
           </div>
           <div class="card al-tema">
-            <div class="al-vista-bar"><b>🎨 Tema y letra de las alertas</b></div>
+            <div class="al-vista-bar"><b>Tema y letra de las alertas</b></div>
             <div class="al-temas" id="alTemas"></div>
             <div class="set"><div class="tx"><b>Letra</b></div><select id="alFuente"></select></div>
             <div class="set"><div class="tx"><b>Letra de los títulos</b></div><select id="alFuenteT"></select></div>
@@ -704,14 +719,14 @@
 
     <!-- RECOMPENSAS -->
     <section class="page lec rec" id="p-recompensas">
-      <div class="lec-head"><div class="tx"><h1>🎁 Recompensas</h1><p>Un sonido, una imagen o un efecto propio para cada regalo, sub o canje de puntos.</p></div></div>
+      <div class="lec-head"><div class="tx"><h1>Recompensas</h1><p>Un sonido, una imagen o un efecto propio para cada regalo, sub o canje de puntos.</p></div></div>
 
       <h2>Especial de temporada</h2>
       <div class="card">
         <div class="set" style="padding-top:0"><div class="tx"><b>¿Hay un especial hoy?</b><span id="recEspTx">Enciende uno y sus recompensas van primero. Al acabar, ponlo en «Ninguno» y vuelven las de siempre.</span></div>
           <div class="seg" id="recEsp"></div></div>
         <div id="recIdeas" hidden style="display:flex;align-items:center;gap:12px;padding-top:12px;border-top:1px solid var(--line)">
-          <span style="flex:1;color:var(--mut);font-size:13px" id="recIdeasTx"></span><button class="btn pri" onclick="cargarIdeas()">✨ Añadir ideas</button></div>
+          <span style="flex:1;color:var(--mut);font-size:13px" id="recIdeasTx"></span><button class="btn pri" onclick="cargarIdeas()">Añadir ideas</button></div>
       </div>
 
       <div style="display:flex;align-items:center;gap:10px;margin:26px 0 10px">
@@ -720,7 +735,7 @@
         <button class="btn pri" onclick="nuevaRegla()">＋ Nueva recompensa</button>
       </div>
       <div class="reglas" id="recLista"></div>
-      <p id="recVacio" class="vacio" hidden>Todavía no hay ninguna. Pulsa <b>＋ Nueva recompensa</b>, o enciende un especial y pulsa <b>✨ Añadir ideas</b>.</p>
+      <p id="recVacio" class="vacio" hidden>Todavía no hay ninguna. Pulsa <b>＋ Nueva recompensa</b>, o enciende un especial y pulsa <b>Añadir ideas</b>.</p>
 
       <h2>Tus imágenes y sonidos</h2>
       <div class="card">
@@ -735,7 +750,7 @@
 
     <!-- DIRECTO: pantallas, cola, resumen y botonera -->
     <section class="page lec din dir" id="p-directo">
-      <div class="lec-head"><div class="tx"><h1>🎬 Directo</h1><p>Pantallas de pausa, partidas con viewers, el resumen de cada directo y una botonera en el móvil.</p></div></div>
+      <div class="lec-head"><div class="tx"><h1>Directo</h1><p>Pantallas de pausa, partidas con viewers, el resumen de cada directo y el Deck: tus botones en el móvil.</p></div></div>
 
       <h2>Pantallas</h2>
       <div class="card">
@@ -748,19 +763,19 @@
           <button class="btn danger" onclick="api('/api/pantalla/quitar')">✕ Quitar pantalla</button></div></div>
       </div>
 
-      <h2>Botonera en el móvil</h2>
+      <h2>Deck en el móvil</h2>
       <div class="card bot">
-        <div class="qrw" onclick="verSecretos(this)" title="Clic para ver"><div id="botQR" class="qr secreto"></div><span class="mira">👁 Clic para ver</span></div>
+        <div class="qrw" onclick="verSecretos(this)" title="Clic para ver"><div id="botQR" class="qr secreto"></div><span class="mira">Clic para ver</span></div>
         <div class="tx"><b>Escanea con el móvil</b> (tiene que estar en la misma WiFi que este PC).
           <p>Botones grandes para poner las pantallas, lanzar confeti, sustos y sonidos, pasar la cola o saltar el lector… sin salir del juego.</p>
           <code id="botUrl" class="secreto" onclick="verSecretos(this)" title="Clic para ver"></code> <a class="btn" href="/botonera.html" target="_blank" style="padding:4px 10px">Abrir aquí</a>
-          <div class="pinl">🔒 PIN para entrar desde el móvil (solo la primera vez): <b id="botPin" class="secreto" onclick="verSecretos(this)" title="Clic para ver">0000</b>
-            <button class="btn" style="padding:4px 10px" onclick="verSecretos(this)">👁 Mostrar</button>
+          <div class="pinl">PIN para entrar desde el móvil (solo la primera vez): <b id="botPin" class="secreto" onclick="verSecretos(this)" title="Clic para ver">0000</b>
+            <button class="btn" style="padding:4px 10px" onclick="verSecretos(this)">Mostrar</button>
             <button class="btn" style="padding:4px 10px" onclick="nuevoPin()" title="Los móviles que ya entraron tendrán que ponerlo otra vez">↻ Cambiar PIN</button></div></div>
       </div>
       <div class="card" style="margin-top:10px">
         <div class="bed-bar"><div class="tx"><b>Tus botones</b><span>Toca uno para cambiarlo. Cada botón puede hacer varias cosas a la vez: efecto, sonido, imagen o GIF, texto en grande, poner una pantalla, sacar la cola…</span></div>
-          <button class="btn" onclick="restaurarBotones()">↺ Los de serie</button><button class="btn" onclick="nuevoBoton()">＋ Nuevo botón</button><button class="btn pri" id="botGuardar" onclick="guardarBotones()" disabled>✓ Guardado</button></div>
+          <button class="btn" onclick="restaurarBotones()">↺ Restablecer</button><button class="btn" onclick="nuevoBoton()">＋ Nuevo botón</button><button class="btn pri" id="botGuardar" onclick="guardarBotones()" disabled>✓ Guardado</button></div>
         <div id="botLista"></div>
         <div id="botEd" class="bed" hidden></div>
       </div>
@@ -771,20 +786,20 @@
         <div class="set"><div class="tx"><b>Jugadores por partida</b><span>Cuántos saca cada vez que pulsas «Siguientes».</span></div><input type="number" id="colGrupo" min="1" max="10" onchange="ajustesCola()"></div>
         <div class="set"><div class="tx"><b>Una vez por directo</b><span>Quien ya jugó no puede volver a apuntarse, para que entre más gente.</span></div><input type="checkbox" id="colUnaVez" onchange="ajustesCola()"></div>
         <div class="din-bts"><button class="btn pri" id="colAbrir" onclick="api('/api/cola/abrir',{abierta:!DIR.cola.abierta})">▶ Abrir la cola</button>
-          <button class="btn gold" id="colSig" onclick="api('/api/cola/siguiente')">🎮 Siguientes</button>
+          <button class="btn gold" id="colSig" onclick="api('/api/cola/siguiente')">Siguientes</button>
           <button class="btn danger" onclick="confirm('¿Vaciar la cola y quitar a los que juegan?') && api('/api/cola/vaciar')">✕ Vaciar</button>
-          <button class="btn ghost" onclick="simularCola()" title="Gente inventada se apunta, para ver cómo queda">🧪 Probar con chat de mentira</button></div>
+          <button class="btn ghost" onclick="simularCola()" title="Gente inventada se apunta, para ver cómo queda">Probar con chat de mentira</button></div>
         <div class="din-vivo"><div class="din-estado" id="colEstado"></div>
-          <div class="dos"><div><span class="lb">🎮 Jugando ahora</span><div id="colJuegan"></div></div><div><span class="lb">⏳ En cola</span><div id="colLista" class="lista-cola"></div></div></div></div>
+          <div class="dos"><div><span class="lb">Jugando ahora</span><div id="colJuegan"></div></div><div><span class="lb">En cola</span><div id="colLista" class="lista-cola"></div></div></div></div>
       </div>
 
       <div style="display:flex;align-items:center;gap:10px;margin:26px 0 10px"><h2 style="margin:0;flex:1">Resumen del directo</h2>
-        <button class="btn" onclick="verHistorial()">📅 Directos anteriores</button><button class="btn" onclick="imagenResumen()">🖼 Guardar como imagen</button><button class="btn danger" onclick="nuevoDirecto()">↺ Empezar directo nuevo</button></div>
+        <button class="btn" onclick="verHistorial()">Directos anteriores</button><button class="btn" onclick="imagenResumen()">Guardar como imagen</button><button class="btn danger" onclick="nuevoDirecto()">↺ Empezar directo nuevo</button></div>
       <div class="card">
         <p class="nota" style="margin:0 0 10px" id="resDesde"></p>
         <div class="cifras" id="resCifras"></div>
         <div class="res-plat" id="resPlat"></div>
-        <div class="dos"><div><span class="lb">💜 Los que más apoyaron</span><div id="resDon"></div></div><div><span class="lb">💬 Los que más hablaron</span><div id="resChat"></div></div></div>
+        <div class="dos"><div><span class="lb">Los que más apoyaron</span><div id="resDon"></div></div><div><span class="lb">Los que más hablaron</span><div id="resChat"></div></div></div>
         <div id="resHist" class="res-hist" hidden></div>
         <p class="nota" style="margin:12px 0 0">Se empieza a contar solo cuando abres la app y el último directo terminó hace más de 4 horas. Lo del modo prueba no cuenta.</p>
       </div>
@@ -795,7 +810,7 @@
 
     <!-- ENCUESTAS Y SORTEOS -->
     <section class="page lec din" id="p-dinamicas">
-      <div class="lec-head"><div class="tx"><h1>🗳️ Encuestas y sorteos</h1><p>El chat de TikTok, Kick, Twitch y YouTube vota o se apunta a la vez, y sale en tu directo.</p></div></div>
+      <div class="lec-head"><div class="tx"><h1>Encuestas y sorteos</h1><p>El chat de TikTok, Kick, Twitch y YouTube vota o se apunta a la vez, y sale en tu directo.</p></div></div>
 
       <h2>Encuesta</h2>
       <div class="card">
@@ -806,9 +821,9 @@
           <select id="dinEncSeg"><option value="0">Sin límite (la cierro yo)</option><option value="30">30 segundos</option><option value="60" selected>1 minuto</option><option value="120">2 minutos</option><option value="300">5 minutos</option></select></div>
         <div class="set"><div class="tx"><b>Dejar cambiar el voto</b><span>Si alguien escribe otro número, su voto se mueve.</span></div><input type="checkbox" id="dinCambiar"></div>
         <div class="din-bts"><button class="btn pri" onclick="empezarEncuesta()">▶ Empezar encuesta</button>
-          <button class="btn" id="dinEncCerrar" onclick="api('/api/encuesta/cerrar')">⏹ Cerrar votación</button>
+          <button class="btn" id="dinEncCerrar" onclick="api('/api/encuesta/cerrar')">Cerrar votación</button>
           <button class="btn danger" id="dinEncQuitar" onclick="api('/api/encuesta/quitar')">✕ Quitar de pantalla</button>
-          <button class="btn ghost" onclick="simularDin('encuesta')" title="Gente inventada vota durante unos segundos, para ver cómo queda">🧪 Probar con chat de mentira</button></div>
+          <button class="btn ghost" onclick="simularDin('encuesta')" title="Gente inventada vota durante unos segundos, para ver cómo queda">Probar con chat de mentira</button></div>
         <div class="din-vivo" id="dinEncVivo"></div>
       </div>
 
@@ -818,11 +833,11 @@
         <div class="set"><div class="tx"><b>Qué se sortea</b><span>Opcional. Sale arriba en el overlay.</span></div><input type="text" id="dinSorTit" maxlength="80" placeholder="Ej.: una sub, un juego…" style="max-width:420px"></div>
         <div class="set"><div class="tx"><b>Tiempo para apuntarse</b></div>
           <select id="dinSorSeg"><option value="0">Sin límite (lo cierro yo)</option><option value="60">1 minuto</option><option value="120" selected>2 minutos</option><option value="300">5 minutos</option><option value="600">10 minutos</option></select></div>
-        <div class="din-bts"><button class="btn pri" onclick="abrirSorteo()">🎟️ Abrir inscripción</button>
-          <button class="btn" id="dinSorCerrar" onclick="api('/api/sorteo/cerrar')">⏹ Cerrar inscripción</button>
-          <button class="btn gold" id="dinSortear" onclick="sortear()">🎲 Sortear</button>
+        <div class="din-bts"><button class="btn pri" onclick="abrirSorteo()">Abrir inscripción</button>
+          <button class="btn" id="dinSorCerrar" onclick="api('/api/sorteo/cerrar')">Cerrar inscripción</button>
+          <button class="btn gold" id="dinSortear" onclick="sortear()">Sortear</button>
           <button class="btn danger" id="dinSorQuitar" onclick="api('/api/sorteo/quitar')">✕ Quitar de pantalla</button>
-          <button class="btn ghost" onclick="simularDin('sorteo')" title="Gente inventada se apunta durante unos segundos, para ver cómo queda">🧪 Probar con chat de mentira</button></div>
+          <button class="btn ghost" onclick="simularDin('sorteo')" title="Gente inventada se apunta durante unos segundos, para ver cómo queda">Probar con chat de mentira</button></div>
         <div class="din-vivo" id="dinSorVivo"></div>
       </div>
       <p class="nota">Ya van dentro del overlay «Todo en uno» y solo se ven mientras hay una encuesta o un sorteo. Si prefieres fuentes sueltas en OBS (420 × 300):<br>
@@ -848,7 +863,7 @@
 
     <!-- PATROCINIOS -->
     <section class="page" id="p-patrocinios">
-      <h1>📊 Estadísticas</h1>
+      <h1>Estadísticas</h1>
       <p class="sub">Cómo van tus directos, y tus números listos para enseñar a una marca. Todo se calcula y se queda en tu PC: no se envía a ningún sitio.</p>
 
       <h2>Tus directos <span class="pat-dias" id="patDias"><button data-d="7">7 días</button><button data-d="30" class="on">30 días</button><button data-d="90">90 días</button></span></h2>
@@ -861,7 +876,7 @@
         <p class="pat-txt">Lo que una marca quiere saber de ti, listo para copiar y mandar por mensaje o correo. Añade tu nicho (de qué va tu contenido) y de dónde es tu público.</p>
         <div class="pat-campos"><label>Tu nicho <input type="text" id="patNicho" maxlength="60" placeholder="Ej.: gaming, Deadlock y shooters"></label><label>Tu público <input type="text" id="patPublico" maxlength="60" placeholder="Ej.: Colombia y México, 18–30 años"></label></div>
         <textarea id="patFicha" readonly rows="7"></textarea>
-        <div class="pat-btns"><button class="btn pri" onclick="copiarPat('patFicha')">📋 Copiar ficha</button></div>
+        <div class="pat-btns"><button class="btn pri" onclick="copiarPat('patFicha')">Copiar ficha</button></div>
       </div>
 
       <h2>Informe de tus patrocinadores</h2>
@@ -870,9 +885,9 @@
       <h2>Programa de patrocinios de AlAire <span class="pat-pronto">Pronto</span></h2>
       <div class="card">
         <p class="pat-txt">Estoy juntando streamers que usen AlAire para conseguir <b>marcas que paguen por salir en sus overlays</b>, según tus espectadores y tu nicho. Si te interesa, escríbeme por Discord a <b>Sebadas</b> y mándame tu ficha. Cuantos más seamos, mejores marcas.</p>
-        <p class="pat-txt">Para ayudar a que crezca: pon el overlay <b>💜 Hecho con AlAire</b> en <a onclick="ir('overlays')">Overlays</a> (sale un momento cada 10 minutos, tú eliges) y recomiéndala a otros streamers:</p>
+        <p class="pat-txt">Para ayudar a que crezca: pon el overlay <b>Hecho con AlAire</b> en <a onclick="ir('overlays')">Overlays</a> (sale un momento cada 10 minutos, tú eliges) y recomiéndala a otros streamers:</p>
         <textarea id="patInvita" readonly rows="3"></textarea>
-        <div class="pat-btns"><button class="btn" onclick="copiarPat('patInvita')">📋 Copiar invitación</button></div>
+        <div class="pat-btns"><button class="btn" onclick="copiarPat('patInvita')">Copiar invitación</button></div>
       </div>
     </section>
 
@@ -881,9 +896,21 @@
       <h1>Ajustes</h1>
       <p class="sub">Herramientas y lo que viene.</p>
       <div class="card">
-        <div class="set" id="apoyoSet" hidden><div class="tx"><b>❤️ Apoya el proyecto</b><span>AlAire es gratis y sin anuncios. Si te sirve, una donación ayuda a seguir mejorándolo.</span></div>
+        <div class="set"><div class="tx"><b>Tema</b><span>Cómo se ve la app: oscuro, claro o igual que tu Windows.</span></div>
+          <div class="seg" id="temaSeg"><button data-t="oscuro" onclick="ponerTema('oscuro')">Oscuro</button><button data-t="claro" onclick="ponerTema('claro')">Claro</button><button data-t="auto" onclick="ponerTema('auto')">Como Windows</button></div></div>
+        <div class="set"><div class="tx"><b>Color</b><span>Los colores de botones, menú y brillos. La misma estética con otra paleta.</span></div>
+          <div class="colores" id="colorSel">
+            <button data-c="morado" title="Morado (como la web)" style="--m:linear-gradient(135deg,#a855f7,#ec4899)" onclick="ponerColor('morado')"></button>
+            <button data-c="neon" title="Neón" style="--m:linear-gradient(135deg,#22d3ee,#d946ef)" onclick="ponerColor('neon')"></button>
+            <button data-c="oceano" title="Océano" style="--m:linear-gradient(135deg,#3b82f6,#06b6d4)" onclick="ponerColor('oceano')"></button>
+            <button data-c="toxico" title="Tóxico" style="--m:linear-gradient(135deg,#16a34a,#a3e635)" onclick="ponerColor('toxico')"></button>
+            <button data-c="fuego" title="Fuego" style="--m:linear-gradient(135deg,#ef4444,#f97316)" onclick="ponerColor('fuego')"></button>
+            <button data-c="oro" title="Oro" style="--m:linear-gradient(135deg,#d97706,#ea580c)" onclick="ponerColor('oro')"></button>
+            <button data-c="sakura" title="Sakura" style="--m:linear-gradient(135deg,#ec4899,#fb7185)" onclick="ponerColor('sakura')"></button>
+          </div></div>
+        <div class="set" id="apoyoSet" hidden><div class="tx"><b>Apoya el proyecto</b><span>AlAire es gratis y sin anuncios. Si te sirve, una donación ayuda a seguir mejorándolo.</span></div>
           <a class="btn pri" id="apoyoBtn" target="_blank" rel="noopener">Donar</a></div>
-        <div class="set" id="donarSet" hidden><div class="tx"><b>Tu enlace de donaciones</b><span>Solo en tu versión. Es el botón «❤️ Apoya el proyecto» que verán todos (Ko-fi, PayPal…). Va dentro del instalador: pon el enlace antes de crearlo.</span></div>
+        <div class="set" id="donarSet" hidden><div class="tx"><b>Tu enlace de donaciones</b><span>Solo en tu versión. Es el botón «Apoya el proyecto» que verán todos (Ko-fi, PayPal…). Va dentro del instalador: pon el enlace antes de crearlo.</span></div>
           <div style="display:flex;gap:6px"><input type="url" id="donarUrl" placeholder="https://ko-fi.com/…" style="width:240px"><button class="btn" onclick="guardarDonar()">Guardar</button></div></div>
         <div class="set" id="discordSet" hidden><div class="tx"><b>Tu Discord (overlays a medida)</b><span>Solo en tu versión. Sale arriba en Overlays: «¿Quieres overlays hechos a tu medida? Escríbeme por Discord». Pon el enlace de invitación a tu servidor (o a tu perfil) y tu usuario. Va dentro del instalador.</span></div>
           <div style="display:grid;gap:6px"><input type="url" id="discordUrl" placeholder="https://discord.gg/…" style="width:240px"><span style="display:flex;gap:6px"><input type="text" id="discordUser" maxlength="40" placeholder="tu usuario de Discord" style="width:170px"><button class="btn" onclick="guardarDiscord()">Guardar</button></span></div></div>
@@ -893,10 +920,10 @@
           <div class="ctl"><input type="text" id="twAppId" maxlength="40" placeholder="Client ID" style="width:260px"> <button class="btn" onclick="guardarTwApp()">Guardar</button></div></div>
         <div class="set" id="kkAppSet" hidden><div class="tx"><b>App de Kick de AlAire (bot de chat)</b><span>Solo en tu versión. El Client ID de tu app de Kick y la dirección de tu servidor de Cloudflare (servidor-kick), que guarda el secreto. Con esto todos conectan Kick con un clic.</span></div>
           <div class="ctl" style="flex-wrap:wrap;justify-content:flex-end"><input type="text" id="kkAppId" maxlength="200" placeholder="Client ID" style="width:200px"> <input type="text" id="kkAppSv" maxlength="200" placeholder="https://….workers.dev" style="width:240px"> <button class="btn" onclick="guardarKkApp()">Guardar</button></div></div>
-        <div class="set" id="actSet"><div class="tx"><b>Versión <span id="actVer"></span></b><span id="actEst">Las versiones nuevas te avisan solas: sale «✨ Versión nueva» abajo a la izquierda.</span></div>
+        <div class="set" id="actSet"><div class="tx"><b>Versión <span id="actVer"></span></b><span id="actEst">Las versiones nuevas te avisan solas: sale «Versión nueva» abajo a la izquierda.</span></div>
           <button class="btn" id="actBuscar" onclick="buscarActualizacion()">Buscar actualizaciones</button></div>
         <div class="set"><div class="tx"><b>Modo prueba</b><span>Simula donaciones y mensajes para ver los overlays sin estar en directo. Apágalo antes de emitir.</span></div>
-          <button class="btn" id="btnDemo" onclick="toggleDemo()">🧪 Modo prueba</button></div>
+          <button class="btn" id="btnDemo" onclick="toggleDemo()">Modo prueba</button></div>
         <div class="set"><div class="tx"><b>Empezar una meta nueva</b><span>Pone la meta y el top de donadores a cero.</span></div>
           <button class="btn danger" onclick="if(confirm('¿Poner la meta a cero?'))api('/api/goal/reset').then(()=>toast('Meta a cero'))">↺ Meta a cero</button></div>
         <div class="set"><div class="tx"><b>Al cerrar la ventana</b><span>AlAire sigue en la bandeja (junto al reloj) para que los overlays no se apaguen. Para cerrarlo del todo: clic derecho → Salir.</span></div></div>
@@ -906,11 +933,13 @@
         <div class="set"><div class="tx"><b>AlAire <span id="acercaVer"></span></b><span>© 2026 Sebadas. Todos los derechos reservados.</span></div></div>
         <p>Puedes usar AlAire gratis en tus directos. El código, los temas, los paquetes y el nombre «AlAire» son propiedad de su autor: no se pueden copiar, modificar, revender ni redistribuir sin permiso. Los paquetes hechos a medida son solo para el cliente que los encargó.</p>
         <p>¿Colaboraciones, permisos o patrocinios? Escríbeme por Discord: <b>Sebadas</b>.</p>
+        <p>Web oficial: <a href="https://alairetools.pages.dev" target="_blank" rel="noopener"><b>alairetools.pages.dev</b></a> · compártela para que otros streamers la descarguen.</p>
+        <p>Código: <a href="https://github.com/Elsebadas/alaire" target="_blank" rel="noopener"><b>github.com/Elsebadas/alaire</b></a> · puedes leerlo para ver qué hace la app.</p>
         <div id="redesApp" class="redes-app" hidden></div>
       </div>
       <h2>Próximamente</h2>
       <div class="road">
-        <div class="card"><b>🤖 El bot en el chat de verdad</b><span>Que el bot de chat conteste también dentro del chat de Kick y Twitch, no solo en tus overlays.</span></div>
+        <div class="card"><b>Más estilos y overlays</b><span>Nuevos estilos para instalar con un clic y más diseños para tus paneles.</span></div>
       </div>
     </section>
   </main>
@@ -941,7 +970,7 @@ function ir(p) {
   if (p === 'patrocinios') window.cargarPatrocinios?.();
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.p === p));
   document.querySelectorAll('.page').forEach(s => s.classList.toggle('on', s.id === 'p-' + p));
-  const f = document.querySelector(`#p-${p} iframe`);
+  const f = document.querySelector(`#p-${p} iframe[data-src]`); // solo los paneles (Multichat, Overlays), no las vistas previas de otras páginas
   if (f && !f.src) f.src = f.dataset.src; // los paneles se cargan la primera vez que se abren
   else if (f) { try { if (f.contentWindow.location.pathname !== new URL(f.dataset.src, location.href).pathname) f.src = f.dataset.src; } catch { f.src = f.dataset.src; } } // si se fue a otra página, vuelve
   if (p === 'overlays' && f && f.dataset.stale) { f.contentWindow.location.reload(); delete f.dataset.stale; }
@@ -1024,8 +1053,8 @@ async function cargarModulos() {
 const esPaq = m => m.tipo === 'paquete' || m.tipo === 'escena';
 function pintarPaqUso() {
   const el = $('paqUso'); el.hidden = !PAQ.actual && !PAQ.puedeDeshacer;
-  el.innerHTML = PAQ.actual ? `<span>✨ Estás usando el paquete <b>${esc(PAQ.nombre || PAQ.actual)}</b>. Lo puedes seguir cambiando a tu gusto en Overlays, Alertas y Directo.</span><button class="btn" onclick="deshacerPaquete()">↺ Volver a lo de antes</button>`
-    : `<span>Puedes volver a como lo tenías antes de usar un paquete.</span><button class="btn" onclick="deshacerPaquete()">↺ Volver a lo de antes</button>`;
+  el.innerHTML = PAQ.actual ? `<span>Estás usando el paquete <b>${esc(PAQ.nombre || PAQ.actual)}</b>. Lo puedes seguir cambiando a tu gusto en Overlays, Alertas y Directo.</span><button class="btn" onclick="deshacerPaquete()">↺ Restablecer</button>`
+    : `<span>Puedes dejarlo como estaba antes de usar el paquete.</span><button class="btn" onclick="deshacerPaquete()">↺ Restablecer</button>`;
 }
 // ---------- usar un paquete: una ventana que enseña qué trae, para qué sirve cada cosa y deja elegir qué poner ----------
 const PANT_INFO = {
@@ -1051,19 +1080,19 @@ async function usarPaquete(id, recien) {
     return `<div class="pd-fmt"><label class="pd-fcab"><input type="checkbox" data-pf="${f}" checked><b>${ic} ${n}</b><small>${d}</small></label>
       <div class="pd-pants ${f}">${Object.entries(PANT_INFO).map(([k, [pic, pn, pd]]) => pantLlena(fm[f], k)
         ? `<div class="pd-pant">${mini(`/overlay/escena.html?mod=${id}&demo=1&modo=${k}&formato=${f}`, FMT_INFO[f][3], FMT_INFO[f][4])}<b>${pic} ${pn}</b><small>${pd}</small>
-            <span class="pd-boton">Sale al pulsar <b>«Poner»</b> en «${pn}» (Directo → Pantallas) o su botón en la botonera del móvil.</span></div>`
+            <span class="pd-boton">Sale al pulsar <b>«Poner»</b> en «${pn}» (Directo → Pantallas) o su botón en el Deck del móvil.</span></div>`
         : `<div class="pd-pant sin"><div class="pd-mini vacia" style="aspect-ratio:${FMT_INFO[f][3]}/${FMT_INFO[f][4]}">Tu diseño normal</div><b>${pic} ${pn}</b><small>Este paquete no la cambia.</small></div>`).join('')}</div></div>`;
   };
   $('ficha').innerHTML = `<div class="pd">
-    <div class="pd-cab"><span class="pd-emo">✨</span><div>${recien ? '<span class="pd-ok">✓ Instalado</span>' : ''}<h3>${esc(m.nombre)}</h3><p>${esc(m.descripcion || '')}</p></div></div>
-    <p class="pd-intro">Marca lo que quieres poner. Lo que no marques se queda como lo tienes. Después puedes cambiarlo todo a tu gusto, o volver a lo de antes con <b>«↺ Volver a lo de antes»</b> (en Módulos).</p>
-    ${hayT ? `<section class="pd-sec"><label class="pd-scab"><input type="checkbox" id="pdTema" checked><span><b>🎨 Estilo de tus overlays</b><small>Cambia cómo se ven el chat, la meta, los tops, la música, las encuestas… en horizontal y en vertical. Es lo que eliges en <b>Overlays → Cambiar estilo</b>.${temaNuevo ? ' <b>Aunque no lo marques, «' + esc(m.nombre) + '» se queda añadido a tus estilos</b> para ponerlo cuando quieras.' : ''}</small></span></label>
+    <div class="pd-cab"><div>${recien ? '<span class="pd-ok">✓ Instalado</span>' : ''}<h3>${esc(m.nombre)}</h3><p>${esc(m.descripcion || '')}</p></div></div>
+    <p class="pd-intro">Marca lo que quieres poner. Lo que no marques se queda como lo tienes. Después puedes cambiarlo todo a tu gusto, o volver a lo de antes con <b>«↺ Restablecer»</b> (en Módulos).</p>
+    ${hayT ? `<section class="pd-sec"><label class="pd-scab"><input type="checkbox" id="pdTema" checked><span><b>Estilo de tus overlays</b><small>Cambia cómo se ven el chat, la meta, los tops, la música, las encuestas… en horizontal y en vertical. Es lo que eliges en <b>Overlays → Cambiar estilo</b>.${temaNuevo ? ' <b>Aunque no lo marques, «' + esc(m.nombre) + '» se queda añadido a tus estilos</b> para ponerlo cuando quieras.' : ''}</small></span></label>
       <div class="pd-ovs">${mini(`/overlay/meta.html?${q}&tarjetas=1`, 460, 160)}${mini(`/overlay/top.html?${q}&tarjetas=1&n=3&ultimo=0`, 460, 300)}${mini(`/overlay/chat.html?${q}&max=5`, 440, 300)}${mini(`/overlay/musica.html?${q}`, 520, 150)}</div></section>` : ''}
-    ${hayA ? `<section class="pd-sec"><label class="pd-scab"><input type="checkbox" id="pdAl" checked><span><b>🔔 Alertas</b><small>Cambia cómo salen tus avisos (nuevo seguidor, regalos, subs, raids, canjes): forma, colores, animaciones${Object.values(e.alertas.tipos || {}).some(a => a.media === 'propia') ? ', imágenes' : ''}${Object.values(e.alertas.tipos || {}).some(a => /^f:/.test(a.sonido)) ? ', sonidos' : ''}. Salen en tu overlay de alertas. Luego se retocan en <b>Alertas</b>.</small></span></label>
+    ${hayA ? `<section class="pd-sec"><label class="pd-scab"><input type="checkbox" id="pdAl" checked><span><b>Alertas</b><small>Cambia cómo salen tus avisos (nuevo seguidor, regalos, subs, raids, canjes): forma, colores, animaciones${Object.values(e.alertas.tipos || {}).some(a => a.media === 'propia') ? ', imágenes' : ''}${Object.values(e.alertas.tipos || {}).some(a => /^f:/.test(a.sonido)) ? ', sonidos' : ''}. Salen en tu overlay de alertas. Luego se retocan en <b>Alertas</b>.</small></span></label>
       <div class="pd-ovs uno">${mini(`/overlay/alertas.html?${q}&mudo=1`, 700, 260)}</div></section>` : ''}
-    ${hayH || hayV ? `<section class="pd-sec"><label class="pd-scab"><input type="checkbox" id="pdPant" checked><span><b>🖼️ Pantallas de inicio, pausa y fin</b><small>Tapan todo el directo con una pantalla bonita, con tu chat, el reloj y la música en vivo. Elige en qué formato las quieres:</small></span></label>
+    ${hayH || hayV ? `<section class="pd-sec"><label class="pd-scab"><input type="checkbox" id="pdPant" checked><span><b>Pantallas de inicio, pausa y fin</b><small>Tapan todo el directo con una pantalla bonita, con tu chat, el reloj y la música en vivo. Elige en qué formato las quieres:</small></span></label>
       ${fila('h')}${fila('v')}</section>` : ''}
-    <div class="pd-pie"><button class="btn pri" id="pdPoner">✨ Poner lo marcado</button>
+    <div class="pd-pie"><button class="btn pri" id="pdPoner">Poner lo marcado</button>
       ${temaNuevo || hayH || hayV ? `<button class="btn" id="pdSolo" title="No cambia nada: el paquete se queda instalado para usarlo cuando quieras">Solo añadirlo, lo pongo luego</button>` : ''}
       <button class="btn" onclick="cerrarFicha()">${recien ? 'Cerrar' : 'Cancelar'}</button><span class="pd-res" id="pdRes"></span></div>
   </div>`;
@@ -1085,7 +1114,7 @@ async function usarPaquete(id, recien) {
   $('pdPoner').onclick = async () => {
     const r = await api('/api/paquete/aplicar', { id, partes: partes() });
     if (r.error) return toast('⚠ ' + r.error);
-    toast('✨ Puesto: ' + (r.hecho.join(', ') || 'nada'));
+    toast('✓ Puesto: ' + (r.hecho.join(', ') || 'nada'));
     marcarOverlays(); cerrarFicha(); cargarModulos();
   };
   if ($('pdSolo')) $('pdSolo').onclick = () => {
@@ -1096,7 +1125,7 @@ async function usarPaquete(id, recien) {
 async function deshacerPaquete() {
   if (!confirm('¿Volver a tu estilo, tus alertas y tus pantallas de antes de usar el paquete?')) return;
   const r = await api('/api/paquete/deshacer'); if (r.error) return toast('⚠ ' + r.error);
-  toast('↺ Todo como estaba'); marcarOverlays(); cargarModulos();
+  toast('↺ Restablecido'); marcarOverlays(); cargarModulos();
 }
 function pintarModulos() {
   $('nInst').textContent = MODS.filter(m => m.instalado).length;
@@ -1106,14 +1135,14 @@ function pintarModulos() {
     let accion;
     if (m.proximamente) accion = '<button class="btn" disabled>Próximamente</button>';
     else if (m.actualizar) accion = `<button class="btn pri" onclick="instalar('${m.id}', this)">Actualizar</button>`;
-    else if (m.instalado && esPaq(m)) accion = PAQ.actual === m.id ? `<button class="btn" disabled>✓ En uso</button>` : `<button class="btn pri" onclick="usarPaquete('${m.id}')">✨ Usar</button>`;
+    else if (m.instalado && esPaq(m)) accion = PAQ.actual === m.id ? `<button class="btn" disabled>✓ En uso</button>` : `<button class="btn pri" onclick="usarPaquete('${m.id}')">Usar</button>`;
     else if (m.instalado) accion = `<button class="btn danger" onclick="quitar('${m.id}', this)">Quitar</button>`;
     else accion = `<button class="btn pri" onclick="instalar('${m.id}', this)">Instalar</button>`;
     const pv = m.vista && !m.importado ? `<img src="/api/modulos/vista/${m.id}" alt="">` : `<span class="big">${EMO[m.tipo] || '📦'}</span>`;
-    return `<div class="card mod"><div class="pv" onclick="verModulo('${m.id}')" title="Ver cómo queda" style="${m.fondo ? `--pv:${esc(m.fondo)}` : ''}">${pv}<div class="tags">${tags}</div><div class="ver">👁 Ver cómo queda</div></div>
+    return `<div class="card mod"><div class="pv" onclick="verModulo('${m.id}')" title="Ver cómo queda" style="${m.fondo ? `--pv:${esc(m.fondo)}` : ''}">${pv}<div class="tags">${tags}</div><div class="ver">Ver cómo queda</div></div>
       <div class="bd"><span class="tp">${TIPO[m.tipo] || m.tipo}${m.autor ? ' · ' + esc(m.autor) : ''}</span>
       <div class="nm">${esc(m.nombre)}</div><div class="ds">${esc(m.descripcion || '')}</div>
-      <div class="ft"><span class="ver">${m.instalado ? 'v' + esc(m.instalado) : m.version ? 'v' + esc(m.version) : ''}${m.actualizar ? ' → v' + esc(m.version) : ''}</span><button class="btn" onclick="verModulo('${m.id}')">👁 Vista previa</button>${accion}</div></div></div>`;
+      <div class="ft"><span class="ver">${m.instalado ? 'v' + esc(m.instalado) : m.version ? 'v' + esc(m.version) : ''}${m.actualizar ? ' → v' + esc(m.version) : ''}</span><button class="btn" onclick="verModulo('${m.id}')">Vista previa</button>${accion}</div></div></div>`;
   }).join('') || '<div class="empty-mods">No hay nada aquí todavía.</div>';
 }
 // ---------- vista previa antes de instalar ----------
@@ -1124,7 +1153,7 @@ const DONDE = {
   sonidos: () => 'En Overlays → Alertas → «Tus sonidos». Los eliges para cada tipo de aviso.',
   escena: () => 'En Directo → Pantallas → «Diseño». Sale en «Empezando», «Pausa» y «Fin del directo», con tu chat, el reloj y todo en vivo.',
   paquete: m => { const e = m.escena || {}, t = e.tema?.incluir, a = !!e.alertas, p = ['h', 'v'].some(k => e.formatos?.[k] && (e.formatos[k].piezas?.length || Object.values(e.formatos[k].fondos || {}).some(Boolean)));
-    return `Con «✨ Usar» se pone todo de una vez: ${[t && 'el estilo de tus overlays', a && 'tus alertas', p && 'tus pantallas de inicio, pausa y fin'].filter(Boolean).join(', ') || 'nada'}. Después lo puedes cambiar a tu gusto (otro tema, otros colores…) o volver a lo de antes.`; },
+    return `Con «Usar» se pone todo de una vez: ${[t && 'el estilo de tus overlays', a && 'tus alertas', p && 'tus pantallas de inicio, pausa y fin'].filter(Boolean).join(', ') || 'nada'}. Después lo puedes cambiar a tu gusto (otro tema, otros colores…) o volver a lo de antes.`; },
   complemento: m => m.id === 'lector-tts' ? 'Aparece la pestaña «Lector» en el menú. Su voz suena en el «Todo en uno» de OBS y TikTok LIVE Studio.' : 'Funciona en segundo plano mientras AlAire está abierto.',
 };
 // cada iframe va en coordenadas de 1920×1080 y se encoge al ancho de la ventana
@@ -1175,7 +1204,7 @@ async function verModulo(id) {
   const total = (c?.archivos || []).reduce((n, a) => n + a.tamano, 0);
   let accion;
   if (m.proximamente) accion = '<button class="btn" disabled>Próximamente</button>';
-  else if (m.instalado && !m.actualizar && esPaq(m)) accion = PAQ.actual === id ? `<button class="btn" disabled>✓ En uso</button><button class="btn" onclick="cerrarFicha();deshacerPaquete()">↺ Volver a lo de antes</button>` : `<button class="btn pri" onclick="usarPaquete('${id}')">✨ Usar este paquete</button><button class="btn danger" onclick="cerrarFicha();quitar('${id}', this)">Quitar</button>`;
+  else if (m.instalado && !m.actualizar && esPaq(m)) accion = PAQ.actual === id ? `<button class="btn" disabled>✓ En uso</button><button class="btn" onclick="cerrarFicha();deshacerPaquete()">↺ Restablecer</button>` : `<button class="btn pri" onclick="usarPaquete('${id}')">✨ Usar este paquete</button><button class="btn danger" onclick="cerrarFicha();quitar('${id}', this)">Quitar</button>`;
   else if (m.instalado && !m.actualizar) accion = `<button class="btn" disabled>✓ Ya instalado</button><button class="btn danger" onclick="cerrarFicha();quitar('${id}', this)">Quitar</button>`;
   else accion = `<button class="btn pri" onclick="this.disabled=true;instalar('${id}', this).then(cerrarFicha)">${m.actualizar ? 'Actualizar' : 'Instalar'}</button>`;
   $('ficha').innerHTML = `
@@ -1308,7 +1337,7 @@ function guardarLector(extra = {}) {
 }
 $('lecOn').onclick = () => { LEC.activo = !LEC.activo; pintarLector(); guardarLector(); toast(LEC.activo ? '🔊 Lector encendido' : 'Lector apagado'); };
 document.querySelectorAll('#lecModo button').forEach(b => b.onclick = () => { LEC.modo = b.dataset.v; pintarLector(); guardarLector(); });
-document.querySelectorAll('#lecDonde button').forEach(b => b.onclick = () => { LEC.donde = b.dataset.v; pintarLector(); guardarLector(); toast(LEC.donde === 'app' ? '💻 La voz suena ahora en la app' : '📺 La voz suena ahora en OBS / TikTok LIVE Studio'); });
+document.querySelectorAll('#lecDonde button').forEach(b => b.onclick = () => { LEC.donde = b.dataset.v; pintarLector(); guardarLector(); toast(LEC.donde === 'app' ? '✓ La voz suena ahora en la app' : '✓ La voz suena ahora en OBS / TikTok LIVE Studio'); });
 const enlazar = (id, fn, ev = 'change') => $(id).addEventListener(ev, () => { fn($(id)); guardarLector(); });
 enlazar('lecCmd', el => LEC.comando = el.value.trim() || '!tts');
 enlazar('lecTT', el => LEC.plataformas.tiktok = el.checked); enlazar('lecKK', el => LEC.plataformas.kick = el.checked); enlazar('lecTW', el => LEC.plataformas.twitch = el.checked); enlazar('lecYT', el => LEC.plataformas.youtube = el.checked);
@@ -1352,7 +1381,7 @@ async function probarVoz(i) {
 }
 async function probarDirecto() {
   const r = await api('/api/lector/prueba-directo', { alias: $('lecVozPrueba').value, texto: $('lecTexto').value });
-  toast(r.ok ? '📡 Enviado: suena en OBS / TikTok LIVE Studio' : '⚠ ' + r.error);
+  toast(r.ok ? '✓ Enviado: suena en OBS / TikTok LIVE Studio' : '⚠ ' + r.error);
 }
 
 // ---------- ❤️ apoya el proyecto: la app es gratis; vive de donaciones y de paquetes hechos a medida ----------
@@ -1409,7 +1438,7 @@ let ACT = null;
 async function cargarActualizacion() { try { pintarActualizacion(await (await fetch('/api/actualizacion')).json()); } catch {} }
 function pintarActualizacion(a) {
   ACT = a; if (!a) return;
-  $('verApp').textContent = 'v' + a.version + ' · beta'; if ($('acercaVer')) $('acercaVer').textContent = 'v' + a.version; $('actVer').textContent = a.version;
+  $('verApp').textContent = 'v' + a.version; if ($('acercaVer')) $('acercaVer').textContent = 'v' + a.version; $('actVer').textContent = a.version;
   const hay = a.nueva && ['nueva', 'descargando', 'lista'].includes(a.estado);
   $('actCard').hidden = !hay;
   if (hay) {
@@ -1427,7 +1456,7 @@ function verActualizacion() {
   const a = ACT; if (!a?.nueva) return;
   const win = a.plataforma === 'win32';
   $('ficha').innerHTML = `<div style="padding:22px 24px">
-    <h2 style="margin:0 0 4px">✨ AlAire ${esc(a.nueva)}</h2><p style="color:var(--mut);margin:0">Tienes la ${esc(a.version)}. Tus ajustes, overlays, recompensas y módulos se quedan como están.</p>
+    <h2 style="margin:0 0 4px">AlAire ${esc(a.nueva)}</h2><p style="color:var(--mut);margin:0">Tienes la ${esc(a.version)}. Tus ajustes, overlays, recompensas y módulos se quedan como están.</p>
     <div class="act-notas">${esc(a.notas || 'Mejoras y arreglos.').replace(/^#+\s*/gm, '').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')}</div>
     ${win ? (a.estado === 'lista' ? `<p style="color:var(--mut);font-size:12.5px;margin:0 0 12px">Tarda unos segundos: la app se cierra, se instala y se vuelve a abrir sola. Si estás en directo, mejor «Al cerrar la app».</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" onclick="instalarActualizacion('ahora')">⬆ Actualizar ahora</button><button class="btn" onclick="instalarActualizacion('alSalir')">Al cerrar la app</button><button class="btn" onclick="cerrarFicha()">Luego</button></div>`

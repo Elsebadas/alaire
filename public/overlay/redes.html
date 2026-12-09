@@ -38,6 +38,47 @@
   .lista .user { font-size: 1rem; }
   .lista .label { display: none; }
   .vacio { font: 600 14px "Segoe UI", sans-serif; color: var(--ink-2); padding: 10px; }
+  /* ===== estilos (?estilo=) ===== */
+  .red { --rc: #fff; }
+  .tiktok { --rc: #25f4ee; } .kick { --rc: #53fc18; } .instagram { --rc: #e1306c; } .youtube { --rc: #ff0033; } .x { --rc: #e7e9ea; } .discord { --rc: #5865f2; } .twitch { --rc: #9146ff; } .facebook { --rc: #1877f2; }
+  html.acento .red { --rc: var(--accent); }
+  /* píldora: redonda y compacta */
+  html.e-pildora .red.surface { border-radius: 999px; padding: 6px 18px 6px 6px; }
+  html.e-pildora .ico { border-radius: 50%; }
+  html.e-pildora .txt .label { display: none; }
+  /* neón: cristal oscuro con borde que brilla en el color de la red */
+  html.e-neon .red.surface { background: rgba(8, 8, 14, .78); border-radius: 16px; box-shadow: 0 0 0 2px var(--rc), 0 0 18px color-mix(in srgb, var(--rc) 55%, transparent), inset 0 0 14px color-mix(in srgb, var(--rc) 25%, transparent); color: #fff; }
+  html.e-neon .user { text-shadow: 0 0 10px color-mix(in srgb, var(--rc) 70%, transparent); }
+  /* barra: tira fina con el color de la red debajo */
+  html.e-barra .red.surface { border-radius: 10px 10px 4px 4px; box-shadow: inset 0 -4px 0 var(--rc), var(--shadow); padding-bottom: 12px; }
+  html.e-barra .ico { background: none !important; box-shadow: none !important; color: var(--rc); width: 2.2rem; height: 2.2rem; }
+  /* sin fondo: solo icono y texto, con sombra para que se lea sobre el juego */
+  html.e-limpio .red.surface { background: none; box-shadow: none; padding-left: 0; }
+  html.e-limpio .txt { text-shadow: 0 2px 6px rgba(0, 0, 0, .85), 0 0 2px rgba(0, 0, 0, .9); color: #fff; }
+  html.e-limpio .label { color: rgba(255, 255, 255, .85); }
+  /* solo iconos: fichas grandes, el usuario debajo en pequeño */
+  html.e-iconos .red.surface { flex-direction: column; gap: 6px; padding: 10px 12px; text-align: center; }
+  html.e-iconos .ico { width: 3.2rem; height: 3.2rem; border-radius: 16px 16px 16px 5px; box-shadow: 0 4px 0 rgba(0, 0, 0, .35); }
+  html.e-iconos .label { display: none; } html.e-iconos .user { font-size: .95rem; }
+  html.e-iconos .rotar { justify-items: center; }
+  /* ===== animaciones al cambiar (?anim=) — modo «Una cada vez» ===== */
+  html.a-deslizar .rotar .red { transform: translateX(-40px); } html.a-deslizar .rotar .red.off { transform: translateX(40px); }
+  html.a-zoom .rotar .red { transform: scale(.6); transition-timing-function: cubic-bezier(.3, 1.6, .5, 1); } html.a-zoom .rotar .red.off { transform: scale(1.15); }
+  html.a-girar .rotar { perspective: 600px; }
+  html.a-girar .rotar .red { transform: rotateX(-90deg); transform-origin: 50% 50% -20px; } html.a-girar .rotar .red.off { transform: rotateX(90deg); }
+  html.a-fundido .rotar .red, html.a-fundido .rotar .red.off { transform: none; }
+  html.a-rebote .rotar .red { transform: translateY(-30px); transition: opacity .3s, transform .7s cubic-bezier(.3, 1.9, .45, 1); } html.a-rebote .rotar .red.off { transform: translateY(20px); transition: opacity .3s, transform .3s; }
+  html.a-escribir .rotar .red, html.a-escribir .rotar .red.off { transform: none; }
+  .cursor { display: inline-block; width: .08em; background: currentColor; margin-left: 2px; animation: parpadeo .8s steps(1) infinite; height: 1em; vertical-align: -.12em; }
+  @keyframes parpadeo { 50% { opacity: 0; } }
+  /* ===== modo «Todas»: entran una tras otra y se resalta una cada vez ===== */
+  .lista .red { animation: entra .6s cubic-bezier(.3, 1.5, .5, 1) both; animation-delay: calc(var(--i) * .12s); }
+  @keyframes entra { from { opacity: 0; transform: translateY(14px) scale(.9); } }
+  .lista .red { transition: transform .35s cubic-bezier(.3, 1.6, .5, 1), box-shadow .35s; }
+  .lista .red.brilla { transform: translateY(-4px) scale(1.06); }
+  html.e-neon .lista .red.brilla { box-shadow: 0 0 0 2px var(--rc), 0 0 30px var(--rc); }
+  html.quieto .lista .red { animation: none; } html.quieto .lista .red.brilla { transform: none; }
+  html.quieto .rotar .red { transform: none !important; }
 </style>
 </head>
 <body>
@@ -48,6 +89,8 @@
 <script>
 // Parámetros: ?tiktok=usuario &kick= &instagram= &youtube= &x= &discord= &twitch= &facebook=
 // ?modo=rotar (una cada vez, por defecto) | lista (todas) · ?segundos=6 (cada cuánto cambia) · ?titulo=Sígueme en
+// ?estilo=tarjeta (el del tema) | pildora | neon | barra | limpio | iconos · ?anim=subir | deslizar | zoom | girar | rebote | fundido | escribir
+// ?resaltar=1 (modo «Todas»: se resalta una red cada vez)
 const ICON = {
   tiktok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M14 3.5v11a3.6 3.6 0 1 1-3.6-3.6"/><path d="M14 3.8c.5 2.5 2.3 4.2 5 4.4"/></svg>',
   kick: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 3h5.5v5.5h2V6h2V3H20v6h-2.2v2h-2v2h2v2H20v6h-6.5v-3h-2v-2.5h-2V21H4z"/></svg>',
@@ -66,19 +109,36 @@ if (!redes.length && DEMO) redes.push(['tiktok', 'tu_usuario'], ['kick', 'tu_can
 const handle = v => /[\/.]/.test(v) || v.startsWith('@') ? v.replace(/^https?:\/\/(www\.)?/, '') : '@' + v;
 const titulo = param('titulo', 'Sígueme en');
 const lista = param('modo', 'rotar') === 'lista';
+const ESTILO = ['pildora', 'neon', 'barra', 'limpio', 'iconos'].includes(param('estilo', '')) ? param('estilo', '') : 'tarjeta';
+const ANIM = ['deslizar', 'zoom', 'girar', 'rebote', 'fundido', 'escribir'].includes(param('anim', '')) ? param('anim', '') : 'subir';
+document.documentElement.classList.add('e-' + ESTILO, 'a-' + ANIM);
 const wrap = document.getElementById('wrap');
 wrap.className = 'wrap ' + (lista ? 'lista' : 'rotar');
 wrap.innerHTML = redes.length
-  ? redes.map(([k, v]) => `<div class="red surface ${k}"><span class="ico">${ICON[k]}</span><span class="txt"><span class="label">${esc(titulo)} ${NOMBRE[k]}</span><span class="user display">${esc(handle(v))}</span></span></div>`).join('')
-  : '<div class="vacio">Escribe tus redes en 🎨 Overlays → Redes sociales</div>';
+  ? redes.map(([k, v], n) => `<div class="red surface ${k}" style="--i:${n}"><span class="ico">${ICON[k]}</span><span class="txt"><span class="label">${esc(titulo)} ${NOMBRE[k]}</span><span class="user display">${esc(handle(v))}</span></span></div>`).join('')
+  : '<div class="vacio">Escribe tus redes en Overlays → Redes sociales</div>';
+// «escribir»: el usuario aparece letra a letra
+function escribir(el) {
+  const u = el.querySelector('.user'); if (!u) return;
+  const txt = u.dataset.t || (u.dataset.t = u.textContent); let n = 0;
+  clearInterval(u._t); u.textContent = '';
+  u._t = setInterval(() => { n++; u.innerHTML = esc(txt.slice(0, n)) + '<span class="cursor"></span>'; if (n >= txt.length) { clearInterval(u._t); setTimeout(() => { u.textContent = txt; }, 1200); } }, 55);
+}
+const SEG = Math.max(2, numParam('segundos', 6)) * 1000;
 if (!lista && redes.length) {
   const els = [...wrap.children]; let i = 0;
-  els[0].classList.add('on');
+  els[0].classList.add('on'); if (ANIM === 'escribir') escribir(els[0]);
   if (els.length > 1) setInterval(() => {
     const a = els[i]; a.classList.remove('on'); a.classList.add('off');
-    setTimeout(() => a.classList.remove('off'), 600);
+    setTimeout(() => a.classList.remove('off'), 700);
     i = (i + 1) % els.length; els[i].classList.add('on');
-  }, Math.max(2, numParam('segundos', 6)) * 1000);
+    if (ANIM === 'escribir') escribir(els[i]);
+  }, SEG);
+}
+// modo «Todas»: resalta una red cada vez (para que la vista vaya de una a otra)
+if (lista && redes.length > 1 && param('resaltar', '1') === '1') {
+  const els = [...wrap.children]; let i = 0;
+  setInterval(() => { els.forEach(e => e.classList.remove('brilla')); els[i].classList.add('brilla'); setTimeout(() => els[i % els.length]?.classList.remove('brilla'), 1400); i = (i + 1) % els.length; }, Math.max(1500, SEG / 2));
 }
 </script>
 </body>

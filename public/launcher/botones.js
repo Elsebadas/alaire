@@ -18,7 +18,7 @@ async function cargarBotones() {
     BOT = (await (await fetch('/api/botonera')).json()).botones;
     BOT_IMGS = (await (await fetch('/api/recompensas')).json()).imagenes || [];
     BOT_SND = (await (await fetch('/api/sonidos')).json()).files || [];
-  } catch { return toast('⚠ No se pudo cargar la botonera'); }
+  } catch { return toast('⚠ No se pudo cargar el Deck'); }
   BOT_CAMBIOS = false; pintarBotonesEd();
 }
 // qué hace un botón, en pocas palabras
@@ -130,9 +130,9 @@ async function probarBoton() { const r = await api('/api/botonera/pulsar', { bot
 async function guardarBotones() {
   const r = await api('/api/botonera', { botones: BOT });
   if (r.error) return toast('⚠ ' + r.error);
-  BOT = r.botones; BOT_CAMBIOS = false; pintarBotonesEd(); toast('✓ Botonera guardada: ya sale en el móvil');
+  BOT = r.botones; BOT_CAMBIOS = false; pintarBotonesEd(); toast('✓ Deck guardado: ya sale en el móvil');
 }
 async function restaurarBotones() {
   if (!confirm('¿Volver a los botones de serie? Se pierden los que creaste.')) return;
-  const r = await api('/api/botonera/restaurar'); BOT = r.botones; BOT_SEL = null; BOT_CAMBIOS = false; pintarBotonesEd(); toast('Botonera de serie');
+  const r = await api('/api/botonera/restaurar'); BOT = r.botones; BOT_SEL = null; BOT_CAMBIOS = false; pintarBotonesEd(); toast('↺ Deck restablecido');
 }

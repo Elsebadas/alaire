@@ -395,7 +395,7 @@ html.TEMA .bar .seg { background: linear-gradient(90deg, #ffd23f, #ff8a00) !impo
     clearTimeout(tg); await api('/api/paquetes/' + PID, { proyecto: P });
     const r = await api(`/api/paquetes/${PID}/probar`); if (r.error) return toast('⚠ ' + r.error);
     const u = await api('/api/paquete/aplicar', { id: r.id }); if (u.error) return toast('⚠ ' + u.error);
-    toast('▶ Puesto en tu app: ' + (u.hecho.join(', ') || 'nada') + '. Para volver a lo tuyo: Módulos → «Volver a lo de antes»');
+    toast('▶ Puesto en tu app: ' + (u.hecho.join(', ') || 'nada') + '. Para dejarlo como estaba: Módulos → «Restablecer»');
     if (typeof marcarOverlays === 'function') marcarOverlays();
   }
   async function exportar() {
@@ -405,7 +405,7 @@ html.TEMA .bar .seg { background: linear-gradient(90deg, #ffd23f, #ff8a00) !impo
     P.version = r.version; document.querySelector('.pq-ver').textContent = 'v' + r.version;
     const it = LISTA.find(x => x.id === PID); if (it) { it.version = r.version; pintarLista(); }
     const mb = (r.tamano / 1048576).toFixed(1);
-    const msg = `¡Hola${P.cliente ? ' ' + P.cliente : ''}! Te paso tu paquete «${P.nombre}» (v${r.version}).\n\nCómo ponerlo:\n1. Abre AlAire.\n2. Ve a Módulos y pulsa «Importar .zip». Elige este archivo.\n3. Te pregunta si quieres usarlo: pulsa «✨ Usar». Se ponen de una vez el estilo de tus overlays, tus alertas y tus pantallas de inicio, pausa y fin.\n\nDespués lo puedes cambiar todo a tu gusto, o volver a como lo tenías con «↺ Volver a lo de antes» (en Módulos).`;
+    const msg = `¡Hola${P.cliente ? ' ' + P.cliente : ''}! Te paso tu paquete «${P.nombre}» (v${r.version}).\n\nCómo ponerlo:\n1. Abre AlAire.\n2. Ve a Módulos y pulsa «Importar .zip». Elige este archivo.\n3. Te pregunta si quieres usarlo: pulsa «✨ Usar». Se ponen de una vez el estilo de tus overlays, tus alertas y tus pantallas de inicio, pausa y fin.\n\nDespués lo puedes cambiar todo a tu gusto, o dejarlo como estaba con «↺ Restablecer» (en Módulos).`;
     $('pqHecho').innerHTML = `<div class="pq-ok"><b>✓ ${esc(r.nombre)}</b> <small>${mb} MB</small>
       ${r.faltan?.length ? `<p class="mal">⚠ Faltan archivos que ya no están: ${esc(r.faltan.join(', '))}</p>` : ''}
       <div class="pq-fila"><button class="btn" id="pqAbrirC">📂 Ver en la carpeta</button><button class="btn" id="pqCopiarM">📋 Copiar mensaje para el cliente</button></div>

@@ -334,6 +334,77 @@
   .pe-checks { grid-column: 1 / -1; justify-content: flex-start; flex-wrap: wrap; } .pe-checks label { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #c4c7cf; }
 </style>
 <script>try { if (window.parent !== window && typeof parent.ir === 'function') document.documentElement.classList.add('en-app'); } catch {}</script>
+<link rel="stylesheet" href="/overlay/fuentes/fuentes.css">
+<link rel="stylesheet" href="/tema/colores.css">
+<script src="/tema/tema.js"></script>
+<style>
+  /* ===== estética de la web (colores de /tema/colores.css: oscuro/claro y paletas de Ajustes) ===== */
+  :root { --panel: var(--card); }
+  html body { background: radial-gradient(900px 520px at 30% -10%, rgb(var(--c1r) / .16), transparent 62%), radial-gradient(700px 460px at 100% -12%, rgb(var(--c2r) / .10), transparent 60%), var(--bg); color: var(--txt); }
+  html aside h1, html aside legend, html .temas .tt b, html .tcard .nom, html #medida h3, html .obs-link .tx b, html #selBox .nombre, html .help h2 { font-family: var(--titulo); letter-spacing: -.005em; }
+  html aside h1 { font-size: 21px; font-weight: 700; }
+  html aside { background: color-mix(in srgb, var(--bg) 70%, var(--card)); border-right-color: var(--line); }
+  html aside fieldset { background: var(--card); border-color: var(--line); border-radius: 18px; box-shadow: var(--sombra); }
+  html aside legend { color: var(--txt); font-weight: 700; }
+  html aside fieldset[data-ov].abierto, html body.sencillo #estiloGen.abierto { border-color: var(--c1); box-shadow: 0 0 0 3px rgb(var(--c1r) / .18), var(--sombra); }
+  html aside fieldset[data-ov].abierto legend { color: var(--c1xl); }
+  html .f > span, html .desc b, html .link .t, html .plegable > summary, html .pe > span:first-child, html .pe-checks label, html .pant-ed > summary, html .help, html .chips .gr { color: var(--txt); }
+  html .desc, html .hint { color: var(--mut); }
+  html .sub { color: var(--c2l); }
+  html select, html input[type=text], html input[type=number], html aside select, html aside input[type=text], html aside input[type=number], html .link input, html .obs-link input {
+    background: var(--bg-2); border-color: var(--line-2); color: var(--txt); border-radius: 10px; }
+  html select:focus, html input[type=text]:focus, html input[type=number]:focus { outline: none; border-color: var(--c1); box-shadow: 0 0 0 3px rgb(var(--c1r) / .2); }
+  html input[type=range] { accent-color: var(--c1l); }
+  html aside input[type=checkbox], html .bar input[type=checkbox], html .opv input[type=checkbox] { background: var(--line-2); }
+  html aside input[type=checkbox]:checked, html .bar input[type=checkbox]:checked, html .opv input[type=checkbox]:checked { background: var(--grad); }
+  /* botones «gorditos» */
+  html .btn { background: var(--card-2); border-color: var(--line-2); color: var(--txt); border-radius: 12px; font-family: var(--titulo); font-weight: 600; box-shadow: 0 3px 0 rgb(0 0 0 / .4); transition: transform .12s, box-shadow .12s, filter .15s, border-color .15s; }
+  html .btn:hover { transform: translateY(-1px); border-color: var(--c1); }
+  html .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgb(0 0 0 / .4); }
+  html .btn.pri, html .obs-link .btn.pri { background: var(--grad); border-color: transparent; color: #fff; box-shadow: 0 3px 0 var(--c2d); }
+  html .btn.rojo { color: #ff8a95; }
+  html .seg { background: var(--bg-2); border-color: var(--line-2); border-radius: 12px; }
+  html .seg button { border-radius: 9px; color: var(--mut); }
+  html .seg button.on { background: var(--grad); color: #fff; }
+  html #fmt button[data-v="todas"].on { background: var(--grad); }
+  /* lista de overlays */
+  html .chips button { background: var(--card-2); border-color: var(--line-2); color: var(--txt); border-radius: 12px; font-weight: 600; box-shadow: 0 2px 0 rgb(0 0 0 / .3); }
+  html .chips button:hover { border-color: var(--c1); box-shadow: 0 4px 14px rgb(var(--c1r) / .25); }
+  html .chips button.sel { background: var(--grad); color: #fff; border-color: transparent; box-shadow: 0 3px 0 var(--c2d); }
+  html .chips button.add { background: transparent; border-color: var(--line-2); color: var(--mut); box-shadow: none; }
+  html details.mas { border-top-color: var(--line-2); } html details.mas > summary { color: var(--c1xl); }
+  /* tarjetas y avisos */
+  html .toca { background: linear-gradient(90deg, rgb(var(--c1r) / .16), rgb(var(--c1r) / .04)); border-color: rgb(var(--c1r) / .4); border-radius: 16px; }
+  html .obs-link { background: linear-gradient(135deg, rgb(var(--c1r) / .16), rgb(var(--c2r) / .10)); border-color: rgb(var(--c1r) / .45); border-radius: 18px; }
+  html .obs-link .como { color: var(--c1xl); }
+  html .link, html .help, html .pant-vp, html .plegable, html .opv, html .temas.plegado, html .tema-aj { background: var(--card); border-color: var(--line); border-radius: 18px; }
+  html .link, html .help, html .pant-vp, html .plegable, html .temas.plegado { box-shadow: var(--sombra); }
+  html .link.todo { background: linear-gradient(180deg, rgb(var(--c1r) / .08), var(--card)); border-color: var(--line-2); }
+  html .bar.vp { background: var(--card); border-color: var(--line); border-radius: 16px; }
+  html .tcard { background: var(--card); border-color: var(--line); border-radius: 16px; }
+  html .tcard:hover { border-color: var(--line-2); }
+  html .tcard.on { border-color: var(--c1); box-shadow: 0 0 0 3px rgb(var(--c1r) / .25); }
+  html .tcard.on::after { background: var(--c1); }
+  html .temas .tt #temaAct { color: var(--c1xl); }
+  html .colc { border-color: var(--line-2); }
+  html a.volver { background: var(--grad); box-shadow: 0 3px 0 var(--c2d); }
+  /* marcos de la vista previa con el color del tema */
+  html .scene .drag:hover, html .scene .drag.on { border-color: var(--c1l); background: rgb(var(--c1r) / .08); }
+  html .scene .drag.sel { border-color: var(--c1l); background: rgb(var(--c1r) / .1); box-shadow: 0 0 0 calc(4px * var(--inv, 1)) rgb(var(--c1r) / .3); }
+  html .scene .drag .asa { background: var(--c1); }
+  html .scene .drag:hover span, html .scene .drag.sel span { background: var(--c1d); }
+  html ::-webkit-scrollbar { width: 10px; height: 10px; }
+  html ::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--c1) 26%, var(--card)); border-radius: 99px; border: 2px solid transparent; background-clip: padding-box; }
+  html #medida, html #medida h3, html #medida .md-inc span, html #medida .mo b { color: #f2f2f7; }
+  html #medida p { color: #c4c7cf; }
+  /* modo claro */
+  html[data-tema="claro"] .btn { box-shadow: 0 3px 0 var(--hueco); }
+  html[data-tema="claro"] .chips button { box-shadow: 0 2px 0 var(--hueco); }
+  html[data-tema="claro"] .btn.pri, html[data-tema="claro"] .chips button.sel { box-shadow: 0 3px 0 var(--c2d); }
+  html[data-tema="claro"] aside fieldset[data-ov].abierto legend, html[data-tema="claro"] details.mas > summary, html[data-tema="claro"] .obs-link .como, html[data-tema="claro"] .temas .tt #temaAct { color: var(--c1d); }
+  html[data-tema="claro"] .sub { color: var(--c2d); }
+  html[data-tema="claro"] #saved { color: #15803d; }
+</style>
 </head>
 <body>
 <div class="app">
@@ -468,6 +539,9 @@
     <fieldset data-ov="redes"><legend>🔗 Redes sociales</legend>
       <p class="desc">Tus usuarios en otras redes, para que te sigan.</p>
       <div class="f"><span>Cómo salen</span><div class="seg" data-k="modo" data-o="redes"><button data-v="rotar" class="on">Una cada vez</button><button data-v="lista">Todas</button></div></div>
+      <div class="f"><span>Estilo</span><div class="seg" data-k="estilo" data-o="redes" style="flex-wrap:wrap;max-width:230px;justify-content:flex-end"><button data-v="tarjeta" class="on">Tarjeta</button><button data-v="pildora">Píldora</button><button data-v="neon">Neón</button><button data-v="barra">Barra</button><button data-v="limpio">Sin fondo</button><button data-v="iconos">Iconos</button></div></div>
+      <div class="f"><span>Animación</span><select data-k="anim" data-o="redes"><option value="subir">Subir</option><option value="deslizar">Deslizar</option><option value="zoom">Zoom</option><option value="girar">Girar</option><option value="rebote">Rebote</option><option value="fundido">Fundido</option><option value="escribir">Máquina de escribir</option></select></div>
+      <div class="f"><span>Resaltar una a una <small style="color:var(--mut)">(con «Todas»)</small></span><input type="checkbox" data-k="resaltar" data-o="redes" checked></div>
       <div class="f"><span>Cambia cada (s)</span><div class="ctl"><input type="range" data-k="segundos" data-o="redes" min="3" max="20" step="1" value="6"><output></output></div></div>
       <div class="f"><span>Texto</span><input type="text" data-k="titulo" data-o="redes" value="Sígueme en" maxlength="24"></div>
       <div class="f"><span>TikTok</span><input type="text" data-k="tiktok" data-o="redes" placeholder="usuario"></div>
@@ -530,7 +604,7 @@
     </fieldset>
 
     <fieldset data-ov="cola"><legend>🎮 Partidas con viewers</legend>
-      <p class="desc">Se maneja en la página <b>🎬 Directo</b> de la app (o desde la botonera del móvil). Enseña quién juega ahora y los siguientes de la cola. Solo se ve con la cola abierta o con alguien jugando.</p>
+      <p class="desc">Se maneja en la página <b>🎬 Directo</b> de la app (o desde el Deck del móvil). Enseña quién juega ahora y los siguientes de la cola. Solo se ve con la cola abierta o con alguien jugando.</p>
       <div class="f"><span>Nombre de la cola</span><input type="text" data-k="titulo" data-o="cola" maxlength="40" placeholder="Juega conmigo"></div>
       <div class="f"><span>Cuántos de la cola se ven</span><div class="ctl"><input type="range" data-k="max" data-o="cola" min="1" max="10" step="1" value="4"><output></output></div></div>
     </fieldset>
@@ -645,7 +719,7 @@
         </div>
         <p class="pant-nota">Para un fondo animado tuyo, sube un GIF o un vídeo (.webm o .mp4) en <b>Tus imágenes</b> y elígelo aquí. Se guarda solo y cambia al momento en OBS y TikTok LIVE Studio.</p>
       </details>
-      <p class="pant-nota">Ya van dentro de tu enlace: no tienes que añadir nada en OBS. Se ponen y se quitan con un clic en <a onclick="try { parent.ir('directo') } catch { location.href = '/launcher/#directo' }">🎬 Directo</a> o desde la botonera del móvil, y allí cambias sus textos. Llevan el mismo estilo que tus overlays.</p>
+      <p class="pant-nota">Ya van dentro de tu enlace: no tienes que añadir nada en OBS. Se ponen y se quitan con un clic en <a onclick="try { parent.ir('directo') } catch { location.href = '/launcher/#directo' }">🎬 Directo</a> o desde el Deck del móvil, y allí cambias sus textos. Llevan el mismo estilo que tus overlays.</p>
     </div>
     <details class="plegable"><summary>🔗 Enlaces de cada overlay por separado</summary><div class="links" id="links"></div></details>
     <details class="plegable"><summary>⚙ Otros ajustes (animaciones, restablecer)</summary>
@@ -795,7 +869,7 @@ let mode = 'demo';
 // valores por defecto: no se ponen en el enlace
 const DEF = { diseno: 'clasico', icono: 'foto', tarjetas: '0', bordes: '0', sonido: 'cristal', sonidogrande: 'fanfarria', sonidosub: 'estrella', sonidofollow: 'pluck', sonidohost: 'llegada', sonidocanje: 'gota', follows: '1', hosts: '1', canjes: '1', animacion: 'suave', fotos: '1', nlikes: '5', tema: 'oscuro', opacidad: '0.9', esquinas: '10', escala: '1', fuente: 'moderna', animar: '1', logos: '1',
   max: '8', regalos: '1', volumen: '0.5', min: '0', grande: '1000', leyenda: '1', n: '5', espectadores: '1', top: '1', ultimo: '1',
-  'chat:segundos': '40', 'redes:segundos': '6', modo: 'rotar', titulo: 'Sígueme en', pedir: '1', comando: '!play', 'alertas:segundos': '6', 'lector:subtitulo': '1', 'regalos:plataforma': 'auto', 'regalos:titulo': 'Regalos especiales', 'regalos:segundos': '6', 'encuesta:ocultar': '20', 'sorteo:ocultar': '30', 'cola:max': '4', 'espectadores:modo': 'fila', 'espectadores:dir': 'h', 'espectadores:texto': 'Espectadores', 'espectadores:etiqueta': '1', 'espectadores:vivo': '1', 'espectadores:total': '0', 'espectadores:cambio': '1', 'espectadores:cifras': '4',
+  'chat:segundos': '40', 'redes:segundos': '6', 'redes:estilo': 'tarjeta', 'redes:anim': 'subir', 'redes:resaltar': '1', modo: 'rotar', titulo: 'Sígueme en', pedir: '1', comando: '!play', 'alertas:segundos': '6', 'lector:subtitulo': '1', 'regalos:plataforma': 'auto', 'regalos:titulo': 'Regalos especiales', 'regalos:segundos': '6', 'encuesta:ocultar': '20', 'sorteo:ocultar': '30', 'cola:max': '4', 'espectadores:modo': 'fila', 'espectadores:dir': 'h', 'espectadores:texto': 'Espectadores', 'espectadores:etiqueta': '1', 'espectadores:vivo': '1', 'espectadores:total': '0', 'espectadores:cambio': '1', 'espectadores:cifras': '4',
   'camara:estilo': 'degradado', 'camara:grosor': '6', 'camara:redondeo': '18', 'camara:donde': 'abajo-izq', 'camara:brillo': '1', 'camara:reaccion': '1', 'top:vista': 'lista', 'likes:vista': 'lista', 'top:cada': '5', 'likes:cada': '5', 'promo:frase': '0', 'promo:cada': '10', 'promo:dura': '12', 'patrocinador:cada': '15', 'patrocinador:dura': '15' };
 
 function readParams(ov) {

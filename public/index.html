@@ -172,18 +172,87 @@
   }
   html.en-app #btnOverlays, html.en-app #navBotonera { display:none; }
 </style>
+<link rel="stylesheet" href="/overlay/fuentes/fuentes.css">
+<link rel="stylesheet" href="/tema/colores.css">
+<script src="/tema/tema.js"></script>
+<style>
+  /* ===== estética de la web (colores de /tema/colores.css: oscuro/claro y paletas de Ajustes) ===== */
+  body { background: radial-gradient(900px 480px at 0% -12%, rgb(var(--c1r) / .20), transparent 62%), radial-gradient(760px 440px at 100% -18%, rgb(var(--c2r) / .13), transparent 60%), var(--bg); }
+  header { background: color-mix(in srgb, var(--bg) 78%, transparent); border-bottom-color: var(--line); }
+  header h1, .stat .val, section h2, #qrBox .card > div:first-child { font-family: var(--titulo); }
+  header h1 { font-size: 17px; font-weight: 700; letter-spacing: -.005em; }
+  .marca img { border-radius: 12px; box-shadow: 0 4px 0 rgb(0 0 0 / .45), 0 8px 22px rgb(var(--c1r) / .35); }
+  .marca small b { background: linear-gradient(120deg, var(--c1l), var(--c2l)); -webkit-background-clip: text; background-clip: text; }
+  .nav { border-radius: 14px; background: var(--bg-2); }
+  .nav button, .nav a { border-radius: 11px; font-family: var(--titulo); font-weight: 600; font-size: 14px; }
+  .nav button.on { background: var(--grad); box-shadow: 0 3px 0 var(--c2d); }
+  /* botones «gorditos» */
+  button { border-radius: 12px; font-family: var(--titulo); font-weight: 600; font-size: 14px; box-shadow: 0 3px 0 rgb(0 0 0 / .45); transition: transform .12s, box-shadow .12s, background .15s, border-color .15s, filter .15s; }
+  button:hover { transform: translateY(-1px); }
+  button:active { transform: translateY(2px); box-shadow: 0 1px 0 rgb(0 0 0 / .45); }
+  button.main, .nuevos { background: var(--grad); box-shadow: 0 3px 0 var(--c2d); }
+  button.main:hover { filter: brightness(1.08); }
+  button.on, #btnCfg.on { background: rgb(var(--c1r) / .2); border-color: var(--c1); }
+  .nav button, .nav a, .nav button:active { box-shadow: none; }
+  .nav button.on { box-shadow: 0 3px 0 var(--c2d); }
+  .cfg { border-radius: 20px; box-shadow: var(--sombra); }
+  input[type=text] { border-radius: 12px; background: var(--bg-2); border-color: var(--line-2); }
+  input[type=text]:focus { border-color: var(--c1); box-shadow: 0 0 0 3px rgb(var(--c1r) / .22); }
+  label.f { background: var(--bg-2); }
+  label.f:has(input:checked) { border-color: rgb(var(--c1r) / .6); background: rgb(var(--c1r) / .14); }
+  label.f input, .audio input[type=range] { accent-color: var(--c1l); }
+  /* tarjetas de arriba */
+  .stat { border-radius: 18px; box-shadow: var(--sombra); }
+  .stat::before { height: 4px; }
+  .stat.total { --c: var(--grad); } .stat.total::after { background: radial-gradient(140px 70px at 0 0, rgb(var(--c1r) / .18), transparent); }
+  .stat .val { font-weight: 700; }
+  #sTT, #sKK, #sTW, #sYT { background: var(--bg-2); }
+  /* chat y regalos */
+  section { border-radius: 20px; box-shadow: var(--sombra); }
+  section h2 { font-size: 15px; font-weight: 700; padding: 12px 16px; background: linear-gradient(90deg, rgb(var(--c1r) / .10), transparent 70%); }
+  .list { padding: 8px 10px; }
+  .list::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--c1) 28%, var(--card)); }
+  .msg { padding: 5px 9px; border-radius: 10px; line-height: 1.5; }
+  .msg:hover { background: rgb(var(--c1r) / .07); }
+  .tag { border-radius: 99px; padding: 2px 7px; }
+  .tag.system, .tag.bot { background: var(--grad); }
+  .user[style] { color: color-mix(in oklab, var(--uc) 72%, var(--txt)); }
+  .msg.bot .user { color: var(--c1xl) !important; }
+  .time { opacity: .8; }
+  /* regalo dentro del chat: una línea resaltada (la tarjeta grande queda en «Regalos») */
+  .msg.regalo { background: linear-gradient(90deg, rgb(255 201 77 / .13), transparent 80%); box-shadow: inset 3px 0 0 var(--gold); margin: 3px 0; }
+  .msg.regalo .amt { color: var(--gold); font-weight: 800; float: right; margin-left: 8px; }
+  .gift { border-radius: 14px; border-left-width: 4px; }
+  .nuevos { border-radius: 99px; font-family: var(--titulo); }
+  .temo { background: var(--card-2); color: var(--mut); border-radius: 6px; }
+  #toast { background: var(--card); border-radius: 14px; box-shadow: var(--sombra), 0 10px 30px rgb(0 0 0 / .35); }
+  .player { border-radius: 16px; }
+  .chip.src { border-color: var(--c1); background: rgb(var(--c1r) / .14); }
+  #qrBox .card { border-radius: 22px; box-shadow: var(--sombra); }
+  .tabs button.on { border-color: var(--c1); background: rgb(var(--c1r) / .16); }
+  /* modo claro */
+  html[data-tema="claro"] { --gold: #b7791f; }
+  html[data-tema="claro"] button { box-shadow: 0 3px 0 var(--hueco); }
+  html[data-tema="claro"] button.main, html[data-tema="claro"] .nuevos, html[data-tema="claro"] .nav button.on { box-shadow: 0 3px 0 var(--c2d); color: #fff; }
+  html[data-tema="claro"] .nav button, html[data-tema="claro"] .nav a { box-shadow: none; }
+  html[data-tema="claro"] .tag.kick { color: #000; }
+  html[data-tema="claro"] .gift { background: linear-gradient(90deg, rgb(255 201 77 / .22), rgb(255 201 77 / .06)); }
+  html[data-tema="claro"] .tw .val { color: #7c3aed; } html[data-tema="claro"] .kk .val { color: #16a34a; }
+  html[data-tema="claro"] .msg.follow { color: #3b5bdb; }
+  html[data-tema="claro"] .fill { background: var(--card-2); }
+</style>
 <script>try { if (window.parent !== window && typeof parent.ir === 'function') document.documentElement.classList.add('en-app'); } catch {}</script>
 </head>
 <body>
 <header>
   <div class="marca"><img src="/icono.png" alt=""><div><h1>Panel en vivo</h1><small>Chat, espectadores y regalos · <b>AlAire</b></small></div></div>
   <nav class="nav">
-    <button id="btnStreams" onclick="toggleStreams()" title="Ver los directos y su calidad">📺 Directos</button>
-    <button id="btnOverlays" onclick="location.href='/overlays.html'" title="Overlays para OBS y TikTok LIVE Studio">🎨 Overlays</button>
-    <button id="btnQr" onclick="showQr()" title="Abrir en el móvil">📱 Móvil</button>
-    <a id="navBotonera" href="/botonera.html" title="Botones para pantallas, efectos, sonidos y la cola">🎛️ Botonera</a>
+    <button id="btnStreams" onclick="toggleStreams()" title="Ver los directos y su calidad">Directos</button>
+    <button id="btnOverlays" onclick="location.href='/overlays.html'" title="Overlays para OBS y TikTok LIVE Studio">Overlays</button>
+    <button id="btnQr" onclick="showQr()" title="Abrir en el móvil">Móvil</button>
+    <a id="navBotonera" href="/botonera.html" title="Botones para pantallas, efectos, sonidos y la cola">Deck</a>
   </nav>
-  <button id="btnCfg" onclick="this.classList.toggle('on', $('cfg').classList.toggle('open'))" title="Canales, filtros y opciones">⚙ Canales</button>
+  <button id="btnCfg" onclick="this.classList.toggle('on', $('cfg').classList.toggle('open'))" title="Canales, filtros y opciones">Canales</button>
   <div class="cfg" id="cfg">
     <div class="campos">
       <label><span><i style="--c:var(--tt)"></i>TikTok</span><input type="text" id="tiktok" placeholder="usuario (sin @)" autocapitalize="off" autocorrect="off"></label>
@@ -204,24 +273,24 @@
       <label class="f"><input type="checkbox" id="fYT" checked> YouTube</label>
       <label class="f"><input type="checkbox" id="fSys"> Avisos</label>
       <label class="f"><input type="checkbox" id="fVib"> Vibrar con donaciones</label>
-      <label class="f" title="Simula donaciones cada 6 s para ver cómo queda. Al apagarlo, los totales vuelven a cero."><input type="checkbox" id="fDemo" onchange="fetch('/api/demo',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({on:this.checked})})"> 🧪 Modo prueba</label>
+      <label class="f" title="Simula donaciones cada 6 s para ver cómo queda. Al apagarlo, los totales vuelven a cero."><input type="checkbox" id="fDemo" onchange="fetch('/api/demo',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({on:this.checked})})"> Modo prueba</label>
     </div>
   </div>
 </header>
 
 <div class="stats">
-  <div class="stat total"><div class="lbl">👀 Espectadores totales</div><div class="val" id="vTotal">–</div><div class="sub" id="vTotalSub"></div></div>
+  <div class="stat total"><div class="lbl">Espectadores totales</div><div class="val" id="vTotal">–</div><div class="sub" id="vTotalSub"></div></div>
   <div class="stat tt"><div class="lbl"><span><span class="dot" id="dTT"></span>TikTok <span id="nTT"></span></span><span id="sTT"></span></div><div class="val" id="vTT">–</div><div class="sub" id="xTT"></div></div>
   <div class="stat kk"><div class="lbl"><span><span class="dot" id="dKK"></span>Kick <span id="nKK"></span></span><span id="sKK"></span></div><div class="val" id="vKK">–</div><div class="sub" id="xKK"></div></div>
   <div class="stat tw"><div class="lbl"><span><span class="dot" id="dTW"></span>Twitch <span id="nTW"></span></span><span id="sTW"></span></div><div class="val" id="vTW">–</div><div class="sub" id="xTW"></div></div>
   <div class="stat yt"><div class="lbl"><span><span class="dot" id="dYT"></span>YouTube <span id="nYT"></span></span><span id="sYT"></span></div><div class="val" id="vYT">–</div><div class="sub" id="xYT"></div></div>
-  <div class="stat don"><div class="lbl">🎁 Donaciones de la sesión</div><div class="val" id="vDon">0</div><div class="sub" id="xDon"></div></div>
+  <div class="stat don"><div class="lbl">Donaciones de la sesión</div><div class="val" id="vDon">0</div><div class="sub" id="xDon"></div></div>
 </div>
 
 <div class="tabs">
-  <button id="tabChat" class="on" onclick="tab('chat')">💬 Chat</button>
-  <button id="tabGifts" onclick="tab('gifts')">🎁 Regalos<span class="badge" id="badge" hidden></span></button>
-  <button id="tabStreams" onclick="tab('streams')">📺 Directo</button>
+  <button id="tabChat" class="on" onclick="tab('chat')">Chat</button>
+  <button id="tabGifts" onclick="tab('gifts')">Regalos<span class="badge" id="badge" hidden></span></button>
+  <button id="tabStreams" onclick="tab('streams')">Directo</button>
 </div>
 
 <main id="main">
@@ -259,18 +328,18 @@
       </div>
     </div>
   </section>
-  <section id="secChat" class="on"><h2><span>💬 Chat unificado</span><span id="cnt"></span></h2><div class="list" id="chat"></div></section>
-  <section id="secGifts"><h2><span>🎁 Regalos, subs y donaciones</span></h2><div class="list" id="gifts"></div></section>
+  <section id="secChat" class="on"><h2><span>Chat unificado</span><span id="cnt"></span></h2><div class="list" id="chat"></div></section>
+  <section id="secGifts"><h2><span>Regalos, subs y donaciones</span></h2><div class="list" id="gifts"></div></section>
 </main>
 
 <div id="toast"></div>
 <div id="qrBox" onclick="this.classList.remove('show')">
   <div class="card" onclick="event.stopPropagation()">
-    <div style="font-weight:600;margin-bottom:10px">📱 Ábrelo en tu móvil</div>
+    <div style="font-weight:600;margin-bottom:10px">Ábrelo en tu móvil</div>
     <div id="qrImg" class="secreto" onclick="$('qrBox').classList.add('ver')"></div>
-    <button id="qrMira" onclick="$('qrBox').classList.add('ver')">👁 Mostrar QR e IP</button>
+    <button id="qrMira" onclick="$('qrBox').classList.add('ver')">Mostrar QR e IP</button>
     <code id="qrUrl" class="secreto" onclick="$('qrBox').classList.add('ver')"></code>
-    <div id="qrPin" hidden>🔒 PIN para el móvil: <b class="secreto" id="qrPinN"></b></div>
+    <div id="qrPin" hidden>PIN para el móvil: <b class="secreto" id="qrPinN"></b></div>
     <div class="sub" style="white-space:normal">Escanéalo con la cámara de Android. El móvil tiene que estar en la <b>misma WiFi</b> que este PC.</div>
     <button style="margin-top:12px" onclick="$('qrBox').classList.remove('show')">Cerrar</button>
   </div>
@@ -528,7 +597,7 @@ function renderState(s) {
   const sig = JSON.stringify([t.stream, k.stream, t.user, k.user]);
   if (sig !== lastState?.sig) { lastState = { ...s, sig }; updatePlayers(); } else lastState = { ...s, sig };
   $('fDemo').checked = !!s.demo;
-  document.querySelector('header h1').textContent = s.demo ? '🧪 Panel · modo prueba' : 'Panel en vivo';
+  document.querySelector('header h1').textContent = s.demo ? 'Panel · modo prueba' : 'Panel en vivo';
   $('vTT').textContent = fmt(t.viewers); $('vKK').textContent = fmt(k.viewers);
   $('nTT').textContent = t.user ? '@'+t.user : ''; $('nKK').textContent = k.user || '';
   $('sTT').textContent = t.status; $('sKK').textContent = k.status;
@@ -559,8 +628,13 @@ function visible(e) {
 }
 
 // bajar solo: el chat sigue abajo SIEMPRE, salvo que tú subas a leer (entonces sale «⬇ Mensajes nuevos»)
-const SEGUIR = { chat: true, gifts: true }, NUEVOS = { chat: 0, gifts: 0 };
-const alFinal = id => { const b = $(id); b.scrollTop = b.scrollHeight; };
+const SEGUIR = { chat: true, gifts: true }, NUEVOS = { chat: 0, gifts: 0 }, TOCADO = { chat: 0, gifts: 0 };
+let cargando = false; // al cargar el historial no bajamos 300 veces, solo una al final
+const pendiente = {};
+const alFinal = id => {
+  if (cargando || pendiente[id]) return;
+  pendiente[id] = requestAnimationFrame(() => { pendiente[id] = 0; const b = $(id); b.scrollTop = b.scrollHeight; });
+};
 function pintarNuevos(id) {
   const btn = $('nuevos-' + id); if (!btn) return;
   btn.classList.toggle('on', !SEGUIR[id] && NUEVOS[id] > 0);
@@ -571,10 +645,15 @@ function pintarNuevos(id) {
   btn.className = 'nuevos'; btn.id = 'nuevos-' + id;
   btn.onclick = () => { SEGUIR[id] = true; NUEVOS[id] = 0; alFinal(id); pintarNuevos(id); };
   b.parentElement.appendChild(btn);
+  // solo cuenta como «subir a leer» si lo hiciste tú en el último segundo
+  const toca = () => TOCADO[id] = performance.now();
+  ['wheel', 'touchmove', 'pointerdown', 'keydown'].forEach(ev => b.addEventListener(ev, toca, { passive: true }));
+  b.tabIndex = -1;
   b.addEventListener('scroll', () => {
     if (!b.clientHeight) return; // pestaña escondida (móvil)
-    SEGUIR[id] = b.scrollHeight - b.scrollTop - b.clientHeight < 40;
-    if (SEGUIR[id]) NUEVOS[id] = 0;
+    const abajo = b.scrollHeight - b.scrollTop - b.clientHeight < 60;
+    if (abajo) { SEGUIR[id] = true; NUEVOS[id] = 0; }
+    else if (performance.now() - TOCADO[id] < 1000) SEGUIR[id] = false;
     pintarNuevos(id);
   }, { passive: true });
   // si el recuadro cambia de tamaño (abres «Directos», giras el móvil…), sigue abajo
@@ -587,7 +666,8 @@ function addTo(list, html, cls, e) {
   div.style.display = visible(e) ? '' : 'none';
   div.innerHTML = html;
   box.appendChild(div);
-  while (box.children.length > 400) box.firstChild.remove();
+  // máximo 400: si estás leyendo arriba, quitar los viejos no te mueve lo que lees
+  while (box.children.length > 400) { const h = box.firstChild.offsetHeight; box.firstChild.remove(); if (!SEGUIR[list]) box.scrollTop -= h; }
   if (SEGUIR[list]) {
     alFinal(list);
     div.querySelectorAll('img').forEach(i => i.addEventListener('load', () => { if (SEGUIR[list]) alFinal(list); }, { once: true })); // emojis que tardan en cargar
@@ -607,16 +687,17 @@ function renderEvent(e, live) {
     nGifts++; $('vDon').textContent = fmt(nGifts);
     const html = `${e.amount ? `<span class="amt">${esc(e.amount)}</span>` : ''}${time}${tag}<span class="user">${esc(e.user)}</span>${esc(e.text)}`;
     addTo('gifts', html, 'gift', e);
-    addTo('chat', html, 'msg gift', e);
+    addTo('chat', html, 'msg regalo', e);
     if (live && visible(e)) {
       if (isMobile() && currentTab !== 'gifts') { unseen++; $('badge').textContent = unseen; $('badge').hidden = false; }
-      if (isMobile()) toast(`🎁 ${tag}<b>${esc(e.user)}</b> ${esc(e.text)} ${e.amount ? `<b style="color:var(--gold)">${esc(e.amount)}</b>` : ''}`);
+      if (isMobile()) toast(`${tag}<b>${esc(e.user)}</b> ${esc(e.text)} ${e.amount ? `<b style="color:var(--gold)">${esc(e.amount)}</b>` : ''}`);
       if ($('fVib').checked && navigator.vibrate) navigator.vibrate([120, 60, 120]);
     }
     return;
   }
   if (e.kind === 'system') return addTo('chat', `${time}${tag}${esc(e.text)}`, 'msg system', e);
-  const color = e.color ? ` style="color:${esc(e.color)}"` : (e.platform === 'tiktok' ? ' style="color:#ff8fb1"' : '');
+  const col = /^#[0-9a-f]{3,8}$/i.test(e.color || '') ? e.color : (e.platform === 'tiktok' ? '#ff8fb1' : '');
+  const color = col ? ` style="--uc:${col}"` : '';
   if (e.kind === 'chat') $('cnt').textContent = `${++nMsgs} mensajes`;
   let text = e.platform === 'tiktok' || e.platform === 'twitch' ? renderTikTokText(e) : esc(e.text);
   if (e.platform === 'kick') text = text.replace(/\[emote:(\d+):([^\]]*)\]/g, (_, id, name) =>
@@ -630,8 +711,10 @@ function renderEvent(e, live) {
   document.querySelectorAll('.list > div').forEach(d => d.style.display = visible({ platform:d.dataset.p, kind:d.dataset.k }) ? '' : 'none');
 });
 
-function open() {
+let espera = 1000;
+function conectarWS() {
   const ws = new WebSocket(`ws://${location.host}`);
+  ws.onopen = () => { espera = 1000; };
   ws.onmessage = m => {
     const d = JSON.parse(m.data);
     if (d.type === 'init') {
@@ -639,16 +722,18 @@ function open() {
       if (!d.config.tiktok && !d.config.kick && !d.config.twitch && !d.config.youtube) { $('cfg').classList.add('open'); $('btnCfg').classList.add('on'); }
       // historial reciente para que el móvil no empiece vacío
       $('chat').innerHTML = ''; $('gifts').innerHTML = ''; nMsgs = 0; nGifts = 0;
+      cargando = true;
       (d.history || []).forEach(e => renderEvent(e, false));
+      cargando = false; SEGUIR.chat = SEGUIR.gifts = true; NUEVOS.chat = NUEVOS.gifts = 0;
       renderState(d.state);
       tab(currentTab);
     }
     if (d.type === 'state') renderState(d.state);
     if (d.type === 'event') renderEvent(d.event, true);
   };
-  ws.onclose = () => setTimeout(open, 2000);
+  ws.onclose = () => { setTimeout(conectarWS, espera); espera = Math.min(espera * 2, 10000); };
 }
-open();
+conectarWS();
 </script>
 </body>
 </html>

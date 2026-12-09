@@ -6,9 +6,9 @@
 <meta name="theme-color" content="#0e0f13">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Botonera · AlAire</title>
+<title>Deck · AlAire</title>
 <style>
-  /* Botonera para el móvil: botones grandes para manejar el directo sin salir del juego. Misma WiFi que el PC. */
+  /* Deck (antes «Botonera») para el móvil: botones grandes para manejar el directo sin salir del juego. Misma WiFi que el PC. */
   :root { --bg: #0e0f13; --card: #171920; --card-2: #1f222b; --line: #2a2e3a; --txt: #eef0f4; --mut: #9aa0ad; --acc: #7c5cff; --gold: #f5c451; --bad: #f87171; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body { margin: 0; background: var(--bg); color: var(--txt); font: 15px/1.35 "Segoe UI", system-ui, -apple-system, sans-serif;
@@ -69,7 +69,7 @@
 </style>
 </head>
 <body>
-<header><img src="/icono.png" alt="" style="width:30px;height:30px;border-radius:9px"><h1>Botonera</h1><a class="volver" href="/"><span class="fl">←</span> Panel</a></header>
+<header><img src="/icono.png" alt="" style="width:30px;height:30px;border-radius:9px"><h1>Deck</h1><a class="volver" href="/"><span class="fl">←</span> Panel</a></header>
 <div class="vivo" id="vivo"></div>
 
 <!-- cola de partidas con viewers: quién juega, quién sigue, y manejarla desde el móvil -->
@@ -79,7 +79,7 @@
 </section>
 
 <div id="botones"></div>
-<p class="pie">Cambia, añade o quita botones en la app: <b>🎬 Directo → Botonera</b>.</p>
+<p class="pie">Cambia, añade o quita botones en la app: <b>🎬 Directo → Deck</b>.</p>
 
 <div class="toast" id="toast"></div>
 <script src="/overlay/sonidos.js"></script>
@@ -98,7 +98,7 @@ function pintarBotones() {
   botones.filter(b => !b.oculto).forEach(b => { if (!grupos.has(b.grupo)) grupos.set(b.grupo, []); grupos.get(b.grupo).push(b); });
   $('botones').innerHTML = grupos.size ? [...grupos].map(([g, bs]) => `<h2>${esc(g)}</h2><div class="grid ${bs.length % 3 === 0 || bs.length > 4 ? 'tres' : ''}">${bs.map(b =>
     `<button data-id="${esc(b.id)}" class="${b.color ? 'con-color' : ''}" style="${b.color ? `--c:${esc(b.color)}` : ''}"><span class="e">${esc(b.emoji)}</span>${esc(b.nombre)}<small></small></button>`).join('')}</div>`).join('')
-    : '<p class="pie">No tienes botones. Créalos en la app: 🎬 Directo → Botonera.</p>';
+    : '<p class="pie">No tienes botones. Créalos en la app: 🎬 Directo → Deck.</p>';
   document.querySelectorAll('[data-id]').forEach(el => el.onclick = () => pulsar(el.dataset.id, el));
   pintar();
 }
