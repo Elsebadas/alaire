@@ -345,6 +345,7 @@
   .lec-op button span { color: var(--mut); font-size: 12.5px; line-height: 1.4; } .lec-op button.on { border-color: var(--acc); background: color-mix(in srgb, var(--acc) 10%, var(--bg)); }
   .lec-donde-ayuda { margin-top: 10px; font-size: 12.5px; line-height: 1.5; color: var(--mut); } .lec-donde-ayuda b { color: var(--txt); } .lec-donde-ayuda ul { margin: 4px 0 0; padding-left: 18px; }
   @media (max-width: 900px) { .lec-op { grid-template-columns: 1fr; } }
+  .acerca p { margin: 4px 0 8px; color: var(--mut); font-size: 13px; line-height: 1.5; } .acerca p b { color: var(--txt); }
 </style>
 </head>
 <body>
@@ -784,6 +785,12 @@
         <div class="set"><div class="tx"><b>Empezar una meta nueva</b><span>Pone la meta y el top de donadores a cero.</span></div>
           <button class="btn danger" onclick="if(confirm('¿Poner la meta a cero?'))api('/api/goal/reset').then(()=>toast('Meta a cero'))">↺ Meta a cero</button></div>
         <div class="set"><div class="tx"><b>Al cerrar la ventana</b><span>AlAire sigue en la bandeja (junto al reloj) para que los overlays no se apaguen. Para cerrarlo del todo: clic derecho → Salir.</span></div></div>
+      </div>
+      <h2>Acerca de</h2>
+      <div class="card acerca">
+        <div class="set"><div class="tx"><b>AlAire <span id="acercaVer"></span></b><span>© 2026 Sebadas. Todos los derechos reservados.</span></div></div>
+        <p>Puedes usar AlAire gratis en tus directos. El código, los temas, los paquetes y el nombre «AlAire» son propiedad de su autor: no se pueden copiar, modificar, revender ni redistribuir sin permiso. Los paquetes hechos a medida son solo para el cliente que los encargó.</p>
+        <p>¿Colaboraciones, permisos o patrocinios? Escríbeme por Discord: <b>Sebadas</b>.</p>
       </div>
       <h2>Próximamente</h2>
       <div class="road">
@@ -1259,7 +1266,7 @@ let ACT = null;
 async function cargarActualizacion() { try { pintarActualizacion(await (await fetch('/api/actualizacion')).json()); } catch {} }
 function pintarActualizacion(a) {
   ACT = a; if (!a) return;
-  $('verApp').textContent = 'v' + a.version + ' · beta'; $('actVer').textContent = a.version;
+  $('verApp').textContent = 'v' + a.version + ' · beta'; if ($('acercaVer')) $('acercaVer').textContent = 'v' + a.version; $('actVer').textContent = a.version;
   const hay = a.nueva && ['nueva', 'descargando', 'lista'].includes(a.estado);
   $('actCard').hidden = !hay;
   if (hay) {

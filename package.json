@@ -6,6 +6,8 @@
     "github": "Elsebadas/alaire"
   },
   "description": "Overlays, alertas y multichat para TikTok, Kick, Twitch y YouTube, con módulos descargables",
+  "author": "Sebadas",
+  "license": "UNLICENSED",
   "main": "electron/main.js",
   "private": true,
   "scripts": {
@@ -33,7 +35,6 @@
   "allowScripts": {
     "electron@39.8.10": true
   },
-  "author": "AlAire",
   "build": {
     "appId": "app.alaire.desktop",
     "productName": "AlAire",
@@ -100,6 +101,7 @@
       "extendInfo": {
         "NSAppleEventsUsageDescription": "AlAire lee qué canción suena en Spotify o Música para enseñarla en tu directo."
       }
-    }
+    },
+    "copyright": "Copyright © 2026 Sebadas. Todos los derechos reservados."
   }
 }
