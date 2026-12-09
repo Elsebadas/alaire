@@ -56,7 +56,10 @@ module.exports = function lector({ app, wss, broadcast, DATA_DIR, esPremium, ins
     const { elevenlabs, local, ...resto } = c;
     return { ...DEFECTO, ...resto, plataformas: { ...DEFECTO.plataformas, ...c.plataformas }, voces };
   }
-  const guardar = () => fs.writeFileSync(FILE, JSON.stringify(cfg, null, 2));
+  // avisa a la app (Electron) si hace falta el reproductor escondido de «La voz suena en la app»
+  const avisarApp = () => { try { process.parentPort?.postMessage({ tipo: 'vozApp', on: !!(cfg.activo && cfg.donde === 'app') }); } catch {} };
+  const guardar = () => { fs.writeFileSync(FILE, JSON.stringify(cfg, null, 2)); avisarApp(); };
+  setTimeout(avisarApp, 500);
   const disponible = () => instalado('lector-tts');
   // la clave de ElevenLabs nunca sale del servidor: al panel solo le decimos si hay una puesta
   const publico = () => cfg;

@@ -1,3 +1,12 @@
+## Novedades de la versión 0.2.2
+
+- **🤝 Patrocinios** (nueva página): tus directos, horas y espectadores de media y pico de los últimos 7, 30 o 90 días, y tu **ficha para marcas** lista para copiar. Todo se queda en tu PC.
+- **Overlay Patrocinador**: el logo y el mensaje de una marca cada cierto tiempo. AlAire cuenta cuántas veces salió y ante cuánta gente, y te da el **informe para la marca**.
+- **Overlay «Hecho con AlAire»** (opcional): un aviso pequeño cada 5, 10 o más minutos. Si te gusta la app, ponerlo ayuda a que crezca.
+- **Actualizar ya no falla**: si Windows no deja abrir la actualización, se abre como con doble clic y, si aun así no puede, te lleva a la página de descargas.
+- **Gasta menos memoria**: el reproductor de voz del lector solo se abre si eliges «La voz suena en la app».
+- En Ajustes, **Acerca de** con la versión y los derechos de autor.
+
 ## Novedades de la versión 0.2.1
 
 - **Un enlace por plataforma**: Kick, Twitch y YouTube (horizontal) y TikTok (vertical). Las alertas de cada directo salen solo en el suyo.

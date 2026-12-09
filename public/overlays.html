@@ -468,6 +468,23 @@
       <p class="hint">Deja vacío lo que no uses. Escribe el usuario sin @.</p>
     </fieldset>
 
+    <fieldset data-ov="promo"><legend>💜 Hecho con AlAire</legend>
+      <p class="desc">Opcional. Un aviso pequeño que sale un momento cada cierto tiempo y cuenta que tus overlays son de AlAire. Si te gusta la app, ponerlo ayuda mucho a que crezca y siga siendo gratis. ¡Gracias!</p>
+      <div class="f"><span>Frase</span><select data-k="frase" data-o="promo"><option value="0">Overlays hechos con AlAire</option><option value="1">¿Te gustan estos overlays?</option><option value="2">Alertas, chat y overlays: AlAire</option><option value="3">Mi directo funciona con AlAire</option></select></div>
+      <div class="f"><span>Cuándo sale</span><select data-k="cada" data-o="promo"><option value="5">Cada 5 min</option><option value="10" selected>Cada 10 min</option><option value="15">Cada 15 min</option><option value="20">Cada 20 min</option><option value="30">Cada 30 min</option></select></div>
+      <div class="f"><span>Cuánto se queda (s)</span><div class="ctl"><input type="range" data-k="dura" data-o="promo" min="5" max="30" step="1" value="12"><output></output></div></div>
+    </fieldset>
+
+    <fieldset data-ov="patrocinador"><legend>🤝 Patrocinador</legend>
+      <p class="desc">El logo y el mensaje de una marca que te patrocina, cada cierto tiempo. AlAire cuenta cuántas veces salió y ante cuánta gente: lo ves en la página <b>🤝 Patrocinios</b> de la app, para enseñárselo a la marca.</p>
+      <div class="f"><span>Marca</span><input type="text" data-k="marca" data-o="patrocinador" maxlength="40" placeholder="Nombre de la marca"></div>
+      <div class="f"><span>Mensaje</span><input type="text" data-k="texto" data-o="patrocinador" maxlength="80" placeholder="Ej.: 10 % de descuento con el código STREAM"></div>
+      <div class="f"><span>Logo</span><select data-k="logo" data-o="patrocinador" id="patLogo"><option value="">Sin logo</option></select></div>
+      <div class="f"><span>Cuándo sale</span><select data-k="cada" data-o="patrocinador"><option value="5">Cada 5 min</option><option value="10">Cada 10 min</option><option value="15" selected>Cada 15 min</option><option value="20">Cada 20 min</option><option value="30">Cada 30 min</option></select></div>
+      <div class="f"><span>Cuánto se queda (s)</span><div class="ctl"><input type="range" data-k="dura" data-o="patrocinador" min="5" max="60" step="1" value="15"><output></output></div></div>
+      <p class="hint">El logo: súbelo en «Tus imágenes» (abajo) y elígelo aquí. Recuerda avisar en tu plataforma de que es contenido patrocinado (en TikTok, «Contenido de marca»).</p>
+    </fieldset>
+
     <fieldset data-ov="lector" hidden id="fsLector"><legend>🗣️ Lector de chat</legend>
       <p class="desc">Lee en voz alta los mensajes del chat.</p>
       <div class="f"><span>Enseñar el mensaje mientras lo lee</span><input type="checkbox" data-k="subtitulo" data-o="lector" checked></div>
@@ -634,6 +651,8 @@ const LAYOUTS = {
     { f: 'sorteo', name: 'Sorteo (solo mientras hay uno)', x: 750, y: 280, w: 420, h: 240 },
     { f: 'cola', name: 'Partidas con viewers (solo con la cola abierta)', x: 1484, y: 420, w: 420, h: 200 },
     { f: 'camara', name: 'Marco de la cámara', x: 16, y: 600, w: 480, h: 270 },
+    { f: 'promo', file: 'anuncio', name: 'Hecho con AlAire (cada X min)', x: 16, y: 806, w: 520, h: 100, q: 'tipo=alaire' },
+    { f: 'patrocinador', file: 'anuncio', name: 'Patrocinador (cada X min)', x: 680, y: 840, w: 560, h: 110, q: 'tipo=marca&cada=15&dura=15' },
   ], zones: [] },
   // lienzo 1080 x 1920 (TikTok vertical). Evita las zonas que tapa la app de TikTok
   v: { W: 1080, H: 1920, ovs: [
@@ -651,6 +670,8 @@ const LAYOUTS = {
     { f: 'sorteo', name: 'Sorteo (solo mientras hay uno)', x: 280, y: 560, w: 520, h: 270, q: 'escala=1.15' },
     { f: 'cola', name: 'Partidas con viewers (solo con la cola abierta)', x: 660, y: 540, w: 400, h: 230, q: 'escala=1.1' },
     { f: 'camara', name: 'Marco de la cámara', x: 240, y: 232, w: 600, h: 338 },
+    { f: 'promo', file: 'anuncio', name: 'Hecho con AlAire (cada X min)', x: 20, y: 1020, w: 620, h: 110, q: 'tipo=alaire&escala=1.05' },
+    { f: 'patrocinador', file: 'anuncio', name: 'Patrocinador (cada X min)', x: 20, y: 900, w: 620, h: 120, q: 'tipo=marca&cada=15&dura=15&escala=1.05' },
   ], zones: [
     { x: 0, y: 0, w: 1080, h: 220, t: 'Interfaz de TikTok (perfil, espectadores)' },
     { x: 0, y: 1400, w: 1080, h: 520, t: 'Chat y regalos de TikTok' },
@@ -738,7 +759,7 @@ let mode = 'demo';
 const DEF = { diseno: 'clasico', icono: 'foto', tarjetas: '0', bordes: '0', sonido: 'cristal', sonidogrande: 'fanfarria', sonidosub: 'estrella', sonidofollow: 'pluck', sonidohost: 'llegada', sonidocanje: 'gota', follows: '1', hosts: '1', canjes: '1', animacion: 'suave', fotos: '1', nlikes: '5', tema: 'oscuro', opacidad: '0.9', esquinas: '10', escala: '1', fuente: 'moderna', animar: '1', logos: '1',
   max: '8', regalos: '1', volumen: '0.5', min: '0', grande: '1000', leyenda: '1', n: '5', espectadores: '1', top: '1', ultimo: '1',
   'chat:segundos': '40', 'redes:segundos': '6', modo: 'rotar', titulo: 'Sígueme en', pedir: '1', comando: '!play', 'alertas:segundos': '6', 'lector:subtitulo': '1', 'regalos:plataforma': 'auto', 'regalos:titulo': 'Regalos especiales', 'regalos:segundos': '6', 'encuesta:ocultar': '20', 'sorteo:ocultar': '30', 'cola:max': '4', 'espectadores:modo': 'fila', 'espectadores:dir': 'h', 'espectadores:texto': 'Espectadores', 'espectadores:etiqueta': '1', 'espectadores:vivo': '1', 'espectadores:total': '0', 'espectadores:cambio': '1', 'espectadores:cifras': '4',
-  'camara:estilo': 'degradado', 'camara:grosor': '6', 'camara:redondeo': '18', 'camara:donde': 'abajo-izq', 'camara:brillo': '1', 'camara:reaccion': '1' };
+  'camara:estilo': 'degradado', 'camara:grosor': '6', 'camara:redondeo': '18', 'camara:donde': 'abajo-izq', 'camara:brillo': '1', 'camara:reaccion': '1', 'promo:frase': '0', 'promo:cada': '10', 'promo:dura': '12', 'patrocinador:cada': '15', 'patrocinador:dura': '15' };
 
 function readParams(ov) {
   const out = new URLSearchParams();
@@ -766,7 +787,7 @@ function urlFor(o, forPreview, plat = PLATV) {
     // plataforma: la de la pestaña (o, en el enlace viejo sin plataforma, lo de «Plataformas»). Lo marcado «en los 4 directos» no se filtra
     // «Todo en uno»: sin filtro, todo junto
     const todas = plat === 'todas', junto = todas || JUNTABLE.includes(o.f) && !!JUNTO[o.f], pl = todas ? '' : plat || SOLO[o.fmt] || '';
-    if (['meta', 'top', 'alertas', 'espectadores'].includes(o.f) && !junto && pl) p.set('solo', pl);
+    if (['meta', 'top', 'alertas', 'espectadores', 'patrocinador'].includes(o.f) && !junto && pl) p.set('solo', pl);
     if (o.f === 'likes' && SOLO[o.fmt]) p.set('solo', SOLO[o.fmt]);
     // chat: en vertical TikTok ya muestra el suyo (por eso ahí, junto, va el de Kick, Twitch y YouTube)
     if (o.f === 'chat' && todas) p.delete('plataforma');
@@ -792,7 +813,7 @@ function urlFor(o, forPreview, plat = PLATV) {
 }
 let SHOW = { h: {}, v: {} }; // qué sale en «Todo en uno», por formato: { h | v: { id: false } }
 // el marco de la cámara empieza escondido: sale cuando pulsas «Poner»
-const OCULTOS = new Set(['camara', 'espectadores']); // estos empiezan escondidos: se encienden en su casilla
+const OCULTOS = new Set(['camara', 'espectadores', 'promo', 'patrocinador']); // estos empiezan escondidos: se encienden en su casilla
 const visible = (f, id) => { const v = (SHOW[f] || {})[id]; return v === undefined ? !OCULTOS.has(id) : v !== false; };
 const host = () => `http://localhost:${location.port || 80}`;
 function render() {
@@ -828,7 +849,7 @@ function render() {
 }
 const corto = o => o.name.split(' (')[0].split(' · ')[0];
 // encuesta, sorteo y partidas con viewers solo salen en el directo mientras hay una: en la vista previa van más transparentes
-const AVECES = ['encuesta', 'sorteo', 'cola'];
+const AVECES = ['encuesta', 'sorteo', 'cola', 'promo', 'patrocinador'];
 // ---- overlay elegido: que se vea, su tamaño y sus opciones ----
 let SEL = PQ.get('elegir') || null;
 function elegir(id) { const nuevo = id && id !== SEL; SEL = id; pintarSel(); if (nuevo) irAjustes(); }
@@ -851,7 +872,7 @@ function pintarSel() {
   // tus imágenes llevan una ✕ para eliminarlas de la lista (el archivo sigue en la galería)
   document.body.classList.toggle('editando', !!o);
   // dos grupos: lo que ya sale en tu directo y lo que puedes añadir (un toque lo pone)
-  const ICONO = { alertas: '🔔', chat: '💬', meta: '🎯', top: '🏆', espectadores: '👀', musica: '🎵', redes: '🌐', regalos: '🎁', encuesta: '📊', sorteo: '🎟️', cola: '🎮', camara: '📷', likes: '❤️', lector: '🗣️' };
+  const ICONO = { alertas: '🔔', chat: '💬', meta: '🎯', top: '🏆', espectadores: '👀', musica: '🎵', redes: '🌐', regalos: '🎁', encuesta: '📊', sorteo: '🎟️', cola: '🎮', camara: '📷', likes: '❤️', lector: '🗣️', promo: '💜', patrocinador: '🤝' };
   const chip = x => `<button data-id="${x.f}" class="${x.f === SEL ? 'sel' : ''}${visible(fmtV, x.f) ? '' : ' off add'}${x.file === 'imagen' ? ' img' : ''}" title="${x.name}"><span class="ic">${x.file === 'imagen' ? '🖼️' : ICONO[x.f] || (/reloj/.test(x.f) ? '⏱️' : '✨')}</span>${corto(x)}${x.file === 'imagen' ? `<span class="x" data-quitar="${x.f}" title="Eliminar de la lista">✕</span>` : ''}</button>`;
   const enDir = OVS.filter(x => visible(fmtV, x.f)), fuera = OVS.filter(x => !visible(fmtV, x.f));
   $('selChips').innerHTML = `<small class="gr">En tu directo</small>${enDir.map(chip).join('') || '<small class="mut">Nada todavía</small>'}`
@@ -921,6 +942,7 @@ function restoreUI(ui) {
     if (el.classList.contains('seg')) el.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
     else if (el.type === 'checkbox') el.checked = !!v;
     else if (el.tagName !== 'SELECT' || [...el.options].some(o => o.value === v)) el.value = v;
+    else el.dataset.pend = v; // p. ej. el logo del patrocinador: sus opciones llegan con la galería
     if (el.type === 'range') el.nextElementSibling.textContent = el.value;
   });
   // colores y letra: los del tema elegido (las letras tuyas pueden no estar aún en la lista)
@@ -944,7 +966,7 @@ const relUrl = o => urlFor(o, false, null).replace(/^https?:\/\/[^/]+/, '');
 // «filtro»: qué parámetro cambia el enlace de cada plataforma (todo.html?plataforma=kick) para que salga solo lo suyo
 function filtroDe(o) {
   if (JUNTABLE.includes(o.f) && JUNTO[o.f]) return '';
-  if (['meta', 'top', 'alertas', 'espectadores'].includes(o.f)) return 'solo';
+  if (['meta', 'top', 'alertas', 'espectadores', 'patrocinador'].includes(o.f)) return 'solo';
   if (o.f === 'chat') return 'plataforma';
   if (o.f === 'regalos') { const v = readParams('regalos').get('plataforma'); return !v || v === 'auto' ? 'plataforma' : ''; }
   return '';
@@ -1300,7 +1322,14 @@ async function anadirImagen(archivo) {
   OVS = lay(fmtV).ovs; elegir(id); render(); guardar(); pintarGaleria();
 }
 let MEDIOS = [];
-async function cargarGaleria() { try { MEDIOS = (await (await fetch('/api/medios')).json()).archivos || []; } catch { MEDIOS = []; } pintarGaleria(); }
+async function cargarGaleria() { try { MEDIOS = (await (await fetch('/api/medios')).json()).archivos || []; } catch { MEDIOS = []; } pintarGaleria(); pintarLogos(); }
+// el logo del patrocinador se elige entre las imágenes de tu galería
+function pintarLogos() {
+  const s = $('patLogo'); if (!s) return;
+  const v = s.dataset.pend || s.value, q = n => n.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  s.innerHTML = '<option value="">Sin logo</option>' + MEDIOS.filter(m => !esVideo(m.nombre)).map(m => `<option value="${q(m.nombre)}">${q(m.nombre)}</option>`).join('');
+  if ([...s.options].some(o => o.value === v)) { s.value = v; delete s.dataset.pend; }
+}
 function pintarGaleria() {
   const u = n => '/recompensas/img/' + encodeURIComponent(n), puestos = new Set(IMAGENES.map(x => x.archivo)), q = n => n.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
   $('galeria').innerHTML = MEDIOS.map(m => `<div class="tile"><button class="${puestos.has(m.nombre) ? 'puesto' : ''}" data-n="${q(m.nombre)}" title="${q(m.nombre)} · ${puestos.has(m.nombre) ? 'ya está en el directo' : 'toca para ponerlo'}">${m.video

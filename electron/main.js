@@ -38,7 +38,10 @@ function arrancarServidor() {
   server.stdout?.on('data', d => log.write(d));
   server.stderr?.on('data', d => log.write(d));
   // el servidor avisa cuando la persona pulsa «Actualizar» (ver actualizar.js)
-  server.on('message', m => { if (m?.tipo === 'actualizar') pedirActualizar(m.archivo, m.cuando); });
+  server.on('message', m => {
+    if (m?.tipo === 'actualizar') pedirActualizar(m.archivo, m.cuando);
+    if (m?.tipo === 'vozApp') { if (m.on) crearVozApp(); else vozApp?.destroy(); } // el reproductor del lector solo existe si se usa
+  });
   server.on('exit', code => {
     log.write(`\n[servidor terminó: ${code}]\n`);
     if (!saliendo) setTimeout(arrancarServidor, 2000); // si se cae, se vuelve a levantar
@@ -51,13 +54,41 @@ let instalarAlSalir = null;
 function abrirInstalador(archivo, reabrir) {
   const dir = path.join(DATA_DIR, 'actualizacion'), f = path.resolve(String(archivo || ''));
   if (process.platform !== 'win32' || path.dirname(f) !== dir || !/\.exe$/i.test(f) || !fs.existsSync(f)) return false; // solo el que bajó la app
-  require('child_process').spawn(f, ['/S', ...(reabrir ? ['--force-run'] : [])], { detached: true, stdio: 'ignore' }).unref();
-  return true;
+  try {
+    const p = require('child_process').spawn(f, ['/S', ...(reabrir ? ['--force-run'] : [])], { detached: true, stdio: 'ignore' });
+    p.on('error', e => log.write(`
+[instalador: ${e.message}]
+`));
+    p.unref();
+    return true;
+  } catch (e) {
+    // «spawn UNKNOWN»: Windows no deja lanzarlo directamente (pide permisos de administrador, o lo frena
+    // Smart App Control / el antivirus). Antes la app se caía con un error; ahora se abre como con doble clic.
+    log.write(`
+[instalador: ${e.message}; se abre con doble clic]
+`);
+    return 'dobleClic';
+  }
+}
+const PAG_DESCARGAS = (() => { try { return `https://github.com/${require('../package.json').actualizaciones.github}/releases/latest`; } catch { return 'https://github.com'; } })();
+function abrirComoDobleClic(f, reabrir) {
+  shell.openPath(path.resolve(String(f))).then(err => {
+    if (!err) { if (reabrir) { saliendo = true; app.quit(); } return; }
+    log.write(`
+[instalador con doble clic: ${err}]
+`);
+    dialog.showMessageBox({ type: 'warning', title: 'AlAire', buttons: ['Abrir descargas', 'Cerrar'], defaultId: 0,
+      message: 'Windows no dejó abrir la actualización',
+      detail: 'Puede ser el antivirus o «Smart App Control» de Windows. Descarga el instalador nuevo desde la página de descargas y ábrelo. Si sale «Windows protegió su PC», pulsa «Más información» → «Ejecutar de todas formas». Tus ajustes y overlays no se pierden.' })
+      .then(r => { if (r.response === 0) shell.openExternal(PAG_DESCARGAS); });
+  });
 }
 function pedirActualizar(archivo, cuando) {
   if (cuando === 'alSalir') { instalarAlSalir = archivo; return; }
   instalarAlSalir = null;
-  if (abrirInstalador(archivo, true)) { saliendo = true; app.quit(); }
+  const r = abrirInstalador(archivo, true);
+  if (r === 'dobleClic') abrirComoDobleClic(archivo, true);
+  else if (r) { saliendo = true; app.quit(); }
 }
 
 // espera a que responda el servidor (y comprueba que es el del launcher, no el panel viejo)
@@ -144,7 +175,6 @@ app.whenReady().then(async () => {
   crearVentana();
   atajos();
   crearOido();
-  crearVozApp();
   PROGRAMAS.arrancar();
 });
 // la onda del overlay de música: una ventana invisible escucha el audio del PC y manda cuánto suena cada nota.
@@ -163,7 +193,8 @@ function crearOido() {
   oido.on('closed', () => { oido = null; });
 }
 // ---- voz del lector en la app: una ventanita escondida que reproduce el lector por los altavoces del PC ----
-// Solo suena si en Lector eliges «La voz suena en la app» (así no se oye doble con OBS y TikTok LIVE Studio a la vez).
+// Solo se abre si el lector está encendido y eliges «En la app» (así no se oye doble con OBS y TikTok LIVE Studio a la vez);
+// el servidor avisa (tipo 'vozApp') al arrancar y cada vez que cambias el lector. Si no, no gasta memoria.
 let vozApp = null;
 function crearVozApp() {
   if (vozApp) return;
@@ -188,5 +219,5 @@ app.on('will-quit', () => globalShortcut.unregisterAll());
 app.on('window-all-closed', e => { /* se queda en la bandeja */ });
 app.on('before-quit', () => {
   saliendo = true; server?.kill(); PROGRAMAS.pararTodo();
-  if (instalarAlSalir) { abrirInstalador(instalarAlSalir, false); instalarAlSalir = null; } // la actualización que dejaste para «al cerrar»
+  if (instalarAlSalir) { if (abrirInstalador(instalarAlSalir, false) === 'dobleClic') shell.openPath(path.resolve(String(instalarAlSalir))); instalarAlSalir = null; } // la actualización que dejaste para «al cerrar»
 });

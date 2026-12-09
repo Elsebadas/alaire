@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overlay · Anuncio</title>
+<link rel="stylesheet" href="estilo.css">
+<style>
+  /* Tamaño recomendado de la fuente de navegador: 520 x 110 */
+  body { padding: 8px; }
+  .card { display: flex; align-items: center; gap: 14px; padding: 10px 18px 10px 10px; width: max-content; max-width: calc(100vw - 16px); box-sizing: border-box;
+    opacity: 0; transform: translateY(14px) scale(.97); transition: opacity .55s var(--ease), transform .55s var(--ease); }
+  .card.on { opacity: 1; transform: none; }
+  html.quieto .card { transition: opacity .3s; transform: none; }
+  .logo { flex: none; width: 3.2rem; height: 3.2rem; border-radius: calc(var(--radius) * .75); object-fit: contain; background: rgb(255 255 255 / .06); }
+  .logo.app { background: none; }
+  .txt { min-width: 0; }
+  .txt .label { display: block; line-height: 1.2; }
+  .linea { font-size: 1.2rem; font-weight: 700; line-height: 1.25; }
+  .sub { font-size: .9rem; color: var(--ink-2); margin-top: 2px; }
+  .vacio { font: 600 14px "Segoe UI", sans-serif; color: var(--ink-2); padding: 10px; }
+</style>
+</head>
+<body>
+<div id="wrap"></div>
+<script src="comun.js"></script>
+<script src="fuentes-lista.js"></script>
+<script src="marca.js"></script>
+<script>
+// Un anuncio que sale cada cierto tiempo y se va solo.
+// ?tipo=alaire  «Hecho con AlAire» (opcional: el streamer decide si lo pone) · ?frase=0..3
+// ?tipo=marca   un patrocinador: ?marca=Nombre &texto=… &logo=archivo-de-tu-galeria · cuenta cada vez que sale (informe para la marca)
+// ?cada=10 (minutos) · ?dura=12 (segundos que se queda) · ?solo=kick (en qué directo cuenta, lo pone el enlace de cada plataforma)
+const DEMO = param('demo', '0') === '1', TIPO = param('tipo', 'alaire') === 'marca' ? 'marca' : 'alaire';
+const FRASES = [
+  ['Overlays hechos con AlAire', 'App gratis para streamers · Kick, TikTok, Twitch y YouTube'],
+  ['¿Te gustan estos overlays?', 'Son de AlAire, gratis para tu directo'],
+  ['Alertas, chat y overlays: AlAire', 'Gratis para Kick, TikTok, Twitch y YouTube'],
+  ['Mi directo funciona con AlAire', 'Overlays, alertas y multichat gratis'],
+];
+const wrap = document.getElementById('wrap');
+let html = '', marca = '';
+if (TIPO === 'alaire') {
+  const [a, b] = FRASES[Math.max(0, Math.min(FRASES.length - 1, numParam('frase', 0)))];
+  html = `<div class="card surface"><img class="logo app" src="/icono.png" alt=""><div class="txt"><div class="linea display">${esc(a)}</div><div class="sub">${esc(b)}</div></div></div>`;
+} else {
+  marca = (param('marca', '') || '').trim().slice(0, 40);
+  const texto = (param('texto', '') || '').trim().slice(0, 80), logo = (param('logo', '') || '').trim();
+  if (!marca && DEMO) marca = 'Tu patrocinador';
+  html = marca
+    ? `<div class="card surface">${logo ? `<img class="logo" src="/recompensas/img/${encodeURIComponent(logo)}" alt="">` : ''}<div class="txt"><span class="label">Patrocinado por</span><div class="linea display">${esc(marca)}</div>${texto || DEMO ? `<div class="sub">${esc(texto || 'Aquí va el mensaje de la marca')}</div>` : ''}</div></div>`
+    : '<div class="vacio">Escribe la marca en 🎨 Overlays → Patrocinador</div>';
+}
+wrap.innerHTML = html;
+const card = wrap.querySelector('.card');
+const CADA = Math.max(1, numParam('cada', 10)) * 60e3, DURA = Math.max(4, Math.min(60, numParam('dura', 12))) * 1000;
+function salir() {
+  if (!card) return;
+  card.classList.add('on');
+  // el patrocinador cuenta cada salida (el servidor solo la apunta si estás en directo, y no en modo prueba)
+  if (TIPO === 'marca' && marca && !DEMO)
+    fetch('/api/patrocinio/visto', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ marca, solo: param('solo', '') }) }).catch(() => {});
+  setTimeout(() => card.classList.remove('on'), DURA);
+}
+if (DEMO) { if (card) card.classList.add('on'); } // vista previa: siempre a la vista
+else { setTimeout(salir, Math.min(CADA, 60e3)); setInterval(salir, CADA); } // la primera, al minuto de abrir (o antes si «cada» es menor)
+</script>
+</body>
+</html>

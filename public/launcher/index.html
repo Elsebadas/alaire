@@ -346,6 +346,21 @@
   .lec-donde-ayuda { margin-top: 10px; font-size: 12.5px; line-height: 1.5; color: var(--mut); } .lec-donde-ayuda b { color: var(--txt); } .lec-donde-ayuda ul { margin: 4px 0 0; padding-left: 18px; }
   @media (max-width: 900px) { .lec-op { grid-template-columns: 1fr; } }
   .acerca p { margin: 4px 0 8px; color: var(--mut); font-size: 13px; line-height: 1.5; } .acerca p b { color: var(--txt); }
+  /* patrocinios */
+  .pat-dias { float: right; display: inline-flex; gap: 4px; text-transform: none; letter-spacing: 0; }
+  .pat-dias button { background: var(--card); border: 1px solid var(--line); color: var(--mut); border-radius: 8px; padding: 3px 9px; font: inherit; font-size: 12px; cursor: pointer; }
+  .pat-dias button.on { color: var(--txt); border-color: var(--acc, #8b5cf6); }
+  .pat-cifras { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 12px; }
+  .pat-cifras .card b { display: block; font-size: 26px; line-height: 1.1; } .pat-cifras .card span { color: var(--mut); font-size: 13px; }
+  .pat-tabla table { width: 100%; border-collapse: collapse; font-size: 14px; } .pat-tabla th { text-align: left; color: var(--mut); font-weight: 500; font-size: 12px; padding: 4px 8px; }
+  .pat-tabla td { padding: 8px; border-top: 1px solid var(--line); }
+  .pat-nota, .pat-txt { color: var(--mut); font-size: 13px; line-height: 1.5; margin: 8px 0; } .pat-txt b { color: var(--txt); } .pat-txt a { color: var(--txt); text-decoration: underline; cursor: pointer; }
+  .pat-campos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; } .pat-campos label { color: var(--mut); font-size: 12px; display: grid; gap: 4px; }
+  #p-patrocinios textarea { width: 100%; box-sizing: border-box; background: rgba(0,0,0,.25); color: var(--txt); border: 1px solid var(--line); border-radius: 10px; padding: 10px; font: 13px/1.5 "Segoe UI", sans-serif; resize: vertical; }
+  .pat-btns { display: flex; gap: 8px; justify-content: flex-end; margin-top: 8px; }
+  .pat-marca { display: flex; align-items: center; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); } .pat-marca:last-child { border-bottom: 0; }
+  .pat-marca .tx { flex: 1; } .pat-marca .tx > b { display: block; } .pat-marca .tx span b { color: var(--txt); } .pat-marca .tx span { color: var(--mut); font-size: 13px; }
+  .pat-pronto { background: linear-gradient(90deg, #8b5cf6, #ec4899); color: #fff; border-radius: 99px; padding: 2px 8px; font-size: 10px; letter-spacing: .06em; vertical-align: 2px; margin-left: 6px; }
 </style>
 </head>
 <body>
@@ -362,6 +377,7 @@
       <button data-p="directo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg>Directo</button>
       <button data-p="dinamicas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>Encuestas</button>
       <button data-p="modulos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/></svg>Módulos <span class="count" id="nInst">0</span></button>
+      <button data-p="patrocinios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.4-9.2-9A5 5 0 0 1 12 6a5 5 0 0 1 9.2 6c-2.2 4.6-9.2 9-9.2 9z"/></svg>Patrocinios</button>
       <button data-p="ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Ajustes</button>
     </nav>
     <div class="side-foot">
@@ -767,6 +783,36 @@
       <div class="mods" id="mods"></div>
     </section>
 
+    <!-- PATROCINIOS -->
+    <section class="page" id="p-patrocinios">
+      <h1>🤝 Patrocinios</h1>
+      <p class="sub">Tus números para conseguir marcas. Todo se calcula y se queda en tu PC: no se envía a ningún sitio.</p>
+
+      <h2>Tus directos <span class="pat-dias" id="patDias"><button data-d="7">7 días</button><button data-d="30" class="on">30 días</button><button data-d="90">90 días</button></span></h2>
+      <div class="pat-cifras" id="patCifras"></div>
+      <div class="card pat-tabla" id="patPlat"></div>
+      <p class="pat-nota">Se apunta solo cada minuto que estás en directo y conectado en Inicio (el modo prueba no cuenta). Solo cuentan los directos de 5 minutos o más.</p>
+
+      <h2>Tu ficha para marcas</h2>
+      <div class="card">
+        <p class="pat-txt">Lo que una marca quiere saber de ti, listo para copiar y mandar por mensaje o correo. Añade tu nicho (de qué va tu contenido) y de dónde es tu público.</p>
+        <div class="pat-campos"><label>Tu nicho <input type="text" id="patNicho" maxlength="60" placeholder="Ej.: gaming, Deadlock y shooters"></label><label>Tu público <input type="text" id="patPublico" maxlength="60" placeholder="Ej.: Colombia y México, 18–30 años"></label></div>
+        <textarea id="patFicha" readonly rows="7"></textarea>
+        <div class="pat-btns"><button class="btn pri" onclick="copiarPat('patFicha')">📋 Copiar ficha</button></div>
+      </div>
+
+      <h2>Informe de tus patrocinadores</h2>
+      <div class="card" id="patMarcas"></div>
+
+      <h2>Programa de patrocinios de AlAire <span class="pat-pronto">Pronto</span></h2>
+      <div class="card">
+        <p class="pat-txt">Estoy juntando streamers que usen AlAire para conseguir <b>marcas que paguen por salir en sus overlays</b>, según tus espectadores y tu nicho. Si te interesa, escríbeme por Discord a <b>Sebadas</b> y mándame tu ficha. Cuantos más seamos, mejores marcas.</p>
+        <p class="pat-txt">Para ayudar a que crezca: pon el overlay <b>💜 Hecho con AlAire</b> en <a onclick="ir('overlays')">Overlays</a> (sale un momento cada 10 minutos, tú eliges) y recomiéndala a otros streamers:</p>
+        <textarea id="patInvita" readonly rows="3"></textarea>
+        <div class="pat-btns"><button class="btn" onclick="copiarPat('patInvita')">📋 Copiar invitación</button></div>
+      </div>
+    </section>
+
     <!-- AJUSTES -->
     <section class="page" id="p-ajustes">
       <h1>Ajustes</h1>
@@ -822,6 +868,7 @@ $('lA').textContent = `${location.origin}/overlay/todo.html?plataforma=todas`;
 // ---------- navegación ----------
 function ir(p) {
   if (p === 'lector') { p = 'bots'; window.abrirBot?.('lector'); } // la página Lector ahora está dentro de Bots
+  if (p === 'patrocinios') window.cargarPatrocinios?.();
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.p === p));
   document.querySelectorAll('.page').forEach(s => s.classList.toggle('on', s.id === 'p-' + p));
   const f = document.querySelector(`#p-${p} iframe`);
@@ -1326,6 +1373,7 @@ ir(location.hash.slice(1) || localStorage.getItem('pagina') || 'inicio');
 <script src="pedidos.js"></script>
 <script src="alertas.js"></script>
 <script src="bots.js"></script>
+<script src="patrocinios.js"></script>
 <script src="caja.js"></script>
 <script src="botones.js"></script>
 <script src="/overlay/escena-diseno.js"></script>

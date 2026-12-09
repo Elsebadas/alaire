@@ -246,6 +246,7 @@ const PAQUETES = EDICION === 'mio' ? require('./paquetes')({ app, DATA_DIR, MODU
 if (EDICION === 'mio') require('./estudio')({ app, ROOT: __dirname, DATA_DIR, MODULOS, PAQUETES, broadcast: (...a) => broadcast(...a) });
 app.get('/api/edicion', (req, res) => res.json({ edicion: EDICION }));
 // actualizaciones: «Hay una versión nueva» → Actualizar (versión de clientes, desde GitHub Releases)
+require('./patrocinios')({ app, state, DATA_DIR, esEstePC });
 require('./actualizar')({ app, DATA_DIR, EDICION, broadcast: (...a) => broadcast(...a), esEstePC });
 // ---------- «Apoya el proyecto»: el enlace de donaciones (Ko-fi, PayPal…) ----------
 // Lo pone el creador de la app en su versión MÍO (Ajustes); se guarda en proyecto.json y viaja dentro del instalador.
