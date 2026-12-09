@@ -144,6 +144,7 @@ app.whenReady().then(async () => {
   crearVentana();
   atajos();
   crearOido();
+  crearVozApp();
   PROGRAMAS.arrancar();
 });
 // la onda del overlay de música: una ventana invisible escucha el audio del PC y manda cuánto suena cada nota.
@@ -160,6 +161,19 @@ function crearOido() {
   oido.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   oido.loadURL(`${BASE}/oido.html`);
   oido.on('closed', () => { oido = null; });
+}
+// ---- voz del lector en la app: una ventanita escondida que reproduce el lector por los altavoces del PC ----
+// Solo suena si en Lector eliges «La voz suena en la app» (así no se oye doble con OBS y TikTok LIVE Studio a la vez).
+let vozApp = null;
+function crearVozApp() {
+  if (vozApp) return;
+  vozApp = new BrowserWindow({ show: false, width: 200, height: 100, skipTaskbar: true,
+    webPreferences: { partition: 'vozapp', backgroundThrottling: false, sandbox: true, contextIsolation: true, autoplayPolicy: 'no-user-gesture-required' } });
+  vozApp.webContents.on('will-navigate', e => e.preventDefault());
+  vozApp.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  vozApp.webContents.on('did-fail-load', () => setTimeout(() => vozApp?.webContents.reload(), 3000)); // por si el servidor tarda
+  vozApp.loadURL(`${BASE}/overlay/lector.html?app=1&subtitulo=0`);
+  vozApp.on('closed', () => { vozApp = null; });
 }
 // atajos del lector de chat: funcionan aunque estés dentro del juego
 function postear(ruta) {

@@ -7,6 +7,9 @@
 - **Los overlays ya no se cortan**: si algo no cabe en su recuadro, se ajusta solo.
 - **Apple Music**: el overlay de Música enseña lo que suena en Apple Music (Windows y Mac). Elige tu app arriba del todo en el Bot de música.
 - **Lector de chat**: voz distinta para donaciones y regalos, y filtro de groserías e insultos.
+- **Lector sin eco**: elige si la voz suena en OBS / TikTok LIVE Studio o **una sola vez desde la app**. Así no se oye doble si emites con los dos a la vez.
+- **Marco de cámara a juego**: con «🎨 Como mis overlays», la cámara sigue el estilo de tu tema, también en vertical.
+- En el editor de Overlays, los nombres ya no tapan los overlays: van fuera del recuadro.
 - **Partidas con viewers**: ponle el nombre que quieras a tu cola.
 - Al tocar un overlay, el panel baja solo a sus ajustes.
 

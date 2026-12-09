@@ -27,6 +27,7 @@ const DEFECTO = {
   espera: 15,                 // segundos entre mensajes de la misma persona
   maxCola: 8,
   volumen: 0.9,
+  donde: 'overlay',           // dónde suena la voz: overlay (en OBS / TikTok LIVE Studio) · app (una sola vez, desde AlAire, por los altavoces del PC)
   vozDefecto: 'sabina',
   vozDonaciones: 'alvaro',
   voces: [
@@ -142,7 +143,7 @@ module.exports = function lector({ app, wss, broadcast, DATA_DIR, esPremium, ins
       if (actual !== m) return; // lo saltaron mientras se generaba
       ultimoError = '';
       broadcast({ type: 'lector', id: m.id, url: '/lector/audio/' + path.basename(archivo), efecto: m.voz.efecto,
-        volumen: cfg.volumen, user: m.user, platform: m.platform, texto: m.texto, donacion: m.donacion });
+        volumen: cfg.volumen, user: m.user, platform: m.platform, texto: m.texto, donacion: m.donacion, donde: cfg.donde || 'overlay' });
       // si no hay ningún overlay abierto que avise de que acabó, pasamos al siguiente igualmente
       const estimado = Math.min(45000, 4000 + m.habla.length * 85 / (Number(m.voz.velocidad) || 1));
       m.timer = setTimeout(() => terminar(m.id), estimado);
@@ -252,6 +253,7 @@ module.exports = function lector({ app, wss, broadcast, DATA_DIR, esPremium, ins
     const b = req.body || {}, n = { ...cfg };
     for (const k of ['activo', 'donaciones', 'leerRegalos', 'leerNombre', 'saltarEnlaces', 'malasPalabras']) if (k in b) n[k] = !!b[k];
     if (['comando', 'todo', 'donaciones'].includes(b.modo)) n.modo = b.modo;
+    if (['overlay', 'app'].includes(b.donde)) n.donde = b.donde;
     if (typeof b.comando === 'string' && /^!?[\w-]{1,15}$/.test(b.comando.trim())) n.comando = b.comando.trim().startsWith('!') ? b.comando.trim() : '!' + b.comando.trim();
     if (b.plataformas) n.plataformas = { tiktok: !!b.plataformas.tiktok, kick: !!b.plataformas.kick, twitch: !!b.plataformas.twitch, youtube: !!b.plataformas.youtube };
     for (const [k, a, z] of [['maxLetras', 20, 400], ['espera', 0, 300], ['maxCola', 1, 30], ['volumen', 0, 1]])

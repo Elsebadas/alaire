@@ -340,6 +340,11 @@
   .mus-otras button.on { color: #fff; border-color: rgba(255, 255, 255, .45); }
   .mus-otras i { font-style: normal; margin-left: auto; }
   .mus-nota { margin: 10px 0 0; font-size: 12.5px; color: var(--mut); }
+  .lec-op { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .lec-op button { text-align: left; background: var(--bg); border: 1.5px solid var(--line-2); border-radius: 12px; padding: 12px 14px; color: var(--txt); cursor: pointer; font: inherit; display: flex; flex-direction: column; gap: 4px; }
+  .lec-op button span { color: var(--mut); font-size: 12.5px; line-height: 1.4; } .lec-op button.on { border-color: var(--acc); background: color-mix(in srgb, var(--acc) 10%, var(--bg)); }
+  .lec-donde-ayuda { margin-top: 10px; font-size: 12.5px; line-height: 1.5; color: var(--mut); } .lec-donde-ayuda b { color: var(--txt); } .lec-donde-ayuda ul { margin: 4px 0 0; padding-left: 18px; }
+  @media (max-width: 900px) { .lec-op { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -542,6 +547,15 @@
           <button class="btn" onclick="probarDirecto()" title="Lo lee en OBS / TikTok como si lo escribiera alguien del chat">📡 Probar en el directo</button>
         </div>
         <div class="lec-err" id="lecErr" hidden></div>
+      </div>
+
+      <h2>Dónde suena la voz</h2>
+      <div class="card lec-donde">
+        <div class="lec-op" id="lecDonde">
+          <button data-v="overlay"><b>📺 En OBS / TikTok LIVE Studio</b><span>La voz sale del overlay de cada programa. Si emites con los dos a la vez, en tu PC la oirás dos veces.</span></button>
+          <button data-v="app"><b>💻 En la app (recomendado si usas OBS y TikTok a la vez)</b><span>Suena una sola vez, desde AlAire, por los altavoces o cascos de tu PC. Los overlays solo enseñan el mensaje.</span></button>
+        </div>
+        <div class="lec-donde-ayuda" id="lecDondeAyuda"></div>
       </div>
 
       <h2>Qué lee</h2>
@@ -1119,6 +1133,11 @@ function pintarLector() {
   $('lecTxtOn').style.color = LEC.activo ? 'var(--ok)' : 'var(--mut)';
   document.querySelectorAll('#lecModo button').forEach(b => b.classList.toggle('on', b.dataset.v === LEC.modo));
   $('lecModoTx').textContent = MODO_TX[LEC.modo];
+  const donde = LEC.donde === 'app' ? 'app' : 'overlay';
+  document.querySelectorAll('#lecDonde button').forEach(b => b.classList.toggle('on', b.dataset.v === donde));
+  $('lecDondeAyuda').innerHTML = donde === 'app'
+    ? '<b>Para que la gente la oiga en el directo</b>, tu programa tiene que recoger el sonido del PC:<ul><li><b>OBS:</b> añade una fuente «Captura de audio de aplicación» y elige <b>AlAire</b> (así solo entra la voz). O usa «Audio del escritorio».</li><li><b>TikTok LIVE Studio:</b> en el audio, activa el <b>sonido del sistema / del escritorio</b>.</li><li>Si en OBS tenías marcado «Controlar audio a través de OBS» en el lector, ya no hace falta.</li></ul>'
+    : 'En OBS, marca «Controlar audio a través de OBS» en la fuente del lector (o en «Todo en uno»). <b>¿Lo oyes doble?</b> (por ejemplo, con OBS y TikTok LIVE Studio a la vez) Elige «En la app».';
   $('lecCmdRow').style.display = LEC.modo === 'donaciones' ? 'none' : '';
   $('lecCmd').value = LEC.comando;
   $('lecEj').textContent = `${LEC.comando} ${LEC.voces[1]?.alias || 'voz'} hola`;
@@ -1165,6 +1184,7 @@ function guardarLector(extra = {}) {
 }
 $('lecOn').onclick = () => { LEC.activo = !LEC.activo; pintarLector(); guardarLector(); toast(LEC.activo ? '🔊 Lector encendido' : 'Lector apagado'); };
 document.querySelectorAll('#lecModo button').forEach(b => b.onclick = () => { LEC.modo = b.dataset.v; pintarLector(); guardarLector(); });
+document.querySelectorAll('#lecDonde button').forEach(b => b.onclick = () => { LEC.donde = b.dataset.v; pintarLector(); guardarLector(); toast(LEC.donde === 'app' ? '💻 La voz suena ahora en la app' : '📺 La voz suena ahora en OBS / TikTok LIVE Studio'); });
 const enlazar = (id, fn, ev = 'change') => $(id).addEventListener(ev, () => { fn($(id)); guardarLector(); });
 enlazar('lecCmd', el => LEC.comando = el.value.trim() || '!tts');
 enlazar('lecTT', el => LEC.plataformas.tiktok = el.checked); enlazar('lecKK', el => LEC.plataformas.kick = el.checked); enlazar('lecTW', el => LEC.plataformas.twitch = el.checked); enlazar('lecYT', el => LEC.plataformas.youtube = el.checked);
