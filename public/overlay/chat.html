@@ -15,6 +15,9 @@
   .msg .mark { font-size: .9em; margin-right: 7px; box-shadow: 0 1px 3px rgba(0, 0, 0, .4); }
   .msg .face { font-size: .95em; margin: 0 9px 0 3px; }
   .msg .name { font-weight: 700; margin-right: 6px; }
+  /* el bot de chat: su robot y su nombre con el color de acento */
+  .msg .face.bot { display: inline-grid; place-items: center; background: var(--accent, #7c5cff); font-size: .8em; line-height: 1; vertical-align: -.25em; }
+  .msg.bot .name { color: var(--accent, #a78bfa); }
   /* sin foto: círculo con la inicial (con el aro del color de la plataforma) */
   .msg .face.ini { display: inline-block; overflow: hidden; text-align: center; line-height: 1.35em; vertical-align: -.32em; }
   .msg .face.ini b { font-size: .6em; font-weight: 700; color: #fff; text-shadow: none; vertical-align: .22em; }
@@ -80,17 +83,19 @@ function initial(e) {
 }
 function icon(e) {
   if (ICON === 'ninguno') return '';
+  if (e.bot) return '<span class="face bot">🤖</span>';
   if (ICON === 'logo') return mark(e.platform);
   const pic = e.avatar && FOTOS ? `<img class="face ${e.platform}" src="${esc(e.avatar)}" alt="">` : initial(e);
   return ICON === 'ambos' ? pic + mark(e.platform) : pic;
 }
 
 function add(e, fromHistory) {
-  if (ONLY.length && !ONLY.includes(e.platform)) return;
+  if (ONLY.length && !ONLY.includes(e.platform) && e.platform !== 'bot') return;
+  if (e.filtrado) return; // el bot de chat lo ha escondido (enlace, grosería, spam…)
   if (!(e.kind === 'chat' || (GIFTS && e.kind === 'gift'))) return;
   if (SECS && fromHistory && Date.now() - e.time > SECS * 1000) return;
   const el = document.createElement('div');
-  el.className = `msg ${e.platform}${e.kind === 'gift' ? ' gift' : ''}`;
+  el.className = `msg ${e.platform}${e.kind === 'gift' ? ' gift' : ''}${e.bot ? ' bot' : ''}`;
   if (e.kind === 'gift') {
     const g = giftInfo(e);
     el.innerHTML = `${icon(e)}<span class="name">${esc(e.user)}</span><span class="text">${esc(giftPhrase(g))}</span>`

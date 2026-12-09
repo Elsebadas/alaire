@@ -1,3 +1,9 @@
+## Novedades de la versión 0.2.4
+
+- **💬 Bot de chat** (en Bots): comandos propios como !redes o !discord, mensajes automáticos cada X minutos, saludo a quien escribe por primera vez y filtro de spam (enlaces, groserías, mayúsculas y repetidos) que esconde esos mensajes de tus overlays. Contesta en el chat de tus overlays y en el Multichat, en las 4 plataformas.
+- **El bot escribe en el chat de verdad de Kick y Twitch**: pulsa «Conectar» en Bots → Bot de chat con tu cuenta (o una cuenta aparte para el bot) y sus respuestas salen también dentro del chat de la plataforma. Sin crear nada: en Twitch escribes un código y en Kick aceptas en su página. TikTok y YouTube no lo permiten: allí sale en tus overlays.
+- **Multichat**: los mensajes del bot salen con la etiqueta 🤖 BOT, y los que esconde el filtro se ven tachados con el motivo.
+
 ## Novedades de la versión 0.2.3
 
 - **📊 Estadísticas**: la página Patrocinios ahora se llama Estadísticas (lo mismo: tus directos, tu ficha para marcas y el informe de tus patrocinadores).

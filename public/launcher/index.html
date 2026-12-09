@@ -483,6 +483,7 @@
       <div class="bots-sel" id="botsSel">
         <button data-b="musica"><span class="ic">🎵</span><span class="tx"><b>Bot de música</b><small>El chat pide canciones con !play</small><i id="botEstMusica"></i></span></button>
         <button data-b="lector"><span class="ic">🔊</span><span class="tx"><b>Lector de chat</b><small>Lee el chat en voz alta</small><i id="botEstLector"></i></span></button>
+        <button data-b="chat"><span class="ic">💬</span><span class="tx"><b>Bot de chat</b><small>Comandos, mensajes automáticos y antispam</small><i id="botEstChat"></i></span></button>
       </div>
       <div class="bot-pag" id="bot-musica" hidden>
       <h2>🎵 Bot de música</h2>
@@ -608,6 +609,66 @@
         <div class="set"><div class="tx"><b>🛡️ Bloquear groserías e insultos</b><span>Usa una lista ya hecha de <b id="lecMalasN">100+</b> palabras (español de varios países e inglés), también escritas con trucos como «p3nd3jo» o «p u t a». <a href="#" onclick="event.preventDefault(); $('lecMalasVer').hidden = !$('lecMalasVer').hidden">Ver la lista</a></span>
           <div id="lecMalasVer" class="malas-lista" hidden></div></div><input type="checkbox" id="lecMalas"></div>
         <div class="set" style="display:block"><div class="tx" style="margin-bottom:8px"><b>Tus palabras prohibidas</b><span>Además de la lista: separadas por comas. Si un mensaje o un nombre las lleva, no se lee.</span></div><textarea id="lecProh" placeholder="palabra1, palabra2"></textarea></div>
+      </div>
+      </div>
+      <div class="bot-pag" id="bot-chat" hidden>
+      <div class="lec-head">
+        <div class="tx"><h1>💬 Bot de chat</h1><p>Contesta comandos como <b>!redes</b>, manda mensajes automáticos y esconde el spam. Lee el chat de las 4 plataformas.</p></div>
+        <span id="cbTxtOn" style="color:var(--mut);font-weight:600">Apagado</span>
+        <div class="interruptor" id="cbOn" title="Encender / apagar el bot de chat"></div>
+      </div>
+      <div class="card cb-aviso"><span class="ic">📺</span><div class="tx"><b>Dónde contesta</b><span>Siempre en el <b>chat de tus overlays</b> (lo que ve tu público en el directo) y en el <b>Multichat</b>, en las 4 plataformas. Y si conectas tu cuenta aquí abajo, también <b>dentro del chat de Kick y de Twitch</b>. TikTok y YouTube no dejan que otros programas escriban en su chat.</span></div></div>
+
+      <div class="card">
+        <div class="set"><div class="tx"><b>Nombre del bot</b><span>Así firma sus mensajes en el chat.</span></div><input type="text" id="cbNombre" maxlength="24" style="width:160px"></div>
+        <div class="cb-probar">
+          <input type="text" id="cbPrueba" value="!redes" maxlength="200" placeholder="Escribe como si fueras del chat: !redes">
+          <button class="btn" onclick="probarChatbot(false)">▶ Probar</button>
+          <button class="btn" onclick="probarChatbot(true)" title="Lo dice el bot en el chat de tus overlays">📡 Decirlo en el directo</button>
+        </div>
+        <div class="cb-res" id="cbRes" hidden></div>
+      </div>
+
+      <h2>Escribir en el chat de verdad</h2>
+      <div class="card">
+        <div class="cb-cuenta" id="cbKick"></div>
+        <div class="cb-cuenta" id="cbTwitch"></div>
+        <p class="nota" style="margin-bottom:0">💡 Puedes conectar <b>tu cuenta</b> o una <b>cuenta aparte para el bot</b> (por ejemplo «TuCanalBot»): el bot escribe en el canal que pusiste en Ajustes. Si usas una cuenta aparte, hazla moderadora de tu canal para que el modo lento o «solo seguidores» no la frenen.</p>
+      </div>
+
+      <h2>Comandos</h2>
+      <div class="card">
+        <div class="cb-cab"><span>Comando</span><span>Respuesta</span><span>Espera</span><span></span><span></span></div>
+        <div id="cbCmds"></div>
+        <div style="margin-top:10px"><button class="btn" onclick="nuevoCmd()">＋ Añadir comando</button></div>
+        <p class="nota cb-vars">En la respuesta puedes usar <code>{user}</code> (quien lo pide), <code>{plataforma}</code>, <code>{espectadores}</code> y <code>{hora}</code>. «Espera» son los segundos antes de poder volver a usarlo, para que no lo repitan sin parar.</p>
+        <div class="set"><div class="tx"><b>!comandos</b><span>Dice todos los comandos que hay.</span></div><input type="checkbox" id="cbLista"></div>
+      </div>
+
+      <h2>Mensajes automáticos</h2>
+      <div class="card">
+        <p class="nota" style="margin-top:0">Los dice el bot solo, cada tantos minutos. Van de uno en uno, nunca dos seguidos.</p>
+        <div id="cbTemps"></div>
+        <div style="margin-top:10px"><button class="btn" onclick="nuevoTemp()">＋ Añadir mensaje</button></div>
+        <div class="set"><div class="tx"><b>Solo si el chat se mueve</b><span>Mensajes del chat que tiene que haber entre dos automáticos. Así no habla solo con el chat parado.</span></div><div class="ctl"><input type="number" id="cbMin" min="0" max="100" style="width:70px"> mensajes</div></div>
+      </div>
+
+      <h2>Bienvenida</h2>
+      <div class="card">
+        <div class="set"><div class="tx"><b>Saludar a quien escribe por primera vez</b><span>Una vez por persona y directo. Con mucho chat, mejor apagado.</span></div><input type="checkbox" id="cbBienv"></div>
+        <div class="set"><div class="tx"><b>Saludo</b><span><code>{user}</code> es su nombre.</span></div><input type="text" id="cbBienvTxt" maxlength="200" style="width:300px"></div>
+      </div>
+
+      <h2>🛡️ Filtro de spam</h2>
+      <div class="card">
+        <p class="nota" style="margin-top:0">Los mensajes que no pasan el filtro <b>no salen en tus overlays</b> y el lector no los lee. En el Multichat los ves tachados con el motivo. (En el chat de la plataforma siguen: para borrarlos usa la moderación de cada plataforma).</p>
+        <div class="set"><div class="tx"><b>Filtro encendido</b></div><input type="checkbox" id="cbFiltro"></div>
+        <div class="set"><div class="tx"><b>Enlaces</b><span>Esconde mensajes con páginas web.</span></div><input type="checkbox" id="cbEnl"></div>
+        <div class="set"><div class="tx"><b>Groserías e insultos</b><span>La misma lista del lector de chat, también con trucos como «p3nd3jo».</span></div><input type="checkbox" id="cbMalas"></div>
+        <div class="set"><div class="tx"><b>Todo en mayúsculas</b><span>Mensajes largos casi todo en mayúsculas.</span></div><input type="checkbox" id="cbMay"></div>
+        <div class="set"><div class="tx"><b>Repetidos</b><span>El mismo mensaje dos veces en 30 s, o «jajajajajajajaja» muy largos.</span></div><input type="checkbox" id="cbRep"></div>
+        <div class="set"><div class="tx"><b>Avisar en el chat</b><span>El bot le dice «@nombre, sin enlaces, por favor». Como mucho una vez por minuto a cada uno.</span></div><input type="checkbox" id="cbAvisar"></div>
+        <div class="set" style="display:block"><div class="tx" style="margin-bottom:8px"><b>Tus palabras prohibidas</b><span>Separadas por comas.</span></div><textarea id="cbProh" placeholder="palabra1, palabra2"></textarea></div>
       </div>
       </div>
     </section>
@@ -828,6 +889,10 @@
           <div style="display:grid;gap:6px"><input type="url" id="discordUrl" placeholder="https://discord.gg/…" style="width:240px"><span style="display:flex;gap:6px"><input type="text" id="discordUser" maxlength="40" placeholder="tu usuario de Discord" style="width:170px"><button class="btn" onclick="guardarDiscord()">Guardar</button></span></div></div>
         <div class="set" id="redesSet" hidden><div class="tx"><b>Redes de AlAire</b><span>Solo en tu versión. Salen en Ajustes → Acerca de para todos. Deja vacío lo que aún no tengas: si no pones ninguna, no sale nada.</span></div>
           <div class="redes-ed"><input type="text" data-red="tiktok" placeholder="TikTok (usuario)"><input type="text" data-red="instagram" placeholder="Instagram (usuario)"><input type="text" data-red="youtube" placeholder="YouTube (usuario)"><input type="text" data-red="x" placeholder="X (usuario)"><input type="text" data-red="kick" placeholder="Kick (usuario)"><input type="url" data-red="discord" placeholder="https://discord.gg/… (servidor)"><button class="btn" onclick="guardarRedes()">Guardar</button></div></div>
+        <div class="set" id="twAppSet" hidden><div class="tx"><b>App de Twitch de AlAire (bot de chat)</b><span>Solo en tu versión. El Client ID de tu app <b>pública</b> de dev.twitch.tv: con él, todos conectan Twitch al bot de chat con un código, sin crear nada. Viaja dentro del instalador (no es secreto).</span></div>
+          <div class="ctl"><input type="text" id="twAppId" maxlength="40" placeholder="Client ID" style="width:260px"> <button class="btn" onclick="guardarTwApp()">Guardar</button></div></div>
+        <div class="set" id="kkAppSet" hidden><div class="tx"><b>App de Kick de AlAire (bot de chat)</b><span>Solo en tu versión. El Client ID de tu app de Kick y la dirección de tu servidor de Cloudflare (servidor-kick), que guarda el secreto. Con esto todos conectan Kick con un clic.</span></div>
+          <div class="ctl" style="flex-wrap:wrap;justify-content:flex-end"><input type="text" id="kkAppId" maxlength="200" placeholder="Client ID" style="width:200px"> <input type="text" id="kkAppSv" maxlength="200" placeholder="https://….workers.dev" style="width:240px"> <button class="btn" onclick="guardarKkApp()">Guardar</button></div></div>
         <div class="set" id="actSet"><div class="tx"><b>Versión <span id="actVer"></span></b><span id="actEst">Las versiones nuevas te avisan solas: sale «✨ Versión nueva» abajo a la izquierda.</span></div>
           <button class="btn" id="actBuscar" onclick="buscarActualizacion()">Buscar actualizaciones</button></div>
         <div class="set"><div class="tx"><b>Modo prueba</b><span>Simula donaciones y mensajes para ver los overlays sin estar en directo. Apágalo antes de emitir.</span></div>
@@ -845,7 +910,7 @@
       </div>
       <h2>Próximamente</h2>
       <div class="road">
-        <div class="card"><b>🤖 Bot de chat</b><span>Comandos propios (!redes, !discord), respuestas automáticas y temporizadores.</span></div>
+        <div class="card"><b>🤖 El bot en el chat de verdad</b><span>Que el bot de chat conteste también dentro del chat de Kick y Twitch, no solo en tus overlays.</span></div>
       </div>
     </section>
   </main>
@@ -1311,7 +1376,17 @@ function pintarRedesApp() {
   $('redesApp').hidden = !ks.length;
   $('redesApp').innerHTML = ks.length ? '<span>Sigue a AlAire:</span>' + ks.map(k => `<a class="btn" href="${esc(RED_APP[k][1](encodeURIComponent(r[k]).replace(/%2F/g, '/').replace(/%3A/g, ':')))}" target="_blank" rel="noopener">${RED_APP[k][0]}</a>`).join('') : '';
   $('redesSet').hidden = !PROY.puedeCambiar;
+  $('twAppSet').hidden = !PROY.puedeCambiar;
+  $('kkAppSet').hidden = !PROY.puedeCambiar; if (![$('kkAppId'), $('kkAppSv')].includes(document.activeElement)) { $('kkAppId').value = PROY.kickClientId || ''; $('kkAppSv').value = PROY.kickServidor || ''; } if (document.activeElement !== $('twAppId')) $('twAppId').value = PROY.twitchClientId || '';
   document.querySelectorAll('[data-red]').forEach(i => { if (document.activeElement !== i) i.value = r[i.dataset.red] || ''; });
+}
+async function guardarKkApp() {
+  const r = await api('/api/proyecto', { kickClientId: $('kkAppId').value, kickServidor: $('kkAppSv').value }); if (r.error) return toast('⚠ ' + r.error);
+  toast($('kkAppId').value.trim() ? '✓ App de Kick guardada' : 'App de Kick quitada'); cargarProyecto(); if (typeof cargarCuentasBot === 'function') cargarCuentasBot();
+}
+async function guardarTwApp() {
+  const r = await api('/api/proyecto', { twitchClientId: $('twAppId').value }); if (r.error) return toast('⚠ ' + r.error);
+  toast($('twAppId').value.trim() ? '✓ App de Twitch guardada' : 'App de Twitch quitada'); cargarProyecto(); if (typeof cargarCuentasBot === 'function') cargarCuentasBot();
 }
 async function guardarRedes() {
   const redes = {}; document.querySelectorAll('[data-red]').forEach(i => redes[i.dataset.red] = i.value);
@@ -1395,6 +1470,7 @@ ir(location.hash.slice(1) || localStorage.getItem('pagina') || 'inicio');
 <script src="alertas.js"></script>
 <script src="bots.js"></script>
 <script src="patrocinios.js"></script>
+<script src="chatbot.js"></script>
 <script src="caja.js"></script>
 <script src="botones.js"></script>
 <script src="/overlay/escena-diseno.js"></script>

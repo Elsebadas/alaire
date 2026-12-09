@@ -86,6 +86,8 @@
   .tag.tiktok { background:var(--tt); color:#fff; } .tag.kick { background:var(--kick); } .tag.twitch { background:var(--tw); color:#fff; } .tag.youtube { background:var(--yt); color:#fff; } .tag.system { background:var(--acc); color:#fff; }
   .user { font-weight:700; margin-right:4px; }
   .msg.system { color:var(--mut); font-style:italic; font-size:12px; }
+  .tag.bot { background:#8b5cf6; color:#fff; } .msg.bot .user { color:#c4b5fd !important; }
+  .msg.filtrado { opacity:.45; } .msg.filtrado .filt { font-size:11px; font-weight:700; color:#fca5a5; margin-left:6px; }
   .msg.follow { color:#9db4ff; }
   .gift { background:linear-gradient(90deg, rgba(255,201,77,.11), rgba(255,201,77,.03)); border:1px solid rgba(255,201,77,.22); border-left:3px solid var(--gold); padding:8px 10px; border-radius:10px; margin:6px 0; }
   .gift .amt { color:var(--gold); font-weight:800; float:right; margin-left:6px; }
@@ -599,7 +601,7 @@ function toast(html) {
 }
 
 function renderEvent(e, live) {
-  const tag = `<span class="tag ${e.platform}">${({ tiktok: 'TT', kick: 'KICK', twitch: 'TW', youtube: 'YT', system: 'APP' })[e.platform] || 'KICK'}</span>`;
+  const tag = e.bot ? '<span class="tag bot">🤖 BOT</span>' : `<span class="tag ${e.platform}">${({ tiktok: 'TT', kick: 'KICK', twitch: 'TW', youtube: 'YT', system: 'APP' })[e.platform] || 'KICK'}</span>`;
   const time = `<span class="time">${hhmm(e.time)}</span>`;
   if (e.kind === 'gift') {
     nGifts++; $('vDon').textContent = fmt(nGifts);
@@ -619,7 +621,8 @@ function renderEvent(e, live) {
   let text = e.platform === 'tiktok' || e.platform === 'twitch' ? renderTikTokText(e) : esc(e.text);
   if (e.platform === 'kick') text = text.replace(/\[emote:(\d+):([^\]]*)\]/g, (_, id, name) =>
     `<img src="https://files.kick.com/emotes/${id}/fullsize" alt="${name}" title="${name}" style="height:22px;vertical-align:middle">`);
-  addTo('chat', `${time}${tag}<span class="user"${color}>${esc(e.user)}:</span>${text}`, 'msg ' + e.kind, e);
+  const filt = e.filtrado ? `<span class="filt" title="El bot de chat lo esconde en los overlays">🛡️ ${esc(e.filtrado)}</span>` : '';
+  addTo('chat', `${time}${tag}<span class="user"${color}>${esc(e.user)}:</span>${text}${filt}`, 'msg ' + e.kind + (e.bot ? ' bot' : '') + (e.filtrado ? ' filtrado' : ''), e);
 }
 
 ['fTT','fKK','fTW','fYT','fSys','fVib'].forEach(id => $(id).onchange = () => {

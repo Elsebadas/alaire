@@ -12,6 +12,7 @@ function estadoBots() {
   const ped = typeof PED !== 'undefined' ? PED : null; // PED es «let» en pedidos.js: no está en window
   if (m) m.textContent = !ped ? '' : !ped.activo ? '⚪ Apagado' : ped.conectado ? '🟢 Funcionando' : '🔴 Sin reproductor';
   if (l) l.textContent = typeof LEC !== 'undefined' && LEC && LEC.activo ? '🟢 Encendido' : '⚪ Apagado';
+  const c = $('botEstChat'); if (c && window.CB) c.textContent = CB.activo ? '🟢 Encendido' : '⚪ Apagado';
 }
 function cargarBots() { abrirBot(BOT); estadoBots(); }
 document.querySelectorAll('#botsSel button').forEach(b => b.onclick = () => { abrirBot(b.dataset.b); estadoBots(); });

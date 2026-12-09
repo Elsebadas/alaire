@@ -1,7 +1,7 @@
 {
   "name": "alaire",
   "productName": "AlAire",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "actualizaciones": {
     "github": "Elsebadas/alaire"
   },
@@ -60,7 +60,7 @@
       "!.github/**",
       "!PUBLICAR.md",
       "!NOVEDADES.md",
-      "!public/icono-mac.png"
+      "!public/icono-mac.png", "!servidor-kick/**", "!web/**"
     ],
     "asar": true,
     "win": {

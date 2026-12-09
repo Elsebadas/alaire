@@ -181,7 +181,7 @@ const pushState = () => broadcast({ type: 'state', state });
 // guardamos lo último (chat y regalos) para que un panel recién abierto, p. ej. el móvil, no empiece vacío
 const history = [], giftHistory = [];
 const pushEvent = ev => {
-  if (ev.user && ['tiktok', 'kick', 'twitch', 'youtube'].includes(ev.platform) && !ev.test) {
+  if (ev.user && ['tiktok', 'kick', 'twitch', 'youtube'].includes(ev.platform) && !ev.test && !ev.bot) {
     const key = ev.platform + ':' + ev.user;
     if (ev.avatar) avatars.set(key, ev.avatar);
     else if (avatars.get(key)) ev.avatar = avatars.get(key);
@@ -195,12 +195,16 @@ const pushEvent = ev => {
 };
 const pushEventNow = ev => {
   const event = { time: Date.now(), ...ev };
+  try { CHATBOT.filtrar(event); } catch (e) { console.log('[chatbot]', e.message); }
+  if (event.eco) return; // lo que el bot escribió en el chat de Kick/Twitch y vuelve: ya salió como mensaje del bot
   const h = event.kind === 'gift' ? giftHistory : history;
   if (!event.test) { h.push(event); if (h.length > 150) h.shift(); }
   if (event.kind === 'gift' && event.value > 0 && !event.test) { addDonation(event); pushState(); }
+  if (event.bot) return broadcast({ type: 'event', event }); // lo que dice el bot: solo se enseña
   if (!event.regla) try { RECOMPENSAS.aplicar(event); } catch (e) { console.log('[recompensas]', e.message); }
   broadcast({ type: 'event', event });
-  try { LECTOR.evento(event); } catch (e) { console.log('[lector]', e.message); }
+  if (!event.filtrado) try { LECTOR.evento(event); } catch (e) { console.log('[lector]', e.message); }
+  if (!event.test) try { CHATBOT.evento(event); } catch (e) { console.log('[chatbot]', e.message); }
   if (!event.test) try { DINAMICAS.evento(event); } catch (e) { console.log('[dinamicas]', e.message); }
   if (!event.test) try { DIRECTO.evento(event); } catch (e) { console.log('[directo]', e.message); }
   if (!event.test) try { PEDIDOS.evento(event); } catch (e) { console.log('[pedidos]', e.message); }
@@ -247,6 +251,11 @@ if (EDICION === 'mio') require('./estudio')({ app, ROOT: __dirname, DATA_DIR, MO
 app.get('/api/edicion', (req, res) => res.json({ edicion: EDICION }));
 // actualizaciones: «Hay una versión nueva» → Actualizar (versión de clientes, desde GitHub Releases)
 require('./patrocinios')({ app, state, DATA_DIR, esEstePC });
+// bot de chat: comandos, mensajes automáticos y filtro de spam (contesta en los overlays y el Multichat)
+const CHATBOT = require('./chatbot')({ app, DATA_DIR, PORT, config, state, pushEvent: (...a) => pushEvent(...a), esEstePC,
+  twitchClientIdApp: () => (String(leerProyecto().twitchClientId || '').match(/^[a-z0-9]{20,40}$/i) || [''])[0],
+  // la app de Kick de AlAire: su Client ID (público) y el servidor que guarda el secreto (servidor-kick/worker.js)
+  kickAppAlaire: () => { const p = leerProyecto(), id = String(p.kickClientId || '').trim(), sv = urlOk(p.kickServidor).replace(/\/+$/, ''); return /^[\w.-]{8,200}$/.test(id) && sv ? { clientId: id, servidor: sv } : null; } });
 require('./actualizar')({ app, DATA_DIR, EDICION, broadcast: (...a) => broadcast(...a), esEstePC });
 // ---------- «Apoya el proyecto»: el enlace de donaciones (Ko-fi, PayPal…) ----------
 // Lo pone el creador de la app en su versión MÍO (Ajustes); se guarda en proyecto.json y viaja dentro del instalador.
@@ -260,7 +269,7 @@ const limpiarRedes = r => Object.fromEntries(REDES_APP.map(k => {
   const v = String((r || {})[k] || '').trim();
   return [k, k === 'discord' ? urlOk(v) : (v.replace(/^@/, '').match(/^[\w.-]{1,40}$/) || [''])[0]];
 }).filter(([, v]) => v));
-app.get('/api/proyecto', (req, res) => { const p = leerProyecto(); res.json({ donar: urlOk(p.donar), discord: urlOk(p.discord), discordUser: discordUser(p.discordUser), redes: limpiarRedes(p.redes), puedeCambiar: EDICION === 'mio' }); });
+app.get('/api/proyecto', (req, res) => { const p = leerProyecto(); res.json({ donar: urlOk(p.donar), discord: urlOk(p.discord), discordUser: discordUser(p.discordUser), redes: limpiarRedes(p.redes), twitchClientId: String(p.twitchClientId || ''), kickClientId: String(p.kickClientId || ''), kickServidor: String(p.kickServidor || ''), puedeCambiar: EDICION === 'mio' }); });
 app.post('/api/proyecto', (req, res) => {
   if (EDICION !== 'mio' || !esEstePC(req)) return res.status(403).json({ error: 'Solo en tu versión, desde este PC' });
   // solo cambia lo que mandes: «donar» (donaciones) y/o «discord» + «discordUser» (overlays a medida)
@@ -270,6 +279,18 @@ app.post('/api/proyecto', (req, res) => {
     if (u && !n[k]) return res.status(400).json({ error: 'Pega un enlace que empiece por https://' });
   }
   if ('discordUser' in b) n.discordUser = discordUser(b.discordUser);
+  if ('kickClientId' in b) {
+    n.kickClientId = String(b.kickClientId || '').trim();
+    if (n.kickClientId && !/^[\w.-]{8,200}$/.test(n.kickClientId)) return res.status(400).json({ error: 'Ese no parece un Client ID de Kick' });
+  }
+  if ('kickServidor' in b) {
+    const u = String(b.kickServidor || '').trim(); n.kickServidor = urlOk(u).replace(/\/+$/, '');
+    if (u && !n.kickServidor) return res.status(400).json({ error: 'La dirección del servidor empieza por https://' });
+  }
+  if ('twitchClientId' in b) {
+    n.twitchClientId = String(b.twitchClientId || '').trim();
+    if (n.twitchClientId && !/^[a-z0-9]{20,40}$/i.test(n.twitchClientId)) return res.status(400).json({ error: 'El Client ID de Twitch son unas 30 letras y números' });
+  }
   if (b.redes && typeof b.redes === 'object') n.redes = limpiarRedes(b.redes);
   const p = { ...leerProyecto(), ...n };
   fs.writeFileSync(PROYECTO, JSON.stringify(p, null, 2));
