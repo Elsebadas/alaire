@@ -600,6 +600,26 @@
         <div class="set" id="lecCmdRow"><div class="tx"><b>Comando</b><span>Para elegir voz: <code id="lecEj">!tts ardilla hola</code></span></div><input type="text" id="lecCmd" style="width:120px" maxlength="16"></div>
         <div class="set"><div class="tx"><b>Plataformas</b><span>De dónde se leen los mensajes.</span></div>
           <div class="ctl"><label><input type="checkbox" id="lecTT"> TikTok</label> &nbsp; <label><input type="checkbox" id="lecKK"> Kick</label> &nbsp; <label><input type="checkbox" id="lecTW"> Twitch</label> &nbsp; <label><input type="checkbox" id="lecYT"> YouTube</label></div></div>
+      </div>
+
+      <h2>A quién leo</h2>
+      <div class="card">
+        <p class="nota" style="margin-top:0">Para que solo se lea a tu gente y no a quien entra a hacer spam. Tú y tus moderadores se leen siempre, y las donaciones también.</p>
+        <div class="set"><div class="tx"><b><i class="pt" style="--pc:var(--tt)"></i>TikTok</b><span id="lecQuienTxTT"></span></div>
+          <select id="lecQuienTT"><option value="todos">Todos</option><option value="seguidores">Solo seguidores</option><option value="amigos">Solo amigos (os seguís los dos)</option><option value="fans">Club de fans</option><option value="regalo">Solo quien ya te regaló algo</option></select></div>
+        <div class="set" id="lecFansRow"><div class="tx"><b>Nivel mínimo del club de fans</b><span>Se entra al club con el regalo «Quiéreme». Con nivel 2 o 3 se cuela mucho menos spam.</span></div>
+          <div class="ctl"><input type="number" id="lecNivelFans" min="1" max="50" style="width:70px"></div></div>
+        <div class="set"><div class="tx"><b><i class="pt" style="--pc:var(--kick)"></i>Kick</b></div>
+          <select id="lecQuienKK"><option value="todos">Todos</option><option value="subs">Suscriptores, VIP y OG</option><option value="mods">Solo moderadores</option></select></div>
+        <div class="set"><div class="tx"><b><i class="pt" style="--pc:var(--twitch)"></i>Twitch</b></div>
+          <select id="lecQuienTW"><option value="todos">Todos</option><option value="subs">Suscriptores y VIP</option><option value="mods">Solo moderadores</option></select></div>
+        <div class="set"><div class="tx"><b><i class="pt" style="--pc:var(--yt)"></i>YouTube</b></div>
+          <select id="lecQuienYT"><option value="todos">Todos</option><option value="subs">Solo miembros</option><option value="mods">Solo moderadores</option></select></div>
+        <p class="nota"><b>¿Solo seguidores en Kick, Twitch o YouTube?</b> Esas plataformas no dicen en el chat quién te sigue. Activa el <b>modo solo seguidores</b> en los ajustes del chat de cada una (en YouTube, «solo suscriptores»): así quien no te sigue no puede escribir y el lector tampoco lo lee.</p>
+      </div>
+
+      <h2>Más opciones</h2>
+      <div class="card">
         <div class="set"><div class="tx"><b>Donaciones con mensaje</b><span>Las lee siempre, con la voz de las donaciones, aunque no usen el comando.</span></div><input type="checkbox" id="lecDon"></div>
         <div class="set"><div class="tx"><b>Leer también regalos, subs y bits</b><span>«Pablo envió 5 Rosa», con la voz de las donaciones. Si te llueven regalos, mejor apagado.</span></div><input type="checkbox" id="lecRegalos"></div>
         <div class="set"><div class="tx"><b>Decir quién lo escribe</b><span>«Pablo dice: …»</span></div><input type="checkbox" id="lecNombre"></div>
@@ -1299,6 +1319,10 @@ function pintarLector() {
   if (LEC_MALAS.length) { $('lecMalasN').textContent = LEC_MALAS.length; $('lecMalasVer').innerHTML = LEC_MALAS.map(p => `<span>${esc(p.replace('*', '…'))}</span>`).join(''); }
   $('lecDon').checked = LEC.donaciones; $('lecNombre').checked = LEC.leerNombre; $('lecLinks').checked = LEC.saltarEnlaces;
   $('lecVol').value = LEC.volumen; $('lecVolO').textContent = Math.round(LEC.volumen * 100) + '%';
+  const Q = LEC.quien || {};
+  $('lecQuienTT').value = Q.tiktok || 'todos'; $('lecQuienKK').value = Q.kick || 'todos'; $('lecQuienTW').value = Q.twitch || 'todos'; $('lecQuienYT').value = Q.youtube || 'todos';
+  $('lecNivelFans').value = LEC.nivelFans || 1; $('lecFansRow').hidden = Q.tiktok !== 'fans';
+  $('lecQuienTxTT').textContent = { todos: 'Lee a todo el que escriba.', seguidores: 'Solo a quien te sigue.', amigos: 'Solo a quien sigues y te sigue.', fans: `Solo a los de tu club de fans, desde el nivel ${LEC.nivelFans || 1}.`, regalo: 'Solo a quien te ha mandado algún regalo.' }[Q.tiktok || 'todos'];
   $('lecMax').value = LEC.maxLetras; $('lecEspera').value = LEC.espera; $('lecCola').value = LEC.maxCola;
   if (document.activeElement !== $('lecProh')) $('lecProh').value = LEC.prohibidas;
   const opsAlias = LEC.voces.map(v => `<option value="${esc(v.alias)}">${esc(v.nombre)} (${esc(v.alias)})</option>`).join('');
@@ -1344,6 +1368,9 @@ enlazar('lecTT', el => LEC.plataformas.tiktok = el.checked); enlazar('lecKK', el
 enlazar('lecRegalos', el => LEC.leerRegalos = el.checked); enlazar('lecMalas', el => LEC.malasPalabras = el.checked);
 enlazar('lecDon', el => LEC.donaciones = el.checked); enlazar('lecNombre', el => LEC.leerNombre = el.checked); enlazar('lecLinks', el => LEC.saltarEnlaces = el.checked);
 enlazar('lecVol', el => { LEC.volumen = Number(el.value); $('lecVolO').textContent = Math.round(LEC.volumen * 100) + '%'; }, 'input');
+for (const [id, p] of [['lecQuienTT', 'tiktok'], ['lecQuienKK', 'kick'], ['lecQuienTW', 'twitch'], ['lecQuienYT', 'youtube']])
+  enlazar(id, el => { LEC.quien = { ...LEC.quien, [p]: el.value }; pintarLector(); });
+enlazar('lecNivelFans', el => LEC.nivelFans = Math.max(1, Math.min(50, Number(el.value) || 1)));
 enlazar('lecMax', el => LEC.maxLetras = Number(el.value)); enlazar('lecEspera', el => LEC.espera = Number(el.value)); enlazar('lecCola', el => LEC.maxCola = Number(el.value));
 enlazar('lecProh', el => LEC.prohibidas = el.value);
 enlazar('lecVozDef', el => LEC.vozDefecto = el.value); enlazar('lecVozDon', el => LEC.vozDonaciones = el.value);

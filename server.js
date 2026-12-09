@@ -630,12 +630,28 @@ function connectTikTok(user) {
   const av = d => d.user?.avatarThumb?.urlList?.[0] || d.user?.profilePicture?.urlList?.[0] || d.user?.profilePictureUrl || '';
 
   // emojis con imagen que van dentro del mensaje (posición + url)
+  // quién es la persona respecto a este canal (lo usa el Lector de chat para «A quién leo»)
+  const duenoId = () => String(conn.roomInfo?.data?.owner?.id_str || conn.roomInfo?.data?.owner_user_id_str || conn.roomInfo?.data?.owner_user_id || '');
+  function nivelFans(d) {
+    const fc = d.user?.fansClub; if (!fc) return 0;
+    const clubes = [fc.data, ...Object.values(fc.preferData || {})].filter(c => c && Number(c.level) > 0);
+    const dueno = duenoId();
+    // TikTok manda el club que la persona lleva puesto, que puede ser el de otro streamer: solo vale el de este canal
+    const mio = clubes.find(c => dueno && String(c.anchorId || '') === dueno) || clubes.find(c => !c.anchorId || c.anchorId === '0');
+    return mio ? Number(mio.level) || 0 : 0;
+  }
+  const rolTikTok = d => {
+    const i = d.userIdentity || {};
+    return { seguidor: !!(i.isFollowerOfAnchor || i.isMutualFollowingWithAnchor), amigo: !!i.isMutualFollowingWithAnchor, sub: !!i.isSubscriberOfAnchor,
+      regalo: !!i.isGiftGiverOfAnchor, fans: nivelFans(d) };
+  };
   const imgUrl = e => e?.image?.urlList?.[0] || e?.image?.url_list?.[0] || e?.emoteImageUrl || '';
   conn.on(WebcastEvent.CHAT, d => pushEvent({
     platform: 'tiktok', kind: 'chat', user: who(d), avatar: av(d), text: d.content ?? d.comment ?? '',
     // moderador o el propio streamer (lo usan los bots, p. ej. !skip del bot de música)
     mod: !!(d.userIdentity?.isModeratorOfAnchor || d.user?.userAttr?.isAdmin || d.isModerator || String(d.user?.uniqueId || '').toLowerCase() === String(user).replace(/^@/, '').toLowerCase()),
     emotes: (d.emotes || []).map(x => ({ index: x.index, url: imgUrl(x.emote) })).filter(x => x.url),
+    rol: rolTikTok(d),
   }));
   // stickers de suscriptor: llegan como un evento aparte, sin texto
   conn.on(WebcastEvent.EMOTE, d => {
@@ -790,7 +806,9 @@ function handleKickEvent(name, d) {
       if (d.type === 'celebration') // mensaje de resub ("lleva X meses")
         pushEvent({ platform: 'kick', kind: 'gift', user: d.sender?.username || '?', sub: 1, text: `renovó su sub (${d.metadata?.celebration?.total_months || '?'} meses)` });
       return pushEvent({ platform: 'kick', kind: 'chat', user: d.sender?.username || '?', color: d.sender?.identity?.color, text: d.content,
-        mod: (d.sender?.identity?.badges || []).some(b => ['broadcaster', 'moderator'].includes(b.type)) });
+        mod: (d.sender?.identity?.badges || []).some(b => ['broadcaster', 'moderator'].includes(b.type)),
+        rol: { sub: (d.sender?.identity?.badges || []).some(b => ['subscriber', 'founder', 'sub_gifter'].includes(b.type)),
+          vip: (d.sender?.identity?.badges || []).some(b => ['vip', 'og'].includes(b.type)) } });
     case 'SubscriptionEvent':
       state.kick.subs += 1; pushState();
       return pushEvent({ platform: 'kick', kind: 'gift', user: d.username || '?', sub: 1, text: `se suscribió${d.months ? ` (${d.months} meses)` : ''}`, value: subValue() });

@@ -17,6 +17,10 @@ const DEFECTO = {
   modo: 'comando',            // comando: solo «!tts mensaje» · todo: todos los mensajes · donaciones: solo donaciones con mensaje
   comando: '!tts',
   plataformas: { tiktok: true, kick: true, twitch: true, youtube: true },
+  // a quién se lee el chat. TikTok: todos · seguidores · amigos · fans (club de fans desde nivelFans) · regalo (ya te regaló algo)
+  // Kick, Twitch, YouTube: todos · subs (suscriptores o miembros, y VIP) · mods. Los moderadores y el streamer siempre se leen.
+  quien: { tiktok: 'todos', kick: 'todos', twitch: 'todos', youtube: 'todos' },
+  nivelFans: 1,
   donaciones: true,           // lee también las donaciones que traen mensaje (aunque el modo sea «comando»)
   leerRegalos: false,         // y también regalos, subs y bits sin mensaje («Pablo envió 5 Rosa»), con la voz de las donaciones
   leerNombre: true,           // «Pablo dice: …»
@@ -54,7 +58,7 @@ module.exports = function lector({ app, wss, broadcast, DATA_DIR, esPremium, ins
     const voces = (c.voces || DEFECTO.voces).map(v => MOTORES.includes(v.motor) ? v : { ...v, motor: "windows", voz: "Microsoft Sabina Desktop" })
       .map(({ rvc, tono, ...v }) => v);
     const { elevenlabs, local, ...resto } = c;
-    return { ...DEFECTO, ...resto, plataformas: { ...DEFECTO.plataformas, ...c.plataformas }, voces };
+    return { ...DEFECTO, ...resto, plataformas: { ...DEFECTO.plataformas, ...c.plataformas }, quien: { ...DEFECTO.quien, ...c.quien }, voces };
   }
   // avisa a la app (Electron) si hace falta el reproductor escondido de «La voz suena en la app»
   const avisarApp = () => { try { process.parentPort?.postMessage({ tipo: 'vozApp', on: !!(cfg.activo && cfg.donde === 'app') }); } catch {} };
@@ -83,6 +87,21 @@ module.exports = function lector({ app, wss, broadcast, DATA_DIR, esPremium, ins
   const vozPorAlias = a => cfg.voces.find(v => v.alias.toLowerCase() === String(a || '').toLowerCase());
 
   // decide si un evento del chat se lee, y cómo. Devuelve null si no.
+  // «A quién leo»: según quién es la persona en esa plataforma (las donaciones y regalos se leen siempre)
+  const QUIEN = { tiktok: ['todos', 'seguidores', 'amigos', 'fans', 'regalo'], kick: ['todos', 'subs', 'mods'], twitch: ['todos', 'subs', 'mods'], youtube: ['todos', 'subs', 'mods'] };
+  function puedeLeer(ev) {
+    const q = cfg.quien?.[ev.platform] || 'todos';
+    if (q === 'todos' || ev.mod || ev.test) return true;
+    const r = ev.rol || {};
+    switch (q) {
+      case 'seguidores': return !!r.seguidor;
+      case 'amigos': return !!r.amigo;
+      case 'fans': return (Number(r.fans) || 0) >= (Number(cfg.nivelFans) || 1);
+      case 'regalo': return !!r.regalo;
+      case 'subs': return !!(r.sub || r.vip);
+      default: return false; // mods: solo moderadores (ya pasaron arriba)
+    }
+  }
   function aMensaje(ev) {
     if (!cfg.activo || !disponible() || !ev || !ev.user) return null;
     if (!['tiktok', 'kick', 'twitch', 'youtube'].includes(ev.platform)) return null;
@@ -93,6 +112,7 @@ module.exports = function lector({ app, wss, broadcast, DATA_DIR, esPremium, ins
       const t = ev.text.trim();
       const conComando = t.toLowerCase() === cmd || t.toLowerCase().startsWith(cmd + ' ');
       if (cfg.modo === 'donaciones') return null;
+      if (!puedeLeer(ev)) return null;
       if (cfg.modo === 'comando' && !conComando) return null;
       if (cfg.modo === 'todo' && !conComando && t.startsWith('!')) return null; // otros comandos (!play…) no se leen
       texto = conComando ? t.slice(cmd.length).trim() : t;
@@ -261,6 +281,8 @@ module.exports = function lector({ app, wss, broadcast, DATA_DIR, esPremium, ins
     if (b.plataformas) n.plataformas = { tiktok: !!b.plataformas.tiktok, kick: !!b.plataformas.kick, twitch: !!b.plataformas.twitch, youtube: !!b.plataformas.youtube };
     for (const [k, a, z] of [['maxLetras', 20, 400], ['espera', 0, 300], ['maxCola', 1, 30], ['volumen', 0, 1]])
       if (k in b && !isNaN(Number(b[k]))) n[k] = Math.max(a, Math.min(z, Number(b[k])));
+    if (b.quien && typeof b.quien === 'object') { n.quien = { ...cfg.quien }; for (const p in QUIEN) if (QUIEN[p].includes(b.quien[p])) n.quien[p] = b.quien[p]; }
+    if ('nivelFans' in b && !isNaN(Number(b.nivelFans))) n.nivelFans = Math.max(1, Math.min(50, Math.round(Number(b.nivelFans))));
     if (typeof b.prohibidas === 'string') n.prohibidas = b.prohibidas.slice(0, 2000);
     if (Array.isArray(b.voces)) {
       const vistos = new Set();

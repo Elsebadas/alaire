@@ -130,7 +130,8 @@ module.exports = function youtube({ state, pushState, pushEvent, log, subValue, 
     switch (s.type) {
       case 'textMessageEvent':
         return pushEvent({ platform: 'youtube', kind: 'chat', user, avatar, text: s.textMessageDetails?.messageText || s.displayMessage || '',
-          color: a.isChatOwner ? '#ffd600' : a.isChatModerator ? '#5e84f1' : a.isChatSponsor ? '#2ba640' : undefined, mod: !!(a.isChatOwner || a.isChatModerator) });
+          color: a.isChatOwner ? '#ffd600' : a.isChatModerator ? '#5e84f1' : a.isChatSponsor ? '#2ba640' : undefined, mod: !!(a.isChatOwner || a.isChatModerator),
+          rol: { sub: !!a.isChatSponsor } });
       case 'superChatEvent': case 'superStickerEvent': {
         const d = s.superChatDetails || s.superStickerDetails || {};
         const puntos = Math.round(((Number(d.amountMicros) || 0) / 1e6) * (CENT[d.currency] ?? 1));

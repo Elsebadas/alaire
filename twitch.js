@@ -67,7 +67,8 @@ module.exports = function twitch({ state, pushState, pushEvent, log, subValue })
       if (t['custom-reward-id']) return pushEvent({ platform: 'twitch', kind: 'follow', type: 'reward', reward: 'Recompensa del canal', note: m.texto, user, text: `canjeó una recompensa: ${m.texto}` });
       const { text, emotes } = conEmotes(m.texto, t.emotes);
       return pushEvent({ platform: 'twitch', kind: 'chat', user, color: t.color || undefined, text, emotes, avatar: fotos.get(user.toLowerCase()) || '',
-        mod: t.mod === '1' || /(^|,)broadcaster\//.test(t.badges || '') });
+        mod: t.mod === '1' || /(^|,)broadcaster\//.test(t.badges || ''),
+        rol: { sub: t.subscriber === '1' || /(^|,)(subscriber|founder)\//.test(t.badges || ''), vip: t.vip === '1' || /(^|,)vip\//.test(t.badges || '') } });
     }
     if (m.cmd === 'USERNOTICE') {
       const user = nombre(t), id = t['msg-id'], meses = Number(t['msg-param-cumulative-months']) || 0, msg = m.texto ? `: “${m.texto}”` : '';
