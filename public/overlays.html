@@ -101,8 +101,10 @@
   .scene .drag .asa { position: absolute; right: calc(-8px * var(--inv, 1)); bottom: calc(-8px * var(--inv, 1)); width: calc(18px * var(--inv, 1)); height: calc(18px * var(--inv, 1)); border-radius: 50%;
     background: #5b8dff; border: calc(3px * var(--inv, 1)) solid #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, .5); cursor: nwse-resize; z-index: 2; touch-action: none; }
   body.sinmarcos .scene .drag:not(:hover):not(.sel) > .asa { display: none; }
-  .scene .drag span { position: absolute; left: 0; top: 0; white-space: nowrap; background: rgba(10, 12, 16, .72); color: #fff; border-radius: 6px 0 8px 0;
+  /* el nombre va FUERA del marco, como una pestaña encima (o debajo si el overlay está pegado arriba), para no tapar el overlay */
+  .scene .drag span { position: absolute; left: calc(-2px * var(--inv, 1)); bottom: 100%; margin-bottom: calc(2px * var(--inv, 1)); white-space: nowrap; background: rgba(10, 12, 16, .8); color: #fff; border-radius: 6px 6px 0 0; z-index: 7;
     font: 600 calc(11px * var(--inv, 1)) "Segoe UI", sans-serif; padding: calc(2px * var(--inv, 1)) calc(7px * var(--inv, 1)); pointer-events: none; }
+  .scene .drag.arriba span { bottom: auto; top: 100%; left: auto; right: calc(-2px * var(--inv, 1)); margin: calc(2px * var(--inv, 1)) 0 0; border-radius: 0 0 6px 6px; } /* a la derecha: así no choca con el nombre del de abajo */
   .scene .drag:hover span, .scene .drag.sel span { background: #3b6fd6; }
   .scene .drag[data-id="alertas"] { border-style: dashed; border-color: rgba(255, 196, 90, .85); background: rgba(255, 190, 80, .06); }
   .scene .drag[data-id="alertas"] span { background: rgba(160, 105, 20, .9); }
@@ -799,7 +801,7 @@ function render() {
   scene.classList.toggle('vert', fmtV === 'v');
   scene.innerHTML = L.zones.map(z => `<div class="zone" data-x="${z.x}" data-y="${z.y}" style="width:${z.w}px;height:${z.h}px">${z.t}</div>`).join('')
     + OVS.filter(o => visible(fmtV, o.f)).map(o => `<iframe src="${urlFor(o, true)}" class="${AVECES.includes(o.f) ? 'aveces' : ''}" width="${o.w}" height="${o.h}" data-id="${o.f}" data-x="${o.x}" data-y="${o.y}"></iframe>`).join('')
-    + (captura ? '' : OVS.filter(o => visible(fmtV, o.f)).map(o => `<div class="drag${o.f === SEL ? ' sel' : ''}${AVECES.includes(o.f) ? ' aveces' : ''}" data-id="${o.f}" data-x="${o.x}" data-y="${o.y}" style="width:${o.w}px;height:${o.h}px"><span>${corto(o)}${o.ind !== 1 ? ' · ' + Math.round(o.ind * 100) + '%' : ''}${AVECES.includes(o.f) ? '<i> · solo a veces</i>' : ''}${JUNTABLE.includes(o.f) && JUNTO[o.f] ? '<i> · 🌐 los 4</i>' : ''}</span>${o.f === 'alertas' ? '<div class="aqui">🔔 Aquí salen las alertas (solo un momento)</div>' : ''}${o.f === 'camara' ? '<i class="asa" title="Arrastra para cambiar el ancho y el alto"></i>' : ''}</div>`).join(''));
+    + (captura ? '' : OVS.filter(o => visible(fmtV, o.f)).map(o => `<div class="drag${o.f === SEL ? ' sel' : ''}${AVECES.includes(o.f) ? ' aveces' : ''}${o.y < 46 ? ' arriba' : ''}" data-id="${o.f}" data-x="${o.x}" data-y="${o.y}" style="width:${o.w}px;height:${o.h}px"><span>${corto(o)}${o.ind !== 1 ? ' · ' + Math.round(o.ind * 100) + '%' : ''}${AVECES.includes(o.f) ? '<i> · solo a veces</i>' : ''}${JUNTABLE.includes(o.f) && JUNTO[o.f] ? '<i> · 🌐 los 4</i>' : ''}</span>${o.f === 'alertas' ? '<div class="aqui">🔔 Aquí salen las alertas (solo un momento)</div>' : ''}${o.f === 'camara' ? '<i class="asa" title="Arrastra para cambiar el ancho y el alto"></i>' : ''}</div>`).join(''));
   fit();
   scene.querySelectorAll('.drag').forEach(d => d.addEventListener('pointerdown', startDrag));
   // al pasar por encima de uno «a veces», se ve entero
@@ -987,6 +989,7 @@ function startDrag(e) {
     }
     nx = clamp(nx, -o.w + 60, L.W - 60); ny = clamp(ny, -o.h + 60, L.H - 60);
     for (const el of [d, fr]) if (el) { el.dataset.x = nx; el.dataset.y = ny; el.style.left = nx * k + 'px'; el.style.top = ny * k + 'px'; }
+    d.classList.toggle('arriba', ny < 46); // pegado arriba: el nombre pasa debajo
     capa.querySelector('.gl.v').style.display = gx === null ? 'none' : ''; if (gx !== null) capa.querySelector('.gl.v').style.left = gx * k + 'px';
     capa.querySelector('.gl.h').style.display = gy === null ? 'none' : ''; if (gy !== null) capa.querySelector('.gl.h').style.top = gy * k + 'px';
     const xy = capa.querySelector('.xy'); xy.textContent = `x ${nx} · y ${ny}`; xy.style.left = Math.max(4, nx * k) + 'px'; xy.style.top = Math.max(4, ny * k - 24) + 'px';

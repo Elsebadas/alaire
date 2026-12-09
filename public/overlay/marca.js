@@ -74,7 +74,7 @@ const Marca = (() => {
   Marca.fuente(param('fuente', ''), param('fuentet', ''));
   Marca.colores({ c1: param('c1', ''), c2: param('c2', ''), cfondo: param('cfondo', ''), ctexto: param('ctexto', '') });
   // meta y tops sin tarjeta detrás (como el chat); las alertas siempre llevan su tarjeta
-  if (param('tarjetas', '0') !== '1' && !/alertas|chat|musica|redes|lector|encuesta|sorteo|pantalla|cola/.test(location.pathname)) H.classList.add('transparente');
+  if (param('tarjetas', '0') !== '1' && !/alertas|chat|musica|redes|lector|encuesta|sorteo|pantalla|cola|camara/.test(location.pathname)) H.classList.add('transparente');
 })();
 
 const MARK_SVG = {

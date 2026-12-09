@@ -21,6 +21,7 @@ const VARS = { digital: ['--digital', '--digital-2'], neon: ['--n1', '--n2'], po
 const RANURAS = ['logo', 'fondo', 'fondov', 'marco', 'icono'];
 const IMG = /\.(png|jpe?g|gif|webp)$/i;
 const TEXTOS = ['follow', 'sub', 'subs', 'gift', 'raid', 'canje'];
+const CAM_ESTILOS = ['cristal', 'tema', 'minimo', 'doble', 'neon', 'esquinas', 'degradado', 'retro', 'imagen'];
 const MARCA_INI = '/* ===== ESTUDIO: lo escribe AlAire al guardar (no lo cambies a mano: se reescribe) ===== */';
 const MARCA_FIN = '/* ===== FIN ESTUDIO ===== */';
 
@@ -30,6 +31,8 @@ const txt = (v, max) => String(v ?? '').replace(/[<>\\"\n\r]/g, '').slice(0, max
 function limpiarEstudio(e) {
   e = e && typeof e === 'object' ? e : {};
   const t = e.textos && typeof e.textos === 'object' ? e.textos : {};
+  const c = e.camara && typeof e.camara === 'object' ? e.camara : {};
+  const tri = v => v === '1' || v === '0' ? v : ''; // '' = lo que traiga el tema
   return {
     base: NOMBRES_BASE[e.base] || e.base === 'propio' ? e.base : 'clasico',
     c1: hex(e.c1), c2: hex(e.c2), cfondo: hex(e.cfondo), ctexto: hex(e.ctexto),
@@ -38,6 +41,9 @@ function limpiarEstudio(e) {
     fuente: Fuentes.buscar(e.fuente) && !String(e.fuente).startsWith('p:') ? String(e.fuente) : '',
     fuentet: Fuentes.buscar(e.fuentet) && !String(e.fuentet).startsWith('p:') ? String(e.fuentet) : '',
     textos: Object.fromEntries(TEXTOS.map(k => [k, txt(t[k], 40)])),
+    camara: { estilo: CAM_ESTILOS.includes(c.estilo) ? c.estilo : '', c1: hex(c.c1), c2: hex(c.c2),
+      g: c.g === '' || c.g == null ? null : num(c.g, 1, 20, null), r: c.r === 'tarjetas' ? 'tarjetas' : c.r === '' || c.r == null ? null : num(c.r, 0, 60, null),
+      brillo: tri(c.brillo), animar: tri(c.animar), chip: c.chip === 'tarjeta' || c.chip === 'color' ? c.chip : '' },
   };
 }
 // ---- el CSS que sale de los ajustes ----
@@ -53,6 +59,13 @@ function generar(id, e, imgs) {
   if (f) v.push(`--font: ${f.fam}`);
   if (ft || f) v.push(`--font-display: ${(ft || f).fam}`);
   for (const k of TEXTOS) if (e.textos[k]) v.push(`--t-${k}: "${e.textos[k]}"`);
+  // la cámara (la lee camara.html con el estilo «Como mis overlays»)
+  const cam = e.camara;
+  if (cam.estilo || imgs.marco) v.push(`--cam-estilo: ${cam.estilo || 'imagen'}`);
+  if (cam.c1) v.push(`--cam-c1: ${cam.c1}`); if (cam.c2) v.push(`--cam-c2: ${cam.c2}`);
+  if (cam.g != null) v.push(`--cam-g: ${cam.g}`); if (cam.r != null) v.push(`--cam-r: ${cam.r}`);
+  if (cam.brillo) v.push(`--cam-brillo: ${cam.brillo}`); if (cam.animar) v.push(`--cam-animar: ${cam.animar}`);
+  if (cam.chip) v.push(`--cam-chip: ${cam.chip}`);
   if (v.length) L.push(`${s} { ${v.join('; ')}; }`);
   if (e.c1 && e.base === 'clasico') L.push(`${s} .label { color: ${e.c1}; }`);
   if (e.brillo > 0) {
@@ -89,7 +102,11 @@ function reglasDe(css, base, id) {
 module.exports = function estudio({ app, ROOT, DATA_DIR, MODULOS, PAQUETES, broadcast }) {
   const SRC = process.env.SL_ESTUDIO_SRC || path.join(ROOT, 'catalogo-fuente'); // SL_ESTUDIO_SRC: solo para pruebas
   const disponible = () => fs.existsSync(SRC);
-  const carpeta = id => path.join(SRC, id);
+  // 🔒 privados: en la carpeta de datos de AlAire (AppData), fuera del proyecto → nunca salen en GitHub
+  const PRIV = path.join(DATA_DIR, 'estudio-privado'); fs.mkdirSync(PRIV, { recursive: true });
+  const esPrivado = id => ID.test(id || '') && fs.existsSync(path.join(PRIV, id, 'modulo.json'));
+  const carpeta = id => path.join(esPrivado(id) ? PRIV : SRC, id);
+  const existe = id => fs.existsSync(path.join(SRC, id)) || fs.existsSync(path.join(PRIV, id));
   const leerMod = id => { if (!ID.test(id || '')) return null; try { return JSON.parse(fs.readFileSync(path.join(carpeta(id), 'modulo.json'), 'utf8')); } catch { return null; } };
   const leerCss = id => { try { return fs.readFileSync(path.join(carpeta(id), 'tema.css'), 'utf8'); } catch { return ''; } };
   // lo hecho a mano (sin el bloque del Estudio)
@@ -110,8 +127,9 @@ module.exports = function estudio({ app, ROOT, DATA_DIR, MODULOS, PAQUETES, broa
   // ---- lista ----
   app.get('/api/estudio', (req, res) => {
     if (!disponible()) return res.json({ disponible: false, paquetes: [] });
-    const paquetes = fs.readdirSync(SRC).filter(id => ID.test(id)).map(leerMod).filter(m => m && m.tipo === 'tema')
-      .map(m => ({ id: m.id, nombre: m.nombre, version: m.version, editable: editable(m), fondo: m.fondo || '', descripcion: m.descripcion || '' }))
+    const ids = [...new Set([...fs.readdirSync(SRC), ...fs.readdirSync(PRIV)])].filter(id => ID.test(id));
+    const paquetes = ids.map(leerMod).filter(m => m && m.tipo === 'tema')
+      .map(m => ({ id: m.id, nombre: m.nombre, version: m.version, editable: editable(m), privado: esPrivado(m.id), fondo: m.fondo || '', descripcion: m.descripcion || '' }))
       .sort((a, b) => (b.editable - a.editable) || a.nombre.localeCompare(b.nombre));
     res.json({ disponible: true, paquetes, bases: NOMBRES_BASE, textos: TEXTOS });
   });
@@ -120,7 +138,7 @@ module.exports = function estudio({ app, ROOT, DATA_DIR, MODULOS, PAQUETES, broa
     const m = leerMod(req.params.id); if (!m || m.tipo !== 'tema') return no(res, 'Ese tema no existe', 404);
     const e = limpiarEstudio(m.estudio || { base: FIJOS.includes(m.id) ? m.id : 'propio' });
     BORR.delete(m.id);
-    res.json({ modulo: { id: m.id, nombre: m.nombre, version: m.version, descripcion: m.descripcion || '', fondo: m.fondo || '' }, estudio: e, editable: editable(m),
+    res.json({ privado: esPrivado(m.id), modulo: { id: m.id, nombre: m.nombre, version: m.version, descripcion: m.descripcion || '', fondo: m.fondo || '' }, estudio: e, editable: editable(m),
       imagenes: imagenes(m.id), vista: fs.existsSync(path.join(carpeta(m.id), 'vista.png')), aMano: !!aMano(leerCss(m.id)), historial: historial()[m.id] || [] });
   });
   // ---- borrador para la vista previa en vivo ----
@@ -137,7 +155,7 @@ module.exports = function estudio({ app, ROOT, DATA_DIR, MODULOS, PAQUETES, broa
     res.sendFile(path.join(carpeta(id), f), e => e && !res.headersSent && res.status(404).end());
   });
   // ---- guardar: modulo.json + tema.css, versión nueva e instalarlo aquí ----
-  const QUE = { c1: 'color principal', c2: 'segundo color', cfondo: 'fondo', ctexto: 'texto', esquinas: 'esquinas', brillo: 'brillo', fuente: 'letra', fuentet: 'letra de títulos', textos: 'textos' };
+  const QUE = { c1: 'color principal', c2: 'segundo color', cfondo: 'fondo', ctexto: 'texto', esquinas: 'esquinas', brillo: 'brillo', fuente: 'letra', fuentet: 'letra de títulos', textos: 'textos', camara: 'cámara' };
   function instalarAqui(id) {
     const zip = new AdmZip(); zip.addLocalFolder(carpeta(id), '', f => f !== 'vista.png');
     try { MODULOS.instalarZip(zip.toBuffer()); } catch (e) { console.log('[estudio] no se pudo instalar ' + id + ': ' + e.message); }
@@ -185,12 +203,12 @@ module.exports = function estudio({ app, ROOT, DATA_DIR, MODULOS, PAQUETES, broa
   app.post('/api/estudio-nuevo', solo, (req, res) => {
     const nombre = txt(req.body?.nombre, 40); if (!nombre) return no(res, 'Ponle un nombre');
     const desde = req.body?.desde ? leerMod(req.body.desde) : null;
-    let id = slug(nombre); if (fs.existsSync(carpeta(id))) id = id.slice(0, 34) + '-' + crypto.randomBytes(2).toString('hex');
-    fs.mkdirSync(carpeta(id), { recursive: true });
+    let id = slug(nombre); while (existe(id)) id = id.slice(0, 34) + '-' + crypto.randomBytes(2).toString('hex');
+    const dir = path.join(req.body?.privado ? PRIV : SRC, id); fs.mkdirSync(dir, { recursive: true });
     let e, mano = '';
     if (desde && editable(desde)) { // copia de uno tuyo: sus archivos y sus ajustes
-      for (const f of fs.readdirSync(carpeta(desde.id))) if (f !== 'modulo.json' && f !== 'vista.png') fs.copyFileSync(path.join(carpeta(desde.id), f), path.join(carpeta(id), f));
-      mano = aMano(leerCss(id)).split('d-' + desde.id).join('d-' + id);
+      for (const f of fs.readdirSync(carpeta(desde.id))) if (f !== 'modulo.json' && f !== 'vista.png') fs.copyFileSync(path.join(carpeta(desde.id), f), path.join(dir, f));
+      mano = aMano(leerCss(desde.id)).split('d-' + desde.id).join('d-' + id);
       e = limpiarEstudio(desde.estudio || { base: 'propio' });
     } else { // desde un tema de serie: se copian sus reglas y se cambia el nombre
       const base = desde && FIJOS.includes(desde.id) ? desde.id : NOMBRES_BASE[req.body?.base] ? req.body.base : 'clasico';
@@ -201,14 +219,25 @@ module.exports = function estudio({ app, ROOT, DATA_DIR, MODULOS, PAQUETES, broa
       } else mano = `/* Tema ${nombre} · hecho en el Estudio */`;
       e = limpiarEstudio({ base });
     }
-    fs.writeFileSync(path.join(carpeta(id), 'tema.css'), mano + '\n');
+    fs.writeFileSync(path.join(dir, 'tema.css'), mano + '\n');
     const m = { id, nombre, tipo: 'tema', version: '1.0.0', autor: 'AlAire', premium: false, descripcion: txt(req.body?.descripcion, 160) || `Tema ${nombre}.`, fondo: 'linear-gradient(135deg,#1e1b4b,#7c3aed)', estudio: e };
-    fs.writeFileSync(path.join(carpeta(id), 'modulo.json'), JSON.stringify(m, null, 1) + '\n');
-    fs.writeFileSync(path.join(carpeta(id), 'tema.css'), cssCompleto(id, e));
+    fs.writeFileSync(path.join(dir, 'modulo.json'), JSON.stringify(m, null, 1) + '\n');
+    fs.writeFileSync(path.join(dir, 'tema.css'), cssCompleto(id, e));
     subidas.add(id);
     apuntar(id, desde ? `Creado a partir de «${desde.nombre}»` : 'Creado');
     instalarAqui(id); broadcast({ type: 'modulos' });
     res.json({ ok: true, id });
+  });
+  // ---- pasar un tema a privado (fuera del proyecto) o a público (catalogo-fuente → Módulos de todos al subirlo) ----
+  app.post('/api/estudio/:id/privado', solo, (req, res) => {
+    const id = req.params.id, m = leerMod(id);
+    if (!editable(m)) return no(res, 'Ese tema no se puede mover');
+    const quiere = !!req.body?.privado; if (quiere === esPrivado(id)) return res.json({ ok: true, privado: quiere });
+    const de = carpeta(id), a = path.join(quiere ? PRIV : SRC, id);
+    if (fs.existsSync(a)) return no(res, 'Ya hay una carpeta con ese nombre en el otro sitio');
+    fs.cpSync(de, a, { recursive: true }); fs.rmSync(de, { recursive: true, force: true }); // mover (copia y quita la de antes)
+    apuntar(id, quiere ? '🔒 Pasado a privado' : '🌐 Pasado a público (catálogo)');
+    res.json({ ok: true, privado: quiere, historial: historial()[id] || [] });
   });
   // ---- exportar para un cliente: un paquete (página Paquetes) con este tema, ya en .zip ----
   app.post('/api/estudio/:id/exportar', solo, (req, res) => {

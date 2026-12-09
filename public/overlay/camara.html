@@ -21,7 +21,10 @@
   .e-neon .marco { border: max(2px, calc(var(--g) * .5)) solid #fff; box-shadow: 0 0 calc(var(--g) * 1.2) var(--c1), 0 0 calc(var(--g) * 3) var(--c1), inset 0 0 calc(var(--g) * 1.5) var(--c1); }
   .e-neon.animar .marco { animation: parpadeo 5s infinite; }
   @keyframes parpadeo { 0%, 92%, 96%, 100% { opacity: 1; } 94% { opacity: .55; } 95% { opacity: .9; } }
-  .e-cristal .marco { border: var(--g) solid rgba(255,255,255,.28); box-shadow: inset 0 0 0 1px rgba(255,255,255,.55), 0 0 0 1px rgba(255,255,255,.4), 0 10px 30px rgba(0,0,0,.35); }
+  .e-cristal .marco { border: var(--g) solid color-mix(in srgb, var(--c1) 30%, transparent);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.75), inset 0 0 0 1px rgba(255,255,255,.35), 0 0 0 1px rgba(255,255,255,.5), 0 -1px 0 rgba(255,255,255,.6), 0 8px 22px rgba(0,30,25,.28); }
+  .e-cristal.brillo .marco { filter: drop-shadow(0 0 calc(var(--g) * 1.6 + 4px) color-mix(in srgb, var(--c2) 45%, transparent)) !important; }
+  .e-imagen .marco { border: 0; box-shadow: none; } /* el tema pone su imagen de marco */
   .e-retro .marco { border: var(--g) solid var(--c1); box-shadow: calc(var(--g) * .9) calc(var(--g) * .9) 0 var(--c2), calc(var(--g) * 1.8) calc(var(--g) * 1.8) 0 rgba(0,0,0,.55); border-radius: 0 !important; }
   /* degradado que gira por el borde */
   .e-degradado .marco::before, .halo::before { content: ''; position: absolute; inset: calc(var(--g) * -1); border-radius: inherit; padding: var(--g);
@@ -55,6 +58,8 @@
   .e-neon .chip { background: rgba(8,6,20,.85); color: #fff; box-shadow: 0 0 0 2px var(--c1), 0 0 14px var(--c1); }
   .e-degradado .chip { background: linear-gradient(90deg, var(--c1), var(--c2)); }
   .e-retro .chip { border-radius: 0; box-shadow: 4px 4px 0 var(--c2); }
+  /* el nombre como las tarjetas del tema (lo elige el tema: --cam-chip: tarjeta) */
+  .chip.tarjeta { position: absolute !important; margin: calc(var(--g) * 1.6); background: rgb(var(--bg) / var(--op)); color: var(--ink); box-shadow: var(--shadow, 0 6px 18px rgba(0,0,0,.35)); border-radius: var(--radius); font-family: var(--font-display); backdrop-filter: none; }
   .p-abajo-izq { left: 0; bottom: 0; } .p-abajo-der { right: 0; bottom: 0; } .p-arriba-izq { left: 0; top: 0; } .p-arriba-der { right: 0; top: 0; }
   .p-abajo { left: 50%; bottom: 0; transform: translateX(-50%); } .p-arriba { left: 50%; top: 0; transform: translateX(-50%); }
   .circulo .p-abajo-izq, .circulo .p-abajo-der { left: 50%; right: auto; transform: translateX(-50%); }
@@ -77,19 +82,37 @@
 const B = document.body, M = document.getElementById('marco');
 // colores de cada diseño (si no eliges los tuyos)
 const DIS = { clasico: ['#7c5cff', '#22d3ee'], digital: ['#98ffde', '#d5903f'], neon: ['#22e4ff', '#ff2bd6'], pop: ['#7b2ff7', '#ff4fa3'], tactico: ['#ff4655', '#ece8e1'], heroe: ['#ff9c1a', '#3aa0ff'], noir: ['#d4a64a', '#efe4cc'] };
+// «tema» (🎨 Como mis overlays): el marco que trae el tema (--cam-estilo, --cam-c1, --cam-c2, --cam-g, --cam-r, --cam-brillo, --cam-animar, --cam-chip).
+// Lo que elijas tú en Overlays (grosor, esquinas, tus colores…) manda sobre lo del tema.
 const [d1, d2] = DIS[param('diseno', 'clasico')] || DIS.clasico;
 const hex = (k, d) => { const v = param(k, ''); return /^[0-9a-f]{6}$/i.test(v) ? '#' + v : d; };
-const acento = hex('acento', ''), c1 = hex('color', acento || d1), c2 = hex('color2', acento ? '#ffffff' : d2);
+const ESTILO = param('estilo', 'degradado'), DEL_TEMA = ESTILO === 'tema';
+const hay = k => new URLSearchParams(location.search).has(k);
 const st = document.documentElement.style;
-st.setProperty('--c1', c1); st.setProperty('--c2', c2);
-st.setProperty('--g', Math.max(1, Math.min(30, numParam('grosor', 6))) + 'px');
-st.setProperty('--r', Math.max(0, Math.min(80, numParam('redondeo', 18))) + 'px');
 // texto oscuro o claro sobre el color del nombre, según lo claro que sea
-const luz = h => { const n = parseInt(h.slice(1), 16); return ((n >> 16) * .3 + ((n >> 8) & 255) * .59 + (n & 255) * .11) / 255; };
-st.setProperty('--tinta', luz(c1) > .6 ? '#0d0e12' : '#ffffff');
-B.className = ['e-' + param('estilo', 'degradado'), param('forma', 'horizontal') === 'circulo' ? 'circulo' : '', param('animar', '1') !== '0' ? 'animar' : '', param('brillo', '1') === '1' ? 'brillo' : ''].join(' ');
+const luz = h => { if (!/^#[0-9a-f]{6}$/i.test(h)) return 0; const n = parseInt(h.slice(1), 16); return ((n >> 16) * .3 + ((n >> 8) & 255) * .59 + (n & 255) * .11) / 255; };
 const nombre = param('nombre', '').slice(0, 40), donde = param('donde', 'abajo-izq');
 if (nombre && donde !== 'ninguno') M.insertAdjacentHTML('beforeend', `<div class="chip p-${esc(donde)}">${esc(nombre)}</div>`);
+function aplicar() {
+  const cs = getComputedStyle(document.documentElement), v = k => DEL_TEMA ? cs.getPropertyValue('--cam-' + k).trim().replace(/^["']|["']$/g, '') : '';
+  const T = { estilo: v('estilo'), c1: v('c1'), c2: v('c2'), g: v('g'), r: v('r'), brillo: v('brillo'), animar: v('animar'), chip: v('chip') };
+  const delTema = DEL_TEMA && !!T.estilo; // el tema trae su marco
+  const acento = hex('acento', ''), c1 = hex('color', acento || (delTema && T.c1) || d1), c2 = hex('color2', acento ? '#ffffff' : (delTema && T.c2) || d2);
+  st.setProperty('--c1', c1); st.setProperty('--c2', c2); st.setProperty('--tinta', luz(c1) > .6 ? '#0d0e12' : '#ffffff');
+  st.setProperty('--g', Math.max(1, Math.min(30, hay('grosor') || !delTema || !T.g ? numParam('grosor', 6) : +T.g)) + 'px');
+  const r = hay('redondeo') || !delTema || !T.r ? Math.max(0, Math.min(80, numParam('redondeo', 18))) + 'px' : T.r === 'tarjetas' ? 'var(--radius)' : Math.max(0, Math.min(80, +T.r || 0)) + 'px';
+  st.setProperty('--r', r);
+  const estilo = DEL_TEMA ? (delTema ? T.estilo : 'tema') : ESTILO;
+  const si = (k, t) => hay(k) || !delTema || !t ? param(k, '1') !== '0' : t !== '0';
+  B.className = ['e-' + estilo, param('forma', 'horizontal') === 'circulo' ? 'circulo' : '', si('animar', T.animar) ? 'animar' : '', si('brillo', T.brillo) ? 'brillo' : ''].join(' ');
+  const chip = M.querySelector('.chip'); if (chip) chip.classList.toggle('tarjeta', delTema && T.chip === 'tarjeta');
+  if (chip) chip.classList.toggle('surface', delTema && T.chip === 'tarjeta');
+}
+aplicar();
+// los temas del catálogo cargan su CSS aparte: se vuelve a mirar cuando llega (y en el Estudio, cuando cambias algo)
+document.querySelectorAll('link[rel=stylesheet]').forEach(l => l.addEventListener('load', aplicar));
+[150, 600, 1500, 3000].forEach(t => setTimeout(aplicar, t));
+addEventListener('message', ev => { if (ev.data === 'estudio-recargar') [200, 600].forEach(t => setTimeout(aplicar, t)); });
 if (param('envivo', '0') === '1') M.insertAdjacentHTML('beforeend', '<div class="vivo">EN VIVO</div>');
 // destello con cada donación, sub o follow
 if (param('reaccion', '1') === '1' && param('demo', '0') !== '1') conectar({ onEvent: () => { M.classList.remove('flash'); void M.offsetWidth; M.classList.add('flash'); } });

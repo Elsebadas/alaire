@@ -3,16 +3,18 @@
 // Guardar lo instala en esta app; para que salga en Módulos de todos, se suben los cambios con GitHub Desktop.
 // Usa lo del script principal: $, esc, api, toast, ir. El servidor está en estudio.js.
 (function () {
-  let LISTA = [], BASES = {}, ID = null, M = null, E = null, ED = false, IMGS = {}, VISTA = false, HIST = [], SUCIO = false, FMT = 'h', MODO = 'ov', TAB = 'col';
+  let PRIV = false, LISTA = [], BASES = {}, ID = null, M = null, E = null, ED = false, IMGS = {}, VISTA = false, HIST = [], SUCIO = false, FMT = 'h', MODO = 'ov', TAB = 'col';
   const TXT = { follow: 'Nuevo seguidor', sub: 'Suscripción', subs: 'Subs regaladas', gift: 'Regalo', raid: 'Raid / Host', canje: 'Canje' };
   const RAN = { logo: ['Logo', 'Sale en las pantallas de inicio, pausa y fin · PNG'], fondo: ['Fondo de pantallas', 'Inicio, pausa y fin · 1920×1080'], fondov: ['Fondo vertical', 'Las pantallas en TikTok · 1080×1920'],
     marco: ['Marco de cámara', 'PNG con el centro transparente'], icono: ['Icono de alertas', 'Sustituye el dibujito de las alertas · PNG o GIF'] };
   const PALETAS = [['#d4a74a', '#f3e2b5', '#151210', '#f3e2b5'], ['#ff4fa3', '#8b6cff', '#1a0f1f', '#ffe3f1'], ['#25f4ee', '#fe2c55', '#0b1418', '#e6fffe'], ['#53fc18', '#b6ff8f', '#0b0d0a', '#eaffdf'],
     ['#9146ff', '#ff8af0', '#120c1f', '#efe6ff'], ['#ff6b35', '#ffd166', '#1c0f08', '#ffe8dc'], ['#4cc9f0', '#4361ee', '#0b1220', '#e8f4ff'], ['#ffffff', '#9aa0b4', '#0d0e11', '#f3f4f6']];
+  const CAM = 'estilo=tema&nombre=%40tu_canal&envivo=1&donde=abajo-izq';
+  const CAM_EST = [['', 'El que traiga el tema'], ['cristal', '🧊 Cristal'], ['tema', '▭ Línea de color'], ['minimo', '▫ Mínimo (línea blanca fina)'], ['doble', '═ Doble línea'], ['neon', '💡 Neón'], ['esquinas', '⌜⌟ Solo esquinas'], ['degradado', '🌈 Degradado que gira'], ['retro', '👾 Retro'], ['imagen', '🖼️ Mi imagen de marco']];
   // dónde va cada overlay en la vista previa (lienzo 1920×1080 o 1080×1920)
   const ESC = {
-    h: [['meta', 24, 24, 420, 150], ['alertas', 660, 24, 600, 240, 'vista=1'], ['top', 24, 190, 420, 300, 'n=3&ultimo=0'], ['camara', 1476, 24, 420, 250], ['chat', 1476, 560, 420, 470, 'max=6'], ['musica', 24, 900, 520, 150], ['redes', 760, 985, 400, 80]],
-    v: [['meta', 20, 240, 500, 170], ['top', 560, 240, 500, 250, 'n=3&ultimo=0'], ['alertas', 190, 520, 700, 280, 'vista=1'], ['camara', 240, 830, 600, 340], ['chat', 20, 1210, 620, 300, 'max=4'], ['musica', 20, 1540, 640, 160], ['redes', 680, 1580, 380, 84]],
+    h: [['meta', 24, 24, 420, 150], ['top', 24, 190, 420, 300, 'n=3&ultimo=0'], ['camara', 1396, 4, 520, 340, CAM + '&forma=horizontal'], ['alertas', 660, 24, 600, 240, 'vista=1'], ['chat', 1476, 560, 420, 470, 'max=6'], ['musica', 24, 900, 520, 150], ['redes', 760, 985, 400, 80]],
+    v: [['camara', 90, 150, 900, 1420, CAM + '&forma=vertical'], ['meta', 20, 240, 500, 170], ['top', 560, 240, 500, 250, 'n=3&ultimo=0'], ['alertas', 190, 560, 700, 280, 'vista=1'], ['chat', 20, 1250, 620, 280, 'max=4'], ['musica', 20, 1560, 640, 160], ['redes', 680, 1600, 380, 84]],
   };
 
   fetch('/api/edicion').then(r => r.json()).then(d => d.edicion === 'mio' && fetch('/api/estudio')).then(r => r && r.json()).then(d => { if (d && d.disponible) montar(); }).catch(() => {});
@@ -26,11 +28,11 @@
     document.getElementById('nav').appendChild(b);
     const s = document.createElement('section'); s.className = 'page es'; s.id = 'p-estudio';
     s.innerHTML = `<header class="es-cab"><div class="tx"><h1>🛠 Estudio de paquetes</h1><p>Crea y edita los estilos sin tocar código</p></div>
-        <div class="es-paq"><span class="dot" id="esDot"></span><select id="esSel"></select></div>
+        <div class="es-paq"><span class="dot" id="esDot"></span><select id="esSel"></select><span class="es-vis" id="esVis"></span></div>
         <button class="btn" id="esNuevo">＋ Nuevo</button><button class="btn" id="esDup">⧉ Duplicar</button>
         <span class="es-sucio" id="esSucio"></span><button class="btn pri" id="esGuardar">💾 Guardar</button></header>
       <div class="es-cuerpo"><aside class="es-aj">
-          <div class="es-tabs" id="esTabs">${[['col', '🎨', 'Colores'], ['let', '🔤', 'Letra'], ['img', '🖼️', 'Imágenes'], ['tex', '✍️', 'Textos'], ['dat', 'ℹ️', 'Datos']].map(([k, i, n]) => `<button data-t="${k}"><span>${i}</span>${n}</button>`).join('')}</div>
+          <div class="es-tabs" id="esTabs">${[['col', '🎨', 'Colores'], ['let', '🔤', 'Letra'], ['cam', '📷', 'Cámara'], ['img', '🖼️', 'Imágenes'], ['tex', '✍️', 'Textos'], ['dat', 'ℹ️', 'Datos']].map(([k, i, n]) => `<button data-t="${k}"><span>${i}</span>${n}</button>`).join('')}</div>
           <div id="esFijo" class="es-fijo" hidden>🔒 Este tema viene con la app. Pulsa <b>⧉ Duplicar</b> para hacer tu versión y cambiarla.</div>
           <div id="esPanel"></div></aside>
         <section class="es-vista">
@@ -47,7 +49,7 @@
     $('esSel').onchange = () => abrir($('esSel').value);
     $('esNuevo').onclick = () => nuevo(false); $('esDup').onclick = () => nuevo(true);
     $('esGuardar').onclick = guardar; $('esExp').onclick = exportar;
-    $('esTabs').onclick = e => { const b = e.target.closest('button'); if (b) { TAB = b.dataset.t; panel(); } };
+    $('esTabs').onclick = e => { const b = e.target.closest('button'); if (b) { TAB = b.dataset.t; panel(); if (TAB === 'cam') camVista(); } };
     seg('esFmt', v => { FMT = v; escena(); }); seg('esModo', v => { MODO = v; escena(); }); seg('esFondo', v => $('esLienzo').classList.toggle('claro', v === 'cla'));
     $('esProbar').onclick = probarAlerta; $('esRep').onclick = escena;
     addEventListener('resize', ajustar);
@@ -60,9 +62,9 @@
   }
   async function cargar() {
     const d = await (await fetch('/api/estudio')).json(); LISTA = d.paquetes; BASES = d.bases;
-    const mios = LISTA.filter(x => x.editable), serie = LISTA.filter(x => !x.editable);
-    $('esSel').innerHTML = `<optgroup label="Tus temas">${mios.map(x => `<option value="${x.id}">${esc(x.nombre)}</option>`).join('')}</optgroup>`
-      + `<optgroup label="De serie (duplica para editar)">${serie.map(x => `<option value="${x.id}">${esc(x.nombre)} 🔒</option>`).join('')}</optgroup>`;
+    const priv = LISTA.filter(x => x.editable && x.privado), mios = LISTA.filter(x => x.editable && !x.privado), serie = LISTA.filter(x => !x.editable);
+    const grupo = (n, l, extra = '') => l.length ? `<optgroup label="${n}">${l.map(x => `<option value="${x.id}">${esc(x.nombre)}${extra}</option>`).join('')}</optgroup>` : '';
+    $('esSel').innerHTML = grupo('🔒 Privados (solo tú y tus clientes)', priv) + grupo('🌐 Públicos (Módulos de todos)', mios) + grupo('De serie (duplica para editar)', serie, ' · de serie');
     const g = localStorage.getItem('esAbierto');
     if (!ID) abrir(LISTA.some(x => x.id === g) ? g : (mios[0] || LISTA[0])?.id); else $('esSel').value = ID;
   }
@@ -70,7 +72,8 @@
     if (!id) return;
     if (SUCIO && id !== ID && !confirm('Tienes cambios sin guardar en este tema. ¿Salir sin guardarlos?')) { $('esSel').value = ID; return; }
     const r = await (await fetch('/api/estudio/' + id)).json(); if (r.error) return toast('⚠ ' + r.error);
-    ID = id; M = r.modulo; E = r.estudio; ED = r.editable; IMGS = r.imagenes; VISTA = r.vista; HIST = r.historial;
+    ID = id; M = r.modulo; E = r.estudio; ED = r.editable; IMGS = r.imagenes; VISTA = r.vista; HIST = r.historial; PRIV = r.privado;
+    vis();
     localStorage.setItem('esAbierto', id); $('esSel').value = id; sucio(false);
     $('esFijo').hidden = ED; $('esGuardar').disabled = !ED; $('esExp').disabled = !ED;
     $('esDot').style.background = M.fondo || '#444';
@@ -97,6 +100,19 @@
         <div class="f col"><span>Letra de los títulos</span><select id="esF2"${dis}><option value="">La misma que el texto</option>${opts(E.fuentet)}</select></div>
         <div class="es-mues grande" style="font-family:${fam(E.fuentet || E.fuente)}">NUEVO SEGUIDOR · NicoPlays</div></div>`;
     }
+    if (TAB === 'cam') {
+      const C = E.camara, tri = (k, n) => `<div class="f"><span>${n}</span><select data-cam="${k}"${dis}>${[['', 'Lo del tema'], ['1', 'Sí'], ['0', 'No']].map(([v, t]) => `<option value="${v}"${C[k] === v ? ' selected' : ''}>${t}</option>`).join('')}</select></div>`;
+      const cc = (k, n) => `<div class="f"><span>${n}<small>${C[k] ? C[k] : 'Los colores del tema'}</small></span><span class="es-col"><input type="color" data-camc="${k}" value="${C[k] || E[k] || '#ffffff'}"${C[k] ? '' : ' class="vacio"'}${dis}><button class="mini" data-camq="${k}" title="Usar los del tema"${dis}>↺</button></span></div>`;
+      P.innerHTML = `<div class="es-caja"><h3>Marco de la cámara</h3><p class="es-nota">Es el marco que sale cuando eligen «🎨 Como mis overlays» en la cámara. Míralo en horizontal y en vertical (TikTok).</p>
+        <div class="f col"><span>Estilo</span><select data-cam="estilo"${dis}>${CAM_EST.map(([v, t]) => `<option value="${v}"${C.estilo === v ? ' selected' : ''}>${t}</option>`).join('')}</select></div>
+        ${cc('c1', 'Color del borde')}${cc('c2', 'Segundo color')}
+        <div class="f"><span>Grosor<small>${C.g == null ? 'El del tema' : C.g + ' px'}</small></span><span class="es-col"><input type="range" id="esCamG" min="1" max="20" value="${C.g ?? 6}"${dis}><button class="mini" data-camq="g" title="El del tema"${dis}>↺</button></span></div>
+        <div class="f"><span>Esquinas<small>${C.r == null ? 'Las del tema' : C.r === 'tarjetas' ? 'Igual que las tarjetas' : C.r + ' px'}</small></span><span class="es-col"><input type="range" id="esCamR" min="0" max="60" value="${typeof C.r === 'number' ? C.r : 18}"${dis}><button class="mini" id="esCamRT" title="Igual que las tarjetas"${dis}>▢</button><button class="mini" data-camq="r" title="Las del tema"${dis}>↺</button></span></div>
+        ${tri('brillo', 'Resplandor')}${tri('animar', 'Animación')}
+        <div class="f"><span>Cartel del nombre</span><select data-cam="chip"${dis}>${[['', 'Lo del tema'], ['tarjeta', 'Como las tarjetas'], ['color', 'Del color del marco']].map(([v, t]) => `<option value="${v}"${C.chip === v ? ' selected' : ''}>${t}</option>`).join('')}</select></div></div>
+      <div class="es-caja"><h3>Imagen de marco (opcional)</h3><p class="es-nota">Un PNG con el centro transparente se pone encima. Elige «🖼️ Mi imagen de marco» arriba para que salga solo la imagen.</p>
+        <div class="es-imgs">${['marco'].map(k => { const [n, d] = RAN[k]; return `<label class="es-img${IMGS[k] ? ' hay' : ''}" data-r="${k}"><span class="mini" style="${IMGS[k] ? `background-image:url('/overlay/estudio-vista/${ID}/${IMGS[k]}?t=${Date.now()}')` : ''}">${IMGS[k] ? '' : '＋'}</span><b>${n}</b><small>${d}</small><input type="file" accept="image/png,image/gif,image/webp" hidden${dis}>${IMGS[k] && ED ? `<button class="mini-x" data-x="${k}" title="Quitar">✕</button>` : ''}</label>`; }).join('')}</div></div>`;
+    }
     if (TAB === 'img') P.innerHTML = `<div class="es-caja"><h3>Imágenes · arrastra o toca para cambiar</h3><div class="es-imgs">${Object.entries(RAN).map(([k, [n, d]]) => `
         <label class="es-img${IMGS[k] ? ' hay' : ''}" data-r="${k}"><span class="mini" style="${IMGS[k] ? `background-image:url('/overlay/estudio-vista/${ID}/${IMGS[k]}?t=${Date.now()}')` : ''}">${IMGS[k] ? '' : '＋'}</span><b>${n}</b><small>${d}</small>
           <input type="file" accept="image/png,image/jpeg,image/gif,image/webp" hidden${dis}>${IMGS[k] && ED ? `<button class="mini-x" data-x="${k}" title="Quitar">✕</button>` : ''}</label>`).join('')}</div></div>`;
@@ -106,6 +122,8 @@
         <div class="f"><span>Nombre</span><input type="text" id="esNom" maxlength="40" value="${esc(M.nombre)}"${dis}></div>
         <div class="f"><span>Versión<small>Sube sola al guardar</small></span><input type="text" id="esVer" maxlength="14" value="${esc(M.version)}" style="max-width:90px"${dis}></div>
         <div class="f col"><span>Descripción<small>La que se ve en Módulos</small></span><input type="text" id="esDesc" maxlength="160" value="${esc(M.descripcion)}"${dis}></div>
+        <div class="f col"><span>Quién lo puede ver</span><div class="seg es-visseg"><button data-pv="1" class="${PRIV ? 'on' : ''}"${dis}>🔒 Privado</button><button data-pv="0" class="${PRIV ? '' : 'on'}"${dis}>🌐 Público</button></div>
+          <small class="es-nota" style="margin:6px 0 0">${PRIV ? 'Se guarda en tu carpeta de AlAire, fuera del proyecto: no sale en GitHub ni en Módulos. Para clientes o pruebas.' : 'Está en catalogo-fuente: al subirlo con GitHub Desktop sale en Módulos para todos y se ve en GitHub.'}</small></div>
         <div class="f"><span>Basado en</span><b>${E.base === 'propio' ? 'Su propio CSS' : BASES[E.base] || E.base}</b></div></div>
       <div class="es-caja"><h3>Imagen de la tienda</h3><p class="es-nota">La tarjeta que se ve en Módulos. PNG, mejor 1280×720 (puedes hacer una captura de la vista previa).</p>
         <label class="es-img ancha${VISTA ? ' hay' : ''}" data-r="vista"><span class="mini" style="${VISTA ? `background-image:url('/api/estudio/${ID}/vista.png?t=${Date.now()}')` : ''}">${VISTA ? '' : '＋'}</span><b>Vista previa</b><small>PNG</small><input type="file" accept="image/png" hidden${dis}></label></div>`;
@@ -119,7 +137,18 @@
     if ($('esEsq')) { $('esEsq').oninput = e => { E.esquinas = +e.target.value; e.target.previousElementSibling.querySelector('small').textContent = E.esquinas + ' px'; cambio(); };
       $('esBri').oninput = e => { E.brillo = +e.target.value; e.target.previousElementSibling.querySelector('small').textContent = E.brillo ? Math.round(E.brillo * 100) + '%' : 'Sin brillo'; cambio(); }; }
     if ($('esF1')) { $('esF1').onchange = e => { E.fuente = e.target.value; panel(); cambio(); }; $('esF2').onchange = e => { E.fuentet = e.target.value; panel(); cambio(); }; }
+    // cámara
+    const C = E.camara;
+    P.querySelectorAll('[data-cam]').forEach(s => s.onchange = () => { C[s.dataset.cam] = s.value; if (s.dataset.cam === 'estilo' && FMT) camVista(); cambio(); });
+    P.querySelectorAll('[data-camc]').forEach(i => i.oninput = () => { C[i.dataset.camc] = i.value; i.classList.remove('vacio'); cambio(); });
+    P.querySelectorAll('[data-camq]').forEach(b => b.onclick = () => { const k = b.dataset.camq; C[k] = k === 'g' || k === 'r' ? null : ''; panel(); cambio(); });
+    if ($('esCamG')) {
+      $('esCamG').oninput = e => { C.g = +e.target.value; e.target.closest('.f').querySelector('small').textContent = C.g + ' px'; cambio(); };
+      $('esCamR').oninput = e => { C.r = +e.target.value; e.target.closest('.f').querySelector('small').textContent = C.r + ' px'; cambio(); };
+      $('esCamRT').onclick = () => { C.r = 'tarjetas'; panel(); cambio(); };
+    }
     P.querySelectorAll('[data-tx]').forEach(i => i.oninput = () => { E.textos[i.dataset.tx] = i.value; cambio(); });
+    P.querySelectorAll('[data-pv]').forEach(b => b.onclick = () => visibilidad(b.dataset.pv === '1'));
     ['esNom', 'esVer', 'esDesc'].forEach(k => { if ($(k)) $(k).oninput = () => sucio(true); });
     P.querySelectorAll('.es-img').forEach(l => {
       const subir = f => f && subirImagen(l.dataset.r, f);
@@ -162,6 +191,7 @@
     $('esProbar').hidden = MODO === 'pant';
     ajustar();
   }
+  function camVista() { if (MODO !== 'ov') { MODO = 'ov'; $('esModo').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.v === 'ov')); escena(); } }
   function ajustar() { const l = $('esLienzo'), s = $('esEscena'); if (!l || !s.style.width) return; s.style.transform = `scale(${l.clientWidth / parseInt(s.style.width)})`; }
   let tipoAl = 0;
   function probarAlerta() {
@@ -177,14 +207,39 @@
     M.version = r.version; Object.assign(M, { nombre: datos.nombre, descripcion: datos.descripcion }); HIST = r.historial; sucio(false); historial();
     if (TAB === 'dat') panel();
     const o = $('esSel').querySelector(`option[value="${ID}"]`); if (o) o.textContent = M.nombre;
-    toast(`✓ Guardado v${r.version}. Ya lo puedes elegir en tus overlays. Para que salga en Módulos de todos, súbelo con GitHub Desktop.`);
+    toast(PRIV ? `✓ Guardado v${r.version} 🔒 (privado). Ya lo puedes elegir en tus overlays.` : `✓ Guardado v${r.version}. Ya lo puedes elegir en tus overlays. Para que salga en Módulos de todos, súbelo con GitHub Desktop.`);
   }
   async function nuevo(dup) {
     if (SUCIO && !confirm('Tienes cambios sin guardar. ¿Seguir sin guardarlos?')) return;
-    const nombre = prompt(dup ? `Nombre del tema nuevo (copia de «${M?.nombre || ''}»)` : 'Nombre del tema nuevo', dup ? (M?.nombre || '') + ' 2' : ''); if (!nombre) return;
-    const cuerpo = dup ? { nombre, desde: ID } : { nombre, base: 'clasico' };
+    const d = await dialogo(dup ? `Copia de «${M?.nombre || ''}»` : 'Tema nuevo', dup ? (M?.nombre || '') + ' 2' : '', dup ? PRIV : true); if (!d) return;
+    const nombre = d.nombre, cuerpo = dup ? { nombre, desde: ID, privado: d.privado } : { nombre, base: 'clasico', privado: d.privado };
     const r = await api('/api/estudio-nuevo', cuerpo); if (r.error) return toast('⚠ ' + r.error);
     SUCIO = false; ID = null; await cargar(); abrir(r.id); toast('✓ Tema «' + nombre + '» creado');
+  }
+  function vis() { const v = $('esVis'); v.hidden = !ED; v.textContent = PRIV ? '🔒 Privado' : '🌐 Público'; v.className = 'es-vis' + (PRIV ? ' priv' : ''); }
+  async function visibilidad(privado) {
+    if (privado === PRIV) return;
+    if (!privado && !confirm('¿Hacerlo público? Pasará a catalogo-fuente: cuando hagas Push con GitHub Desktop se verá en GitHub y saldrá en Módulos para todos.')) return;
+    const r = await api(`/api/estudio/${ID}/privado`, { privado }); if (r.error) return toast('⚠ ' + r.error);
+    PRIV = r.privado; HIST = r.historial; historial(); vis(); panel(); await cargar();
+    toast(PRIV ? '🔒 Ahora es privado: ya no está en el proyecto. Si lo habías subido antes, en GitHub Desktop verás que se borra: haz commit y Push para quitarlo de GitHub.' : '🌐 Ahora es público: súbelo con GitHub Desktop para que salga en Módulos.');
+  }
+  // ventanita para el nombre y si es privado (prompt() no funciona dentro de la app)
+  function dialogo(titulo, nombre, privado) {
+    return new Promise(fin => {
+      const d = document.createElement('div'); d.className = 'es-dlg';
+      d.innerHTML = `<form><h3>${esc(titulo)}</h3><label>Nombre<input type="text" maxlength="40" required value="${esc(nombre)}"></label>
+        <div class="es-dlg-op"><label><input type="radio" name="pv" value="1"${privado ? ' checked' : ''}><b>🔒 Privado</b><small>Para un cliente o para probar. No sale en GitHub ni en Módulos.</small></label>
+        <label><input type="radio" name="pv" value="0"${privado ? '' : ' checked'}><b>🌐 Público</b><small>Va al catálogo: al subirlo, sale en Módulos para todos.</small></label></div>
+        <div class="es-dlg-b"><button type="button" class="btn" data-no>Cancelar</button><button class="btn pri">Crear</button></div></form>`;
+      document.body.appendChild(d);
+      const i = d.querySelector('input[type=text]'); i.focus(); i.select();
+      const cerrar = v => { d.remove(); fin(v); };
+      d.querySelector('[data-no]').onclick = () => cerrar(null);
+      d.onclick = e => { if (e.target === d) cerrar(null); };
+      d.onkeydown = e => { if (e.key === 'Escape') cerrar(null); };
+      d.querySelector('form').onsubmit = e => { e.preventDefault(); const n = i.value.trim(); if (n) cerrar({ nombre: n, privado: d.querySelector('input[name=pv]:checked').value === '1' }); };
+    });
   }
   async function exportar() {
     if (!ED) return;
@@ -205,6 +260,16 @@
   #p-estudio select, #p-estudio input[type=text] { background: var(--bg); border: 1px solid var(--line-2); color: var(--txt); padding: 8px 10px; border-radius: 9px; font: inherit; }
   #p-estudio select:focus, #p-estudio input:focus { outline: none; border-color: var(--acc); }
   #p-estudio .es-paq select { border: 0; background: none; font-weight: 700; min-width: 150px; padding: 4px; }
+  .es-vis { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 99px; background: rgba(83, 252, 24, .12); color: #9dff7a; white-space: nowrap; }
+  .es-vis.priv { background: rgba(255, 207, 107, .14); color: #ffd98a; }
+  .es-visseg { display: flex; } .es-visseg button { flex: 1; }
+  .es-dlg { position: fixed; inset: 0; z-index: 100; background: rgba(0, 0, 0, .55); display: grid; place-items: center; }
+  .es-dlg form { width: min(440px, 92vw); background: var(--panel, #16171d); border: 1px solid var(--line-2, #333); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+  .es-dlg h3 { margin: 0; font-size: 17px; } .es-dlg form > label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--mut); }
+  .es-dlg input[type=text] { background: var(--bg); border: 1px solid var(--line-2); color: var(--txt); padding: 9px 11px; border-radius: 9px; font: inherit; }
+  .es-dlg-op { display: grid; gap: 8px; } .es-dlg-op label { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; align-items: center; border: 1px solid var(--line); border-radius: 11px; padding: 10px 12px; cursor: pointer; }
+  .es-dlg-op label:has(input:checked) { border-color: var(--acc, #8b6cff); background: rgba(139, 108, 255, .08); } .es-dlg-op small { grid-column: 2; color: var(--mut); font-size: 12px; }
+  .es-dlg-b { display: flex; justify-content: flex-end; gap: 8px; }
   #nav .es-nav { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 12px; }
   .es-solo { margin-left: auto; font-size: 9.5px; font-weight: 800; letter-spacing: .06em; padding: 2px 7px; border-radius: 99px; background: linear-gradient(135deg, #8b6cff, #e0459b); color: #fff; }
   #p-estudio.on { display: flex; flex-direction: column; height: 100%; padding: 0; overflow: hidden; }
@@ -216,7 +281,7 @@
   .es-sucio { font-size: 12px; color: #ffcf6b; }
   .es-cuerpo { flex: 1; display: grid; grid-template-columns: 340px 1fr; min-height: 0; }
   .es-aj { border-right: 1px solid var(--line); overflow: auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
-  .es-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 4px; border-radius: 11px; border: 1px solid var(--line); }
+  .es-tabs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; padding: 4px; border-radius: 11px; border: 1px solid var(--line); }
   .es-tabs button { background: none; border: 0; color: var(--mut); border-radius: 8px; padding: 7px 0; font: inherit; font-size: 11.5px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; }
   .es-tabs button span { font-size: 16px; } .es-tabs button.on { background: rgba(255,255,255,.08); color: var(--txt, #fff); }
   .es-fijo { background: rgba(255, 207, 107, .1); border: 1px solid rgba(255, 207, 107, .35); color: #ffe2a3; border-radius: 11px; padding: 10px 12px; font-size: 13px; }
