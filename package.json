@@ -13,6 +13,7 @@
   "scripts": {
     "start": "electron .",
     "servidor": "node server.js",
+    "revisar": "node scripts/revisar.js",
     "empaquetar": "node scripts/empaquetar.js",
     "instalador": "electron-builder --win nsis --x64",
     "instalador:mio": "electron-builder --win nsis --x64 -c.extraMetadata.edicion=mio -c.nsis.artifactName=\"AlAire MIO Setup ${version}.${ext}\"",

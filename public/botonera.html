@@ -79,7 +79,7 @@
 </section>
 
 <div id="botones"></div>
-<p class="pie">Cambia, añade o quita botones en la app: <b>🎬 Directo → Deck</b>.</p>
+<p class="pie">Cambia, añade o quita botones en la app: <b>Deck</b>.</p>
 
 <div class="toast" id="toast"></div>
 <script src="/overlay/sonidos.js"></script>
@@ -92,13 +92,13 @@ const pedirPin = () => location.replace('/pin.html?volver=' + encodeURIComponent
 const PANT = { empezando: 'Empezando pronto', pausa: 'Vuelvo enseguida', fin: 'Fin del directo' };
 let botones = [], cola = null, pant = null, estado = null, lector = null;
 
-// tus botones, por secciones (se editan en la app: 🎬 Directo → Botonera)
+// tus botones, por secciones (se editan en la app: Deck)
 function pintarBotones() {
   const grupos = new Map();
   botones.filter(b => !b.oculto).forEach(b => { if (!grupos.has(b.grupo)) grupos.set(b.grupo, []); grupos.get(b.grupo).push(b); });
   $('botones').innerHTML = grupos.size ? [...grupos].map(([g, bs]) => `<h2>${esc(g)}</h2><div class="grid ${bs.length % 3 === 0 || bs.length > 4 ? 'tres' : ''}">${bs.map(b =>
     `<button data-id="${esc(b.id)}" class="${b.color ? 'con-color' : ''}" style="${b.color ? `--c:${esc(b.color)}` : ''}"><span class="e">${esc(b.emoji)}</span>${esc(b.nombre)}<small></small></button>`).join('')}</div>`).join('')
-    : '<p class="pie">No tienes botones. Créalos en la app: 🎬 Directo → Deck.</p>';
+    : '<p class="pie">No tienes botones. Créalos en la app: Deck.</p>';
   document.querySelectorAll('[data-id]').forEach(el => el.onclick = () => pulsar(el.dataset.id, el));
   pintar();
 }

@@ -72,7 +72,7 @@ function pintarRec() {
 }
 
 const opt = (v, t, sel) => `<option value="${esc(v)}"${v === sel ? ' selected' : ''}>${esc(t)}</option>`;
-function opcionesSonido(sel) {
+function opcionesSonidoRec(sel) {
   const N = (typeof Sonidos !== "undefined" && Sonidos.nombres) || {};
   return opt('', 'El de siempre', sel)
     + `<optgroup label="De temporada">${['susto', 'fantasma', 'latido', 'cascabeles', 'corazon'].filter(k => N[k]).map(k => opt(k, N[k], sel)).join('')}</optgroup>`
@@ -150,7 +150,7 @@ function reglaHTML(r, i) {
     </div>
     ${r.tipo === 'regalo' || r.tipo === 'kicks' ? cintaHTML(r, i) : ''}
     <div class="fila dos">
-      <span class="lb">Sonido</span><select data-c="sonido">${opcionesSonido(r.sonido)}</select>
+      <span class="lb">Sonido</span><select data-c="sonido">${opcionesSonidoRec(r.sonido)}</select>
       <button class="btn" style="padding:7px 10px" onclick="oirRegla(${i})" title="Escuchar aquí">▶</button>
       <input type="range" data-c="volumen" min="0" max="1" step="0.05" value="${r.volumen ?? 0.7}" style="width:90px" title="Volumen">
       <span class="lb">Efecto</span>${selectEfecto('data-c="efecto"', r.efecto, 'ninguno', 'Sin efecto')}${Efectos.lista[r.efecto] ? `<button class="btn" style="padding:7px 10px" onclick="abrirFx(${i}, this)" title="Cantidad, tamaño, velocidad, dirección, tus emojis o tu color… con vista previa">✨ Ajustar${r.fx ? ' •' : ''}</button>` : ''}

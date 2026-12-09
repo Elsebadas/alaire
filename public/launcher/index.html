@@ -386,6 +386,7 @@
       <button data-p="bots"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M9.5 16.5h5M2 13v3M22 13v3"/></svg>Bots</button>
       <button data-p="recompensas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="8" width="18" height="5" rx="1"/><path d="M5 13v8h14v-8M12 8v13M12 8c-1.5-4-6-4-6-1.5S10 8 12 8zM12 8c1.5-4 6-4 6-1.5S14 8 12 8z"/></svg>Recompensas</button>
       <button data-p="directo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg>Directo</button>
+      <button data-p="deck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M9.5 7h1M13.5 7h1M9.5 11h1M13.5 11h1M9.5 15h1M13.5 15h1"/></svg>Deck</button>
       <button data-p="dinamicas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>Encuestas</button>
       <button data-p="modulos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/></svg>Módulos <span class="count" id="nInst">0</span></button>
       <button data-p="patrocinios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>Estadísticas</button>
@@ -768,22 +769,11 @@
       <p class="nota">Los efectos ya van dentro del overlay «Todo en uno». Si en OBS usas las alertas sueltas, añade también esta fuente de navegador encima de todo (1920 × 1080) y marca «Controlar audio a través de OBS»:<br><code id="recLink"></code> <button class="btn" style="padding:3px 10px" onclick="copiar('recLink')">Copiar</button></p>
     </section>
 
-    <!-- DIRECTO: pantallas, cola, resumen y botonera -->
-    <section class="page lec din dir" id="p-directo">
-      <div class="lec-head"><div class="tx"><h1>Directo</h1><p>Pantallas de pausa, partidas con viewers, el resumen de cada directo y el Deck: tus botones en el móvil.</p></div></div>
+    <!-- DECK: tus botones del directo en el móvil -->
+    <section class="page lec din dir" id="p-deck">
+      <div class="lec-head"><div class="tx"><h1>AlAire Deck</h1><p>Tus botones del directo en el móvil: pon pantallas, lanza confeti, sustos y sonidos, pasa la cola o salta el lector… sin salir del juego.</p></div></div>
 
-      <h2>Pantallas</h2>
-      <div class="card">
-        <p class="nota" style="margin:0 0 12px">Tapan todo el directo con una pantalla bonita: título, cuenta atrás, tu chat en vivo y tus redes. «Fin del directo» enseña también el resumen.</p>
-        <div class="pant-diseno" id="pantDiseno"></div>
-        <div class="pants" id="pantCards"></div>
-        <div class="din-vivo" id="pantVivo" hidden><div class="din-estado"><b id="pantVivoTx"></b><span class="reloj" id="pantReloj"></span>
-          <span class="sp" style="flex:1"></span>
-          <button class="btn" onclick="api('/api/pantalla/tiempo',{minutos:1})">+1 min</button><button class="btn" onclick="api('/api/pantalla/tiempo',{minutos:5})">+5 min</button>
-          <button class="btn danger" onclick="api('/api/pantalla/quitar')">✕ Quitar pantalla</button></div></div>
-      </div>
-
-      <h2>Deck en el móvil</h2>
+      <h2>Conecta tu móvil</h2>
       <div class="card bot">
         <div class="qrw" onclick="verSecretos(this)" title="Clic para ver"><div id="botQR" class="qr secreto"></div><span class="mira">Clic para ver</span></div>
         <div class="tx"><b>Escanea con el móvil</b> (tiene que estar en la misma WiFi que este PC).
@@ -798,6 +788,23 @@
           <button class="btn" onclick="restaurarBotones()">↺ Restablecer</button><button class="btn" onclick="nuevoBoton()">＋ Nuevo botón</button><button class="btn pri" id="botGuardar" onclick="guardarBotones()" disabled>✓ Guardado</button></div>
         <div id="botLista"></div>
         <div id="botEd" class="bed" hidden></div>
+      </div>
+
+    </section>
+
+    <!-- DIRECTO: pantallas, cola y resumen -->
+    <section class="page lec din dir" id="p-directo">
+      <div class="lec-head"><div class="tx"><h1>Directo</h1><p>Pantallas de pausa, partidas con viewers y el resumen de cada directo.</p></div></div>
+
+      <h2>Pantallas</h2>
+      <div class="card">
+        <p class="nota" style="margin:0 0 12px">Tapan todo el directo con una pantalla bonita: título, cuenta atrás, tu chat en vivo y tus redes. «Fin del directo» enseña también el resumen.</p>
+        <div class="pant-diseno" id="pantDiseno"></div>
+        <div class="pants" id="pantCards"></div>
+        <div class="din-vivo" id="pantVivo" hidden><div class="din-estado"><b id="pantVivoTx"></b><span class="reloj" id="pantReloj"></span>
+          <span class="sp" style="flex:1"></span>
+          <button class="btn" onclick="api('/api/pantalla/tiempo',{minutos:1})">+1 min</button><button class="btn" onclick="api('/api/pantalla/tiempo',{minutos:5})">+5 min</button>
+          <button class="btn danger" onclick="api('/api/pantalla/quitar')">✕ Quitar pantalla</button></div></div>
       </div>
 
       <h2>Partidas con viewers</h2>
@@ -1000,7 +1007,7 @@ function ir(p) {
   if (p === 'paquetes') window.cargarPaquetes?.();
   if (p === 'recompensas') window.cargarRec?.();
   if (p === 'dinamicas') window.cargarDinamicas?.();
-  if (p === 'directo') window.cargarDirecto?.();
+  if (p === 'directo' || p === 'deck') window.cargarDirecto?.();
   localStorage.setItem('pagina', p);
 }
 document.querySelectorAll('#nav button').forEach(b => b.onclick = () => ir(b.dataset.p));
@@ -1100,7 +1107,7 @@ async function usarPaquete(id, recien) {
     return `<div class="pd-fmt"><label class="pd-fcab"><input type="checkbox" data-pf="${f}" checked><b>${ic} ${n}</b><small>${d}</small></label>
       <div class="pd-pants ${f}">${Object.entries(PANT_INFO).map(([k, [pic, pn, pd]]) => pantLlena(fm[f], k)
         ? `<div class="pd-pant">${mini(`/overlay/escena.html?mod=${id}&demo=1&modo=${k}&formato=${f}`, FMT_INFO[f][3], FMT_INFO[f][4])}<b>${pic} ${pn}</b><small>${pd}</small>
-            <span class="pd-boton">Sale al pulsar <b>«Poner»</b> en «${pn}» (Directo → Pantallas) o su botón en el Deck del móvil.</span></div>`
+            <span class="pd-boton">Sale al pulsar <b>«Poner»</b> en «${pn}» (Directo → Pantallas) o su botón en el Deck.</span></div>`
         : `<div class="pd-pant sin"><div class="pd-mini vacia" style="aspect-ratio:${FMT_INFO[f][3]}/${FMT_INFO[f][4]}">Tu diseño normal</div><b>${pic} ${pn}</b><small>Este paquete no la cambia.</small></div>`).join('')}</div></div>`;
   };
   $('ficha').innerHTML = `<div class="pd">

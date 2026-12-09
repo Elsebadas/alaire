@@ -18,6 +18,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm ci
+      - run: npm run revisar   # se para aquí si la app tiene errores
       - run: npm run empaquetar
       - run: npx electron-builder --win nsis --x64 --publish never
       - uses: actions/upload-artifact@v4
@@ -33,6 +34,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm ci
+      - run: npm run revisar   # se para aquí si la app tiene errores
       - run: npm run empaquetar
       # en Mac, Electron se baja para cada procesador (Intel y Apple), no se usa el de node_modules
       - run: node -e "const f=require('fs');const p=JSON.parse(f.readFileSync('package.json'));delete p.build.electronDist;f.writeFileSync('package.json',JSON.stringify(p,null,2))"

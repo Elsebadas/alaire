@@ -45,11 +45,11 @@ function pintarLista() {
 function nuevoBoton() {
   BOT.push({ id: Math.random().toString(36).slice(2, 10), emoji: '⭐', nombre: 'Mi botón', grupo: 'Mis botones', color: '', efecto: 'confeti', sonido: 'fanfarria', volumen: .7, imagen: '', texto: '', segundos: 6, tamano: 50, tamanoV: 60, posicion: 'centro',
     pantalla: '', cola: '', encuesta: '', sorteo: '', lector: '', oculto: false });
-  BOT_SEL = BOT.length - 1; cambio();
+  BOT_SEL = BOT.length - 1; cambioBoton();
   setTimeout(() => $('botEd').scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50);
 }
 function editarBoton(i) { BOT_SEL = BOT_SEL === i ? null : i; pintarBotonesEd(); if (BOT_SEL !== null) setTimeout(() => $('botEd').scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50); }
-function cambio() { BOT_CAMBIOS = true; pintarBotonesEd(); }
+function cambioBoton() { BOT_CAMBIOS = true; pintarBotonesEd(); }
 
 function pintarEditor() {
   const ed = $('botEd'), b = BOT[BOT_SEL];
@@ -106,18 +106,18 @@ function pintarEditor() {
     if (f.size > 15 * 1024 * 1024) return toast('⚠ Muy grande: máximo 15 MB');
     const r = await (await fetch('/api/sonidos?nombre=' + encodeURIComponent(f.name), { method: 'POST', body: f })).json().catch(() => ({ error: 'No se pudo subir' }));
     if (r.error || !r.ok) return toast('⚠ ' + (r.error || 'No se pudo subir'));
-    BOT_SND = [...new Set([...BOT_SND, r.name])].sort((a, c) => a.localeCompare(c)); b.sonido = 'f:' + r.name; cambio();
+    BOT_SND = [...new Set([...BOT_SND, r.name])].sort((a, c) => a.localeCompare(c)); b.sonido = 'f:' + r.name; cambioBoton();
     Sonidos.any(b.sonido, b.volumen); toast('✓ Sonido subido y puesto en este botón');
   };
   $('botImgF').onchange = async e => {
     const f = e.target.files[0]; if (!f) return;
     const r = await (await fetch('/api/recompensas/imagen?nombre=' + encodeURIComponent(f.name), { method: 'POST', body: f })).json();
     if (r.error) return toast('⚠ ' + r.error);
-    BOT_IMGS = [...new Set([...BOT_IMGS, r.nombre])]; b.imagen = r.nombre; if (b.efecto === 'tuimagen' && !b.fx?.img) b.fx = { ...(b.fx || {}), img: r.nombre }; cambio(); toast('✓ Imagen subida');
+    BOT_IMGS = [...new Set([...BOT_IMGS, r.nombre])]; b.imagen = r.nombre; if (b.efecto === 'tuimagen' && !b.fx?.img) b.fx = { ...(b.fx || {}), img: r.nombre }; cambioBoton(); toast('✓ Imagen subida');
   };
 }
-function moverBoton(d) { const i = BOT_SEL, j = i + d; if (j < 0 || j >= BOT.length) return; [BOT[i], BOT[j]] = [BOT[j], BOT[i]]; BOT_SEL = j; cambio(); }
-function borrarBoton() { if (!confirm(`¿Borrar el botón «${BOT[BOT_SEL].nombre}»?`)) return; BOT.splice(BOT_SEL, 1); BOT_SEL = null; cambio(); }
+function moverBoton(d) { const i = BOT_SEL, j = i + d; if (j < 0 || j >= BOT.length) return; [BOT[i], BOT[j]] = [BOT[j], BOT[i]]; BOT_SEL = j; cambioBoton(); }
+function borrarBoton() { if (!confirm(`¿Borrar el botón «${BOT[BOT_SEL].nombre}»?`)) return; BOT.splice(BOT_SEL, 1); BOT_SEL = null; cambioBoton(); }
 function oirSonido() { const b = BOT[BOT_SEL]; if (b?.sonido) Sonidos.any(b.sonido, b.volumen); }
 // ajustes del efecto (cantidad, tamaño, velocidad…) con su vista previa
 function pintarFx(b) { const el = $('botFx'); if (el) fxEditor(el, b, BOT_IMGS, () => { BOT_CAMBIOS = true; pintarLista(); }); }

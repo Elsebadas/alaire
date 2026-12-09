@@ -1,9 +1,9 @@
 // ---------- página Bots: ayudantes que trabajan solos en el directo ----------
 // Cada bot tiene su tarjeta arriba (con si está encendido) y su configuración debajo.
 // Usa lo del script principal: $, LEC (lector) y PED (pedidos de música, de pedidos.js).
-let BOT = localStorage.getItem('bot') || 'musica';
+let BOT_PAG = localStorage.getItem('bot') || 'musica';
 function abrirBot(b) {
-  BOT = b; localStorage.setItem('bot', b);
+  BOT_PAG = b; localStorage.setItem('bot', b);
   document.querySelectorAll('#botsSel button').forEach(x => x.classList.toggle('on', x.dataset.b === b));
   document.querySelectorAll('.bot-pag').forEach(x => x.hidden = x.id !== 'bot-' + b);
 }
@@ -14,7 +14,7 @@ function estadoBots() {
   if (l) l.textContent = typeof LEC !== 'undefined' && LEC && LEC.activo ? '🟢 Encendido' : '⚪ Apagado';
   const c = $('botEstChat'); if (c && window.CB) c.textContent = CB.activo ? '🟢 Encendido' : '⚪ Apagado';
 }
-function cargarBots() { abrirBot(BOT); estadoBots(); }
+function cargarBots() { abrirBot(BOT_PAG); estadoBots(); }
 document.querySelectorAll('#botsSel button').forEach(b => b.onclick = () => { abrirBot(b.dataset.b); estadoBots(); });
 setInterval(() => { if ($('p-bots').classList.contains('on')) estadoBots(); }, 2000);
 document.head.insertAdjacentHTML('beforeend', `<style>
@@ -28,4 +28,4 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .bots-sel small { color: var(--mut); font-size: 12.5px; }
 .bots-sel i { font-style: normal; font-size: 12px; color: var(--mut); margin-top: 4px; }
 </style>`);
-abrirBot(BOT); estadoBots(); setTimeout(estadoBots, 500); // el estado de los pedidos llega un momento después
+abrirBot(BOT_PAG); estadoBots(); setTimeout(estadoBots, 500); // el estado de los pedidos llega un momento después
