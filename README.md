@@ -29,7 +29,7 @@
 - **Música**: el overlay enseña lo que suena en tu PC (**Spotify** gratis o Premium, o **Apple Music**). Con Spotify Premium, el chat puede pedir canciones con `!play`.
 - **Lector de chat**: lee el chat en voz alta, con voz distinta para donaciones y filtro de insultos. La voz puede sonar **desde la app**, así no se oye doble si emites con OBS y TikTok LIVE Studio a la vez.
 - **Encuestas, sorteos y partidas con viewers** que el chat usa escribiendo en el chat.
-- **Patrocinios**: tus estadísticas de directo y una ficha para enseñar a marcas. Con el overlay **Patrocinador**, AlAire cuenta cuántas veces salió su logo y ante cuánta gente, y te da el informe.
+- **Estadísticas**: cómo van tus directos y una ficha para enseñar a marcas. Con el overlay **Patrocinador**, AlAire cuenta cuántas veces salió su logo y ante cuánta gente, y te da el informe.
 - **Botonera en el móvil**: desde el celular cambias de pantalla, lanzas efectos y sonidos, y manejas la cola de partidas (quién juega, quién espera, subir o quitar gente).
 - **Módulos**: estilos (Digital, Pop, Noir, Táctico, Héroe, Sakura…), sonidos y overlays extra que se instalan con un clic.
 - **Actualizaciones automáticas**: cuando hay versión nueva te avisa y se instala sola.

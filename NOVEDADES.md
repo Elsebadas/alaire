@@ -1,6 +1,13 @@
+## Novedades de la versión 0.2.3
+
+- **📊 Estadísticas**: la página Patrocinios ahora se llama Estadísticas (lo mismo: tus directos, tu ficha para marcas y el informe de tus patrocinadores).
+- **Vista previa de tus pantallas** en Overlays: mira cómo quedan «Empezamos pronto», «Volvemos en breve» y «Fin del directo» con tu estilo, en horizontal y en vertical.
+- **Nuevos diseños para el top de donadores y de likes**: 🏆 Podio, 📊 Barras, 🃏 Tarjetas y 🔄 Uno cada vez, además de la lista de siempre. Se eligen en Overlays → Top → «Diseño de la tabla».
+- **Personaliza tus pantallas**: fondo animado, de color o con tu imagen, GIF o vídeo (con oscurecer y desenfocar), tu letra y tus colores, y elige si salen el chat, la meta, tus canales y la cuenta atrás.
+
 ## Novedades de la versión 0.2.2
 
-- **🤝 Patrocinios** (nueva página): tus directos, horas y espectadores de media y pico de los últimos 7, 30 o 90 días, y tu **ficha para marcas** lista para copiar. Todo se queda en tu PC.
+- **📊 Estadísticas** (nueva página): tus directos, horas y espectadores de media y pico de los últimos 7, 30 o 90 días, y tu **ficha para marcas** lista para copiar. Todo se queda en tu PC.
 - **Overlay Patrocinador**: el logo y el mensaje de una marca cada cierto tiempo. AlAire cuenta cuántas veces salió y ante cuánta gente, y te da el **informe para la marca**.
 - **Overlay «Hecho con AlAire»** (opcional): un aviso pequeño cada 5, 10 o más minutos. Si te gusta la app, ponerlo ayuda a que crezca.
 - **Actualizar ya no falla**: si Windows no deja abrir la actualización, se abre como con doble clic y, si aun así no puede, te lleva a la página de descargas.

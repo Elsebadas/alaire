@@ -319,6 +319,19 @@
   a.volver:hover { transform:translateY(-1px); box-shadow:0 6px 22px rgba(224,69,155,.45); }
   a.volver .fl { display:grid; place-items:center; width:22px; height:22px; border-radius:50%; background:rgba(255,255,255,.22); font-size:13px; }
   html.en-app a.volver { display:none; }
+  .pant-vp { margin: 0 0 14px; padding: 14px 16px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); }
+  .pant-cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+  .pant-marco { position: relative; width: 100%; overflow: hidden; border-radius: 10px; background: #000; }
+  .pant-marco.vert { width: 34%; margin: 0 auto; }
+  .pant-marco iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; pointer-events: none; }
+  .pant-nota { color: var(--mut, #8b91a1); font-size: 13px; line-height: 1.5; margin: 10px 0 0; } .pant-nota a { color: inherit; text-decoration: underline; cursor: pointer; }
+  body.captura .pant-vp { display: none; }
+  .pant-ed { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
+  .pant-ed > summary { cursor: pointer; font-weight: 600; color: #c4c7cf; } .pant-ed > summary small { color: var(--mut); font-weight: 400; margin-left: 6px; }
+  .pe-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 24px; margin-top: 12px; }
+  .pe { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 36px; } .pe > span:first-child { color: #c4c7cf; font-size: 13px; }
+  .pe select { max-width: 60%; } .pe[hidden] { display: none; } .pe-dos { display: flex; gap: 6px; }
+  .pe-checks { grid-column: 1 / -1; justify-content: flex-start; flex-wrap: wrap; } .pe-checks label { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #c4c7cf; }
 </style>
 <script>try { if (window.parent !== window && typeof parent.ir === 'function') document.documentElement.classList.add('en-app'); } catch {}</script>
 </head>
@@ -476,7 +489,7 @@
     </fieldset>
 
     <fieldset data-ov="patrocinador"><legend>🤝 Patrocinador</legend>
-      <p class="desc">El logo y el mensaje de una marca que te patrocina, cada cierto tiempo. AlAire cuenta cuántas veces salió y ante cuánta gente: lo ves en la página <b>🤝 Patrocinios</b> de la app, para enseñárselo a la marca.</p>
+      <p class="desc">El logo y el mensaje de una marca que te patrocina, cada cierto tiempo. AlAire cuenta cuántas veces salió y ante cuánta gente: lo ves en la página <b>📊 Estadísticas</b> de la app, para enseñárselo a la marca.</p>
       <div class="f"><span>Marca</span><input type="text" data-k="marca" data-o="patrocinador" maxlength="40" placeholder="Nombre de la marca"></div>
       <div class="f"><span>Mensaje</span><input type="text" data-k="texto" data-o="patrocinador" maxlength="80" placeholder="Ej.: 10 % de descuento con el código STREAM"></div>
       <div class="f"><span>Logo</span><select data-k="logo" data-o="patrocinador" id="patLogo"><option value="">Sin logo</option></select></div>
@@ -550,6 +563,8 @@
     <fieldset data-ov="top"><legend>🏆 Top y espectadores</legend>
       <p class="desc">Quién más ha donado, la última donación y cuántos te están viendo.</p>
       <div class="f"><span>Cuántos en el top</span><div class="ctl"><input type="range" data-k="n" data-o="top" min="1" max="10" step="1" value="5"><output></output></div></div>
+      <div class="f"><span>Diseño de la tabla</span><select data-k="vista" data-o="top"><option value="lista">📋 Lista</option><option value="podio">🏆 Podio</option><option value="barras">📊 Barras</option><option value="tarjetas">🃏 Tarjetas</option><option value="rotar">🔄 Uno cada vez</option></select></div>
+      <div class="f"><span>Si es «Uno cada vez»: cambia cada (s)</span><div class="ctl"><input type="range" data-k="cada" data-o="top" min="2" max="15" step="1" value="5"><output></output></div></div>
       <div class="f"><span>Espectadores</span><input type="checkbox" data-k="espectadores" data-o="top" checked></div>
       <div class="f"><span>Top donadores</span><input type="checkbox" data-k="top" data-o="top" checked></div>
       <div class="f"><span>Última donación</span><input type="checkbox" data-k="ultimo" data-o="top" checked></div>
@@ -558,6 +573,8 @@
     <fieldset data-ov="likes"><legend>❤️ Top likes (TikTok)</legend>
       <p class="desc">Quién ha dado más likes en TikTok.</p>
       <div class="f"><span>Cuántos</span><div class="ctl"><input type="range" data-k="nlikes" data-o="likes" min="1" max="10" step="1" value="5"><output></output></div></div>
+      <div class="f"><span>Diseño de la tabla</span><select data-k="vista" data-o="likes"><option value="lista">📋 Lista</option><option value="podio">🏆 Podio</option><option value="barras">📊 Barras</option><option value="tarjetas">🃏 Tarjetas</option><option value="rotar">🔄 Uno cada vez</option></select></div>
+      <div class="f"><span>Si es «Uno cada vez»: cambia cada (s)</span><div class="ctl"><input type="range" data-k="cada" data-o="likes" min="2" max="15" step="1" value="5"><output></output></div></div>
     </fieldset>
   </aside>
 
@@ -610,6 +627,26 @@
     <div class="bar vp"><span class="lbvp">👁 Vista previa</span><div class="seg" id="data"><button data-v="demo" class="on">Datos de ejemplo</button><button data-v="vivo">En vivo</button></div><div class="seg" id="bg"><button data-v="oscuro" class="on">Fondo oscuro</button><button data-v="claro">Fondo claro</button></div><label class="chk" title="Enseña el recuadro y el nombre de cada overlay en la vista previa"><input type="checkbox" id="marcos" class="nolink" checked> Ver marcos</label></div>
     <div class="scene oscuro" id="scene"></div>
     <div class="obs-link" id="enlaceTodo"></div>
+    <div class="pant-vp" id="pantVp">
+      <div class="pant-cab"><b>🎬 Pantallas de tu directo</b><div class="seg" id="pantSel"><button data-v="empezando" class="on">▶ Empezamos pronto</button><button data-v="pausa">☕ Volvemos en breve</button><button data-v="fin">🏁 Fin del directo</button></div></div>
+      <div class="pant-marco" id="pantMarco"><iframe id="pantFrame" title="Vista previa de la pantalla"></iframe></div>
+      <details class="pant-ed" id="pantEd"><summary>🎨 Personalizar pantallas <small>fondo, letra, colores y qué sale</small></summary>
+        <div class="pe-grid">
+          <div class="pe"><span>Fondo</span><div class="seg" id="peFondo"><button data-v="animado" class="on">✨ Animado</button><button data-v="color">🎨 Color</button><button data-v="imagen">🖼️ Imagen o vídeo</button></div></div>
+          <div class="pe" data-si="color"><span>Color del fondo</span><input type="color" id="peColor" value="#0b0c11"></div>
+          <div class="pe" data-si="imagen"><span>Tu imagen, GIF o vídeo</span><select id="peArchivo"><option value="">Elige uno de tu galería…</option></select></div>
+          <div class="pe" data-si="imagen"><span>Oscurecer</span><div class="ctl"><input type="range" id="peOscuro" min="0" max="0.85" step="0.05" value="0.35"><output></output></div></div>
+          <div class="pe" data-si="imagen"><span>Desenfocar</span><div class="ctl"><input type="range" id="peBlur" min="0" max="20" step="1" value="0"><output></output></div></div>
+          <div class="pe"><span>Colores</span><select id="peColores"><option value="tema">Los de mis overlays</option><option value="propios">Elegir los míos</option></select></div>
+          <div class="pe" data-si="propios"><span>Color 1 · Color 2</span><span class="pe-dos"><input type="color" id="peC1" value="#7c5cff"><input type="color" id="peC2" value="#ff4d8d"></span></div>
+          <div class="pe"><span>Letra</span><select id="pantFuente"><option value="">Igual que mis overlays</option></select></div>
+          <div class="pe"><span>Letra de los títulos</span><select id="pantFuentet"><option value="">Igual que la letra</option></select></div>
+          <div class="pe pe-checks"><span>Qué sale</span><label><input type="checkbox" id="peChat" checked> Chat</label><label><input type="checkbox" id="peMeta" checked> Meta</label><label><input type="checkbox" id="peRedes" checked> Tus canales</label><label><input type="checkbox" id="peReloj" checked> Cuenta atrás</label></div>
+        </div>
+        <p class="pant-nota">Para un fondo animado tuyo, sube un GIF o un vídeo (.webm o .mp4) en <b>Tus imágenes</b> y elígelo aquí. Se guarda solo y cambia al momento en OBS y TikTok LIVE Studio.</p>
+      </details>
+      <p class="pant-nota">Ya van dentro de tu enlace: no tienes que añadir nada en OBS. Se ponen y se quitan con un clic en <a onclick="try { parent.ir('directo') } catch { location.href = '/launcher/#directo' }">🎬 Directo</a> o desde la botonera del móvil, y allí cambias sus textos. Llevan el mismo estilo que tus overlays.</p>
+    </div>
     <details class="plegable"><summary>🔗 Enlaces de cada overlay por separado</summary><div class="links" id="links"></div></details>
     <details class="plegable"><summary>⚙ Otros ajustes (animaciones, restablecer)</summary>
     <div class="opv">
@@ -759,7 +796,7 @@ let mode = 'demo';
 const DEF = { diseno: 'clasico', icono: 'foto', tarjetas: '0', bordes: '0', sonido: 'cristal', sonidogrande: 'fanfarria', sonidosub: 'estrella', sonidofollow: 'pluck', sonidohost: 'llegada', sonidocanje: 'gota', follows: '1', hosts: '1', canjes: '1', animacion: 'suave', fotos: '1', nlikes: '5', tema: 'oscuro', opacidad: '0.9', esquinas: '10', escala: '1', fuente: 'moderna', animar: '1', logos: '1',
   max: '8', regalos: '1', volumen: '0.5', min: '0', grande: '1000', leyenda: '1', n: '5', espectadores: '1', top: '1', ultimo: '1',
   'chat:segundos': '40', 'redes:segundos': '6', modo: 'rotar', titulo: 'Sígueme en', pedir: '1', comando: '!play', 'alertas:segundos': '6', 'lector:subtitulo': '1', 'regalos:plataforma': 'auto', 'regalos:titulo': 'Regalos especiales', 'regalos:segundos': '6', 'encuesta:ocultar': '20', 'sorteo:ocultar': '30', 'cola:max': '4', 'espectadores:modo': 'fila', 'espectadores:dir': 'h', 'espectadores:texto': 'Espectadores', 'espectadores:etiqueta': '1', 'espectadores:vivo': '1', 'espectadores:total': '0', 'espectadores:cambio': '1', 'espectadores:cifras': '4',
-  'camara:estilo': 'degradado', 'camara:grosor': '6', 'camara:redondeo': '18', 'camara:donde': 'abajo-izq', 'camara:brillo': '1', 'camara:reaccion': '1', 'promo:frase': '0', 'promo:cada': '10', 'promo:dura': '12', 'patrocinador:cada': '15', 'patrocinador:dura': '15' };
+  'camara:estilo': 'degradado', 'camara:grosor': '6', 'camara:redondeo': '18', 'camara:donde': 'abajo-izq', 'camara:brillo': '1', 'camara:reaccion': '1', 'top:vista': 'lista', 'likes:vista': 'lista', 'top:cada': '5', 'likes:cada': '5', 'promo:frase': '0', 'promo:cada': '10', 'promo:dura': '12', 'patrocinador:cada': '15', 'patrocinador:dura': '15' };
 
 function readParams(ov) {
   const out = new URLSearchParams();
@@ -845,8 +882,49 @@ function render() {
     <div class="row"><input readonly value="${urlFor(o, false)}"><button class="btn" onclick="copy(this)">Copiar</button></div></div>`).join('');
   document.querySelectorAll('[data-show]').forEach(c => c.addEventListener('change', () => { (SHOW[fmtV] ||= {})[c.dataset.show] = c.checked; render(); guardar(); }));
   $('camBtn').textContent = visible(fmtV, 'camara') ? 'Quitar' : 'Poner';
-  pintarSel();
+  pintarSel(); pintarPantVp();
 }
+// vista previa de «Empezamos pronto», «Volvemos en breve» y «Fin del directo», con el estilo de tus overlays
+var PANT_VP = 'empezando';
+// estilo de las pantallas: se guarda en el servidor y se manda a la vista previa al momento
+var PEST = {}, PEST_T = null;
+async function cargarPest() {
+  try { PEST = (await (await fetch('/api/pantalla')).json()).estilo || {}; } catch { PEST = {}; }
+  document.querySelectorAll('#peFondo button').forEach(b => b.classList.toggle('on', b.dataset.v === (PEST.fondo || 'animado')));
+  $('peColor').value = PEST.color || '#0b0c11'; $('peOscuro').value = PEST.oscuro ?? 0.35; $('peBlur').value = PEST.desenfoque || 0;
+  $('peColores').value = PEST.colores || 'tema'; $('peC1').value = PEST.c1 || '#7c5cff'; $('peC2').value = PEST.c2 || '#ff4d8d';
+  for (const [id, k] of [['peChat', 'chat'], ['peMeta', 'meta'], ['peRedes', 'redes'], ['peReloj', 'reloj']]) $(id).checked = PEST[k] !== false;
+  for (const [id, k] of [['pantFuente', 'fuente'], ['pantFuentet', 'fuentet']]) { const s = $(id); opcionFuente?.(s, PEST[k] || ''); s.value = PEST[k] || ''; }
+  pintarFondosPant(); verPest();
+}
+function leerPest() {
+  return { fondo: document.querySelector('#peFondo .on')?.dataset.v || 'animado', color: $('peColor').value, archivo: $('peArchivo').value,
+    oscuro: Number($('peOscuro').value), desenfoque: Number($('peBlur').value), colores: $('peColores').value, c1: $('peC1').value, c2: $('peC2').value,
+    fuente: $('pantFuente').value, fuentet: $('pantFuentet').value, chat: $('peChat').checked, meta: $('peMeta').checked, redes: $('peRedes').checked, reloj: $('peReloj').checked };
+}
+function verPest() {
+  document.querySelectorAll('#pantEd [data-si]').forEach(d => d.hidden = ![PEST.fondo || 'animado', PEST.colores || 'tema'].includes(d.dataset.si));
+  document.querySelectorAll('#pantEd input[type=range]').forEach(r => r.nextElementSibling.textContent = r.id === 'peOscuro' ? Math.round(r.value * 100) + ' %' : r.value + ' px');
+  $('pantFrame').contentWindow?.postMessage({ type: 'pantalla-estilo', estilo: PEST }, location.origin);
+}
+function cambioPest() {
+  PEST = leerPest(); verPest();
+  clearTimeout(PEST_T); PEST_T = setTimeout(() => fetch('/api/pantalla/estilo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(PEST) }).catch(() => {}), 400);
+}
+$('pantEd').addEventListener('input', cambioPest);
+$('peFondo').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; document.querySelectorAll('#peFondo button').forEach(x => x.classList.toggle('on', x === b)); cambioPest(); });
+$('pantFrame').addEventListener('load', () => setTimeout(verPest, 100));
+cargarPest();
+function pintarPantVp() {
+  const f = $('pantFrame'); if (!f || captura) return;
+  const L = lay(fmtV), p = readParams('pantalla'); p.set('demo', PANT_VP);
+  const src = DIR + 'pantalla.html?' + p;
+  f.width = L.W; f.height = L.H; $('pantMarco').classList.toggle('vert', fmtV === 'v');
+  if (f.dataset.src !== src) { f.dataset.src = src; f.src = src; }
+  const m = $('pantMarco'); f.style.transform = `scale(${m.clientWidth / L.W})`; m.style.height = Math.round(m.clientWidth / L.W * L.H) + 'px';
+}
+document.getElementById('pantSel').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; PANT_VP = b.dataset.v; document.querySelectorAll('#pantSel button').forEach(x => x.classList.toggle('on', x === b)); pintarPantVp(); });
+new ResizeObserver(() => pintarPantVp()).observe(document.getElementById('pantMarco'));
 const corto = o => o.name.split(' (')[0].split(' · ')[0];
 // encuesta, sorteo y partidas con viewers solo salen en el directo mientras hay una: en la vista previa van más transparentes
 const AVECES = ['encuesta', 'sorteo', 'cola', 'promo', 'patrocinador'];
@@ -1324,7 +1402,15 @@ async function anadirImagen(archivo) {
 let MEDIOS = [];
 async function cargarGaleria() { try { MEDIOS = (await (await fetch('/api/medios')).json()).archivos || []; } catch { MEDIOS = []; } pintarGaleria(); pintarLogos(); }
 // el logo del patrocinador se elige entre las imágenes de tu galería
+// fondo de las pantallas: cualquier imagen, GIF o vídeo de tu galería
+function pintarFondosPant() {
+  const s = $('peArchivo'); if (!s) return;
+  const v = PEST.archivo || s.value, q = n => n.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  s.innerHTML = '<option value="">Elige uno de tu galería…</option>' + MEDIOS.map(m => `<option value="${q(m.nombre)}">${esVideo(m.nombre) ? '🎬 ' : '🖼️ '}${q(m.nombre)}</option>`).join('');
+  s.value = [...s.options].some(o => o.value === v) ? v : '';
+}
 function pintarLogos() {
+  pintarFondosPant();
   const s = $('patLogo'); if (!s) return;
   const v = s.dataset.pend || s.value, q = n => n.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
   s.innerHTML = '<option value="">Sin logo</option>' + MEDIOS.filter(m => !esVideo(m.nombre)).map(m => `<option value="${q(m.nombre)}">${q(m.nombre)}</option>`).join('');
@@ -1473,6 +1559,10 @@ function llenarFuentes() {
     + (MIS_FUENTES.length ? `<optgroup label="Tus letras">${MIS_FUENTES.map(f => `<option value="${f.id}" style="font-family:'SLP ${f.n}'">${f.n}</option>`).join('')}</optgroup>` : '');
   for (const [k, primera] of [['fuente', '<option value="moderna">La del tema</option>'], ['fuentet', '<option value="">Igual que la letra</option>']]) {
     const sel = ajEl(k), v = sel.value; sel.innerHTML = primera + cuerpo; opcionFuente(sel, v); sel.value = v || sel.options[0].value;
+  }
+  // las de las pantallas (Personalizar pantallas)
+  for (const [id, k, primera] of [['pantFuente', 'fuente', '<option value="">Igual que mis overlays</option>'], ['pantFuentet', 'fuentet', '<option value="">Igual que la letra</option>']]) {
+    const sel = $(id); if (!sel) continue; const v = PEST[k] || ''; sel.innerHTML = primera + cuerpo; opcionFuente(sel, v); sel.value = v;
   }
 }
 async function cargarMisFuentes() { try { MIS_FUENTES = (await (await fetch('/api/fuentes')).json()).archivos || []; } catch {} llenarFuentes(); }

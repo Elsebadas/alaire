@@ -361,6 +361,8 @@
   .pat-marca { display: flex; align-items: center; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); } .pat-marca:last-child { border-bottom: 0; }
   .pat-marca .tx { flex: 1; } .pat-marca .tx > b { display: block; } .pat-marca .tx span b { color: var(--txt); } .pat-marca .tx span { color: var(--mut); font-size: 13px; }
   .pat-pronto { background: linear-gradient(90deg, #8b5cf6, #ec4899); color: #fff; border-radius: 99px; padding: 2px 8px; font-size: 10px; letter-spacing: .06em; vertical-align: 2px; margin-left: 6px; }
+  .redes-app { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; } .redes-app span { color: var(--mut); font-size: 13px; }
+  .redes-ed { display: grid; grid-template-columns: repeat(3, 150px); gap: 6px; } .redes-ed input { width: 100%; } .redes-ed .btn { grid-column: 3; }
 </style>
 </head>
 <body>
@@ -377,7 +379,7 @@
       <button data-p="directo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg>Directo</button>
       <button data-p="dinamicas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>Encuestas</button>
       <button data-p="modulos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/></svg>Módulos <span class="count" id="nInst">0</span></button>
-      <button data-p="patrocinios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.4-9.2-9A5 5 0 0 1 12 6a5 5 0 0 1 9.2 6c-2.2 4.6-9.2 9-9.2 9z"/></svg>Patrocinios</button>
+      <button data-p="patrocinios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>Estadísticas</button>
       <button data-p="ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Ajustes</button>
     </nav>
     <div class="side-foot">
@@ -785,8 +787,8 @@
 
     <!-- PATROCINIOS -->
     <section class="page" id="p-patrocinios">
-      <h1>🤝 Patrocinios</h1>
-      <p class="sub">Tus números para conseguir marcas. Todo se calcula y se queda en tu PC: no se envía a ningún sitio.</p>
+      <h1>📊 Estadísticas</h1>
+      <p class="sub">Cómo van tus directos, y tus números listos para enseñar a una marca. Todo se calcula y se queda en tu PC: no se envía a ningún sitio.</p>
 
       <h2>Tus directos <span class="pat-dias" id="patDias"><button data-d="7">7 días</button><button data-d="30" class="on">30 días</button><button data-d="90">90 días</button></span></h2>
       <div class="pat-cifras" id="patCifras"></div>
@@ -824,6 +826,8 @@
           <div style="display:flex;gap:6px"><input type="url" id="donarUrl" placeholder="https://ko-fi.com/…" style="width:240px"><button class="btn" onclick="guardarDonar()">Guardar</button></div></div>
         <div class="set" id="discordSet" hidden><div class="tx"><b>Tu Discord (overlays a medida)</b><span>Solo en tu versión. Sale arriba en Overlays: «¿Quieres overlays hechos a tu medida? Escríbeme por Discord». Pon el enlace de invitación a tu servidor (o a tu perfil) y tu usuario. Va dentro del instalador.</span></div>
           <div style="display:grid;gap:6px"><input type="url" id="discordUrl" placeholder="https://discord.gg/…" style="width:240px"><span style="display:flex;gap:6px"><input type="text" id="discordUser" maxlength="40" placeholder="tu usuario de Discord" style="width:170px"><button class="btn" onclick="guardarDiscord()">Guardar</button></span></div></div>
+        <div class="set" id="redesSet" hidden><div class="tx"><b>Redes de AlAire</b><span>Solo en tu versión. Salen en Ajustes → Acerca de para todos. Deja vacío lo que aún no tengas: si no pones ninguna, no sale nada.</span></div>
+          <div class="redes-ed"><input type="text" data-red="tiktok" placeholder="TikTok (usuario)"><input type="text" data-red="instagram" placeholder="Instagram (usuario)"><input type="text" data-red="youtube" placeholder="YouTube (usuario)"><input type="text" data-red="x" placeholder="X (usuario)"><input type="text" data-red="kick" placeholder="Kick (usuario)"><input type="url" data-red="discord" placeholder="https://discord.gg/… (servidor)"><button class="btn" onclick="guardarRedes()">Guardar</button></div></div>
         <div class="set" id="actSet"><div class="tx"><b>Versión <span id="actVer"></span></b><span id="actEst">Las versiones nuevas te avisan solas: sale «✨ Versión nueva» abajo a la izquierda.</span></div>
           <button class="btn" id="actBuscar" onclick="buscarActualizacion()">Buscar actualizaciones</button></div>
         <div class="set"><div class="tx"><b>Modo prueba</b><span>Simula donaciones y mensajes para ver los overlays sin estar en directo. Apágalo antes de emitir.</span></div>
@@ -837,6 +841,7 @@
         <div class="set"><div class="tx"><b>AlAire <span id="acercaVer"></span></b><span>© 2026 Sebadas. Todos los derechos reservados.</span></div></div>
         <p>Puedes usar AlAire gratis en tus directos. El código, los temas, los paquetes y el nombre «AlAire» son propiedad de su autor: no se pueden copiar, modificar, revender ni redistribuir sin permiso. Los paquetes hechos a medida son solo para el cliente que los encargó.</p>
         <p>¿Colaboraciones, permisos o patrocinios? Escríbeme por Discord: <b>Sebadas</b>.</p>
+        <div id="redesApp" class="redes-app" hidden></div>
       </div>
       <h2>Próximamente</h2>
       <div class="road">
@@ -1296,6 +1301,22 @@ async function cargarProyecto() {
   else { $('apoyo').removeAttribute('href'); $('apoyo').onclick = () => { ir('ajustes'); toast('Pon tu enlace de donaciones aquí, en Ajustes'); }; }
   $('donarSet').hidden = !PROY.puedeCambiar; $('donarUrl').value = u;
   $('discordSet').hidden = !PROY.puedeCambiar; $('discordUrl').value = PROY.discord || ''; $('discordUser').value = PROY.discordUser || '';
+  pintarRedesApp();
+}
+// redes de AlAire: en «Acerca de» (para todos) solo si hay alguna; en tu versión se editan en Ajustes
+const RED_APP = { tiktok: ['TikTok', u => 'https://www.tiktok.com/@' + u], instagram: ['Instagram', u => 'https://www.instagram.com/' + u], youtube: ['YouTube', u => 'https://www.youtube.com/@' + u],
+  x: ['X', u => 'https://x.com/' + u], kick: ['Kick', u => 'https://kick.com/' + u], discord: ['Discord', u => u] };
+function pintarRedesApp() {
+  const r = PROY.redes || {}, ks = Object.keys(RED_APP).filter(k => r[k]);
+  $('redesApp').hidden = !ks.length;
+  $('redesApp').innerHTML = ks.length ? '<span>Sigue a AlAire:</span>' + ks.map(k => `<a class="btn" href="${esc(RED_APP[k][1](encodeURIComponent(r[k]).replace(/%2F/g, '/').replace(/%3A/g, ':')))}" target="_blank" rel="noopener">${RED_APP[k][0]}</a>`).join('') : '';
+  $('redesSet').hidden = !PROY.puedeCambiar;
+  document.querySelectorAll('[data-red]').forEach(i => { if (document.activeElement !== i) i.value = r[i.dataset.red] || ''; });
+}
+async function guardarRedes() {
+  const redes = {}; document.querySelectorAll('[data-red]').forEach(i => redes[i.dataset.red] = i.value);
+  const r = await api('/api/proyecto', { redes }); if (r.error) return toast('⚠ ' + r.error);
+  toast(Object.keys(r.redes || {}).length ? '✓ Redes guardadas: salen en Acerca de' : 'Sin redes: no sale nada'); cargarProyecto();
 }
 async function guardarDiscord() {
   const r = await api('/api/proyecto', { discord: $('discordUrl').value, discordUser: $('discordUser').value }); if (r.error) return toast('⚠ ' + r.error);

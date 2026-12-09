@@ -254,7 +254,13 @@ const PROYECTO = path.join(__dirname, 'proyecto.json');
 const leerProyecto = () => { try { return JSON.parse(fs.readFileSync(PROYECTO, 'utf8')); } catch { return {}; } };
 const urlOk = u => { try { const x = new URL(String(u || '').trim()); return x.protocol === 'https:' ? x.href : ''; } catch { return ''; } };
 const discordUser = u => String(u || '').replace(/[<>"'&]/g, '').trim().slice(0, 40);
-app.get('/api/proyecto', (req, res) => { const p = leerProyecto(); res.json({ donar: urlOk(p.donar), discord: urlOk(p.discord), discordUser: discordUser(p.discordUser), puedeCambiar: EDICION === 'mio' }); });
+// redes de AlAire (salen en Ajustes → Acerca de cuando pongas alguna): usuario, o enlace https para el servidor de Discord
+const REDES_APP = ['tiktok', 'instagram', 'youtube', 'x', 'kick', 'discord'];
+const limpiarRedes = r => Object.fromEntries(REDES_APP.map(k => {
+  const v = String((r || {})[k] || '').trim();
+  return [k, k === 'discord' ? urlOk(v) : (v.replace(/^@/, '').match(/^[\w.-]{1,40}$/) || [''])[0]];
+}).filter(([, v]) => v));
+app.get('/api/proyecto', (req, res) => { const p = leerProyecto(); res.json({ donar: urlOk(p.donar), discord: urlOk(p.discord), discordUser: discordUser(p.discordUser), redes: limpiarRedes(p.redes), puedeCambiar: EDICION === 'mio' }); });
 app.post('/api/proyecto', (req, res) => {
   if (EDICION !== 'mio' || !esEstePC(req)) return res.status(403).json({ error: 'Solo en tu versión, desde este PC' });
   // solo cambia lo que mandes: «donar» (donaciones) y/o «discord» + «discordUser» (overlays a medida)
@@ -264,9 +270,10 @@ app.post('/api/proyecto', (req, res) => {
     if (u && !n[k]) return res.status(400).json({ error: 'Pega un enlace que empiece por https://' });
   }
   if ('discordUser' in b) n.discordUser = discordUser(b.discordUser);
+  if (b.redes && typeof b.redes === 'object') n.redes = limpiarRedes(b.redes);
   const p = { ...leerProyecto(), ...n };
   fs.writeFileSync(PROYECTO, JSON.stringify(p, null, 2));
-  res.json({ ok: true, donar: urlOk(p.donar), discord: urlOk(p.discord), discordUser: discordUser(p.discordUser) });
+  res.json({ ok: true, donar: urlOk(p.donar), discord: urlOk(p.discord), discordUser: discordUser(p.discordUser), redes: limpiarRedes(p.redes) });
 });
 // usar un paquete instalado (tema + alertas + pantallas de una vez) y volver a lo de antes
 require('./paquete-aplicar')({ app, config, saveConfig, broadcast: (...a) => broadcast(...a), ALERTAS, DIRECTO, DATA_DIR });

@@ -1,4 +1,4 @@
-// 🤝 Patrocinios: tus estadísticas, tu ficha para marcas y el informe de tus patrocinadores (todo sale de /api/estadisticas, en este PC)
+// 📊 Estadísticas (antes «Patrocinios»): tus estadísticas, tu ficha para marcas y el informe de tus patrocinadores (todo sale de /api/estadisticas, en este PC)
 let PAT_DIAS = 30, PAT = null;
 const PAT_NOM = { tiktok: 'TikTok', kick: 'Kick', twitch: 'Twitch', youtube: 'YouTube' };
 const patNum = n => Number(n || 0).toLocaleString('es');

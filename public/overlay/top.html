@@ -37,6 +37,47 @@
   .last b { color: var(--ink); font-weight: 600; }
   @keyframes in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
   @keyframes pulse { 50% { opacity: .35; } }
+  /* ---- otros diseños de la tabla (?vista=) ---- */
+  .av { flex: none; width: var(--av, 2.6em); height: var(--av, 2.6em); border-radius: 50%; object-fit: cover; display: grid; place-items: center; position: relative;
+    font: 800 calc(var(--av, 2.6em) * .42) var(--font-display); color: #fff; background: var(--pc, #6b7280); box-shadow: 0 0 0 .16em var(--pc, rgba(255,255,255,.25)); }
+  .av.tiktok { --pc: #fe2c55; } .av.kick { --pc: #53fc18; color: #0b0d0a; } .av.twitch { --pc: #9146ff; } .av.youtube { --pc: #ff0033; }
+  img.av { background: none; }
+  .avw { position: relative; display: inline-block; } .avw .mark { position: absolute; right: -.25em; bottom: -.2em; font-size: .7em; }
+  /* podio: el 1.º en medio y más alto, el 2.º a la izquierda y el 3.º a la derecha; del 4.º en adelante, en lista debajo */
+  ol.podio { display: block; }
+  .pod { display: grid; grid-template-columns: repeat(3, 1fr); align-items: end; gap: 8px; margin-top: 10px; }
+  .pz { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; text-align: center; }
+  .pz .name { max-width: 100%; font-weight: 700; font-size: .9rem; }
+  .pz .pts { font-size: .82rem; color: var(--ink-2); }
+  .pz .esc { width: 100%; border-radius: 10px 10px 4px 4px; display: grid; place-items: start center; padding-top: 6px;
+    font: 800 1.5rem var(--font-display); color: rgba(40,26,8,.7); text-shadow: none; filter: none; background: linear-gradient(180deg, var(--m1), var(--m2)); }
+  .pz.p1 { --m1: #ffe58a; --m2: #d79a12; --av: 3.4em; } .pz.p1 .esc { height: 4.6em; }
+  .pz.p2 { --m1: #f4f6f9; --m2: #9aa3af; --av: 2.7em; } .pz.p2 .esc { height: 3.3em; }
+  .pz.p3 { --m1: #f3b27a; --m2: #a8592a; --av: 2.7em; } .pz.p3 .esc { height: 2.4em; }
+  .pz .av { box-shadow: 0 0 0 .16em var(--m1); }
+  .pz.vacio { opacity: .35; }
+  .pz.p1 .corona { font-size: 1.1rem; line-height: 1; margin-bottom: -2px; }
+  .pz.new { animation: sube .6s var(--ease) both; } .pz.p2.new { animation-delay: .1s; } .pz.p3.new { animation-delay: .2s; }
+  @keyframes sube { from { opacity: 0; transform: translateY(14px); } }
+  .resto { margin-top: 8px; }
+  /* barras: cada uno con su barra, comparada con el primero */
+  ol.barras li { grid-template-columns: 30px auto 1fr auto; grid-template-rows: auto auto; row-gap: 4px; }
+  ol.barras .bar { grid-column: 2 / -1; height: 6px; border-radius: 99px; background: var(--track, rgba(255,255,255,.08)); overflow: hidden; }
+  ol.barras .bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent, #7c5cff), var(--pc2, #ff4d8d)); transition: width .8s var(--ease); }
+  /* tarjetas: una cuadrícula con la foto grande */
+  ol.tarjetas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .tj { display: flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: calc(var(--radius) * .8); background: var(--track, rgba(255,255,255,.06)); min-width: 0; --av: 2.3em; }
+  .tj .tx { min-width: 0; display: flex; flex-direction: column; } .tj .name { font-weight: 700; font-size: .9rem; } .tj .pts { font-size: .8rem; color: var(--ink-2); }
+  .tj .n { margin-left: auto; font: 800 1rem var(--font-display); color: var(--ink-3); }
+  .tj.t0 { grid-column: 1 / -1; --av: 3em; } .tj.t0 .name { font-size: 1.1rem; } .tj.t0 .n { color: #f5c542; font-size: 1.3rem; }
+  .tj.new { animation: in .4s var(--ease) both; }
+  /* uno cada vez: ocupa poco; va pasando del 1.º al último */
+  ol.rotar { position: relative; min-height: 4.2em; }
+  .ro { position: absolute; inset: 0; display: flex; align-items: center; gap: 12px; opacity: 0; transform: translateY(8px); transition: opacity .5s var(--ease), transform .5s var(--ease); --av: 3.2em; }
+  .ro.on { opacity: 1; transform: none; }
+  .ro .tx { display: flex; flex-direction: column; min-width: 0; } .ro .pos { font: 800 .85rem var(--font-display); color: var(--ink-3); letter-spacing: .06em; }
+  .ro .name { font-weight: 800; font-size: 1.25rem; } .ro .pts { color: var(--ink-2); font-size: .9rem; }
+  .ro.r0 .pos { color: #f5c542; }
 </style>
 </head>
 <body>
@@ -76,10 +117,42 @@ function medal(i) {
     <text x="12" y="19.9" text-anchor="middle">${i + 1}</text></svg>`;
 }
 const rk = i => MEDALS && i < 3 ? medal(i) : `<span class="rk num">${String(i + 1).padStart(2, '0')}</span>`;
+// ?vista=lista (la de siempre) · podio · barras · tarjetas · rotar (uno cada vez, ?cada=5 segundos)
+const VISTA = ['podio', 'barras', 'tarjetas', 'rotar'].includes(param('vista', '')) ? param('vista', '') : 'lista';
+// foto grande: la de su perfil o la inicial con el color de su plataforma, y el logo de la plataforma en la esquina
+const ini = d => (String(d.user || '?').replace(/^@/, '')[0] || '?').toUpperCase();
+function sinFoto(img) { const s = document.createElement('span'); s.className = img.className; s.textContent = img.dataset.i; img.replaceWith(s); }
+const av = d => `<span class="avw">${d.avatar && FOTOS ? `<img class="av ${d.platform}" src="${esc(d.avatar)}" alt="" data-i="${esc(ini(d))}" onerror="sinFoto(this)">`
+  : `<span class="av ${d.platform}">${esc(ini(d))}</span>`}${mark(d.platform)}</span>`;
+const rotando = {};
+function vista(id, list, valueHtml, empty, before) {
+  const el = $(id); el.className = VISTA;
+  if (!list.length) { el.innerHTML = `<div class="empty">${empty}</div>`; return; }
+  const nuevo = d => before.has(d.platform + d.user) ? '' : ' new';
+  if (VISTA === 'podio') {
+    const pz = (d, i) => d ? `<div class="pz p${i + 1}${nuevo(d)}">${i === 0 ? '<span class="corona">👑</span>' : ''}${av(d)}<span class="name">${esc(d.user)}</span><span class="pts num">${valueHtml(d)}</span><div class="esc">${i + 1}</div></div>`
+      : `<div class="pz p${i + 1} vacio"><div class="esc">${i + 1}</div></div>`;
+    el.innerHTML = `<div class="pod">${pz(list[1], 1)}${pz(list[0], 0)}${pz(list[2], 2)}</div>`
+      + (list.length > 3 ? `<ol class="resto">${list.slice(3).map((d, j) => `<li class="${nuevo(d).trim()}">${rk(j + 3)}${face(d)}<span class="name">${esc(d.user)}</span><span class="pts num">${valueHtml(d)}</span></li>`).join('')}</ol>` : '');
+  } else if (VISTA === 'barras') {
+    const max = Math.max(1, ...list.map(d => d.points ?? d.likes ?? 0));
+    el.innerHTML = list.map((d, i) => `<li class="${nuevo(d).trim()}">${rk(i)}${face(d)}<span class="name">${esc(d.user)}</span><span class="pts num">${valueHtml(d)}</span>
+      <span class="bar"><i style="width:${Math.max(4, Math.round(100 * (d.points ?? d.likes ?? 0) / max))}%"></i></span></li>`).join('');
+  } else if (VISTA === 'tarjetas') {
+    el.innerHTML = list.map((d, i) => `<div class="tj t${i}${nuevo(d)}">${av(d)}<span class="tx"><span class="name">${esc(d.user)}</span><span class="pts num">${valueHtml(d)}</span></span><span class="n">#${i + 1}</span></div>`).join('');
+  } else { // rotar
+    el.innerHTML = list.map((d, i) => `<div class="ro r${i}">${av(d)}<span class="tx"><span class="pos">#${i + 1}${i === 0 ? ' 👑' : ''}</span><span class="name">${esc(d.user)}</span><span class="pts num">${valueHtml(d)}</span></span></div>`).join('');
+    const r = rotando[id] ||= { i: 0, t: null }; r.i = Math.min(r.i, list.length - 1);
+    const ver = () => { const its = el.querySelectorAll('.ro'); its.forEach((x, k) => x.classList.toggle('on', k === r.i)); };
+    ver(); clearInterval(r.t);
+    if (list.length > 1) r.t = setInterval(() => { r.i = (r.i + 1) % el.querySelectorAll('.ro').length; ver(); }, Math.max(2, numParam('cada', 5)) * 1000);
+  }
+}
 function rank(id, list, valueHtml, empty) {
   const sig = JSON.stringify(list);
   if (sig === sigs[id]) return; sigs[id] = sig;
   const before = prev[id] || new Set();
+  if (VISTA !== 'lista') { vista(id, list, valueHtml, empty, before); prev[id] = new Set(list.map(d => d.platform + d.user)); return; }
   $(id).innerHTML = list.map((d, i) => `
     <li class="${before.has(d.platform + d.user) ? '' : 'new'}">${rk(i)}${face(d)}
       <span class="name">${esc(d.user)}</span><span class="pts num">${valueHtml(d)}</span></li>`).join('')

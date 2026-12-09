@@ -20,7 +20,28 @@ module.exports = function directo({ app, state, config, saveConfig, broadcast, l
   config.pantallas = Object.fromEntries(Object.entries(TEXTOS).map(([k, v]) => [k, { ...v, ...((config.pantallas || {})[k] || {}) }]));
   let pantalla = null;
   const pubPantalla = () => pantalla && { ...pantalla };
-  app.get('/api/pantalla', (req, res) => res.json({ pantalla: pubPantalla(), textos: config.pantallas, escena: config.pantallaEscena || '', escenaEn: config.pantallaEscenaEn || 'hv' }));
+  // cómo se ven las pantallas (Overlays → Pantallas de tu directo → Personalizar): fondo, letra, colores y qué sale
+  const ESTILO_PANT = { fondo: 'animado', color: '#0b0c11', archivo: '', oscuro: 0.35, desenfoque: 0, colores: 'tema', c1: '#7c5cff', c2: '#ff4d8d', fuente: '', fuentet: '', chat: true, meta: true, redes: true, reloj: true };
+  const hexOk = v => /^#[0-9a-f]{6}$/i.test(String(v || '')) ? String(v) : null;
+  function limpiarEstiloPant(b) {
+    const e = { ...ESTILO_PANT, ...(config.pantallaEstilo || {}) };
+    if (['animado', 'color', 'imagen'].includes(b.fondo)) e.fondo = b.fondo;
+    if (['tema', 'propios'].includes(b.colores)) e.colores = b.colores;
+    for (const k of ['color', 'c1', 'c2']) if (k in b && hexOk(b[k])) e[k] = b[k];
+    if ('archivo' in b) e.archivo = /^[^/\\<>"]{1,120}$/.test(String(b.archivo || '')) ? String(b.archivo) : '';
+    for (const k of ['fuente', 'fuentet']) if (k in b) e[k] = /^(p:)?[\w.\- ]{0,80}$/.test(String(b[k] || '')) ? String(b[k] || '') : '';
+    if ('oscuro' in b) e.oscuro = Math.max(0, Math.min(0.85, Number(b.oscuro) || 0));
+    if ('desenfoque' in b) e.desenfoque = Math.max(0, Math.min(20, Number(b.desenfoque) || 0));
+    for (const k of ['chat', 'meta', 'redes', 'reloj']) if (k in b) e[k] = !!b[k];
+    return e;
+  }
+  const estiloPant = () => ({ ...ESTILO_PANT, ...(config.pantallaEstilo || {}) });
+  app.post('/api/pantalla/estilo', (req, res) => {
+    config.pantallaEstilo = limpiarEstiloPant(req.body || {}); saveConfig();
+    broadcast({ type: 'pantallaEstilo', estilo: config.pantallaEstilo });
+    res.json({ ok: true, estilo: config.pantallaEstilo });
+  });
+  app.get('/api/pantalla', (req, res) => res.json({ pantalla: pubPantalla(), textos: config.pantallas, escena: config.pantallaEscena || '', escenaEn: config.pantallaEscenaEn || 'hv', estilo: estiloPant() }));
   // diseño de las pantallas: '' = el normal (con tu tema) · o una escena instalada (un paquete hecho para ti)
   // en: 'hv' = en horizontal y en vertical · 'h' = solo horizontal (Kick / OBS) · 'v' = solo vertical (TikTok): en el otro sale el diseño normal
   function ponerEscena(id, en) {
