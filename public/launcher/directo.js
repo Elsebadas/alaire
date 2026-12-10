@@ -150,7 +150,7 @@ function relojDir() {
 }
 setInterval(relojDir, 500);
 setInterval(() => { if ($('p-directo').classList.contains('on')) fetch('/api/resumen').then(r => r.json()).then(r => { DIR.resumen = r; pintarResumen(); }).catch(() => {}); }, 20000);
-if ($('p-directo').classList.contains('on')) cargarDirecto();
+if ($('p-directo').classList.contains('on') || $('p-dinamicas').classList.contains('on')) cargarDirecto();
 
 // QR, IP y PIN: difuminados hasta que haces clic (así no salen en el directo si enseñas la app). Se vuelven a tapar a los 30 s.
 function verSecretos(el) {

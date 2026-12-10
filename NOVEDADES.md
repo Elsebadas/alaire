@@ -1,6 +1,7 @@
 ## Novedades de la versión 0.2.8
 
 - **Arreglo: subir imágenes, GIF, vídeos y sonidos**: si el archivo se llamaba igual que otro que ya tenías (por ejemplo «giphy.gif» o «descarga.gif»), o tenía emojis en el nombre, sustituía al anterior y se seguía viendo el primero. Ahora cada uno se guarda aparte («giphy-2.gif») y sale para elegirlo.
+- **Partidas con viewers ahora está en Encuestas**: la cola para jugar con tu chat se maneja junto a las encuestas y los sorteos. En Directo quedan las pantallas y el resumen.
 
 ## Novedades de la versión 0.2.7
 

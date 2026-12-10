@@ -798,9 +798,9 @@
 
     </section>
 
-    <!-- DIRECTO: pantallas, cola y resumen -->
+    <!-- DIRECTO: pantallas y resumen -->
     <section class="page lec din dir" id="p-directo">
-      <div class="lec-head"><div class="tx"><h1>Directo</h1><p>Pantallas de pausa, partidas con viewers y el resumen de cada directo.</p></div></div>
+      <div class="lec-head"><div class="tx"><h1>Directo</h1><p>Pantallas de pausa y el resumen de cada directo.</p></div></div>
 
       <h2>Pantallas</h2>
       <div class="card">
@@ -811,19 +811,6 @@
           <span class="sp" style="flex:1"></span>
           <button class="btn" onclick="api('/api/pantalla/tiempo',{minutos:1})">+1 min</button><button class="btn" onclick="api('/api/pantalla/tiempo',{minutos:5})">+5 min</button>
           <button class="btn danger" onclick="api('/api/pantalla/quitar')">✕ Quitar pantalla</button></div></div>
-      </div>
-
-      <h2>Partidas con viewers</h2>
-      <div class="card">
-        <div class="set" style="padding-top:0"><div class="tx"><b>Comando para apuntarse</b><span>Con «!salir» se quitan de la cola.</span></div><input type="text" id="colCmd" maxlength="20" style="max-width:180px" onchange="ajustesCola()"></div>
-        <div class="set"><div class="tx"><b>Jugadores por partida</b><span>Cuántos saca cada vez que pulsas «Siguientes».</span></div><input type="number" id="colGrupo" min="1" max="10" onchange="ajustesCola()"></div>
-        <div class="set"><div class="tx"><b>Una vez por directo</b><span>Quien ya jugó no puede volver a apuntarse, para que entre más gente.</span></div><input type="checkbox" id="colUnaVez" onchange="ajustesCola()"></div>
-        <div class="din-bts"><button class="btn pri" id="colAbrir" onclick="api('/api/cola/abrir',{abierta:!DIR.cola.abierta})">▶ Abrir la cola</button>
-          <button class="btn gold" id="colSig" onclick="api('/api/cola/siguiente')">Siguientes</button>
-          <button class="btn danger" onclick="confirm('¿Vaciar la cola y quitar a los que juegan?') && api('/api/cola/vaciar')">✕ Vaciar</button>
-          <button class="btn ghost" onclick="simularCola()" title="Gente inventada se apunta, para ver cómo queda">Probar con chat de mentira</button></div>
-        <div class="din-vivo"><div class="din-estado" id="colEstado"></div>
-          <div class="dos"><div><span class="lb">Jugando ahora</span><div id="colJuegan"></div></div><div><span class="lb">En cola</span><div id="colLista" class="lista-cola"></div></div></div></div>
       </div>
 
       <div style="display:flex;align-items:center;gap:10px;margin:26px 0 10px"><h2 style="margin:0;flex:1">Resumen del directo</h2>
@@ -837,13 +824,12 @@
         <p class="nota" style="margin:12px 0 0">Se empieza a contar solo cuando abres la app y el último directo terminó hace más de 4 horas. Lo del modo prueba no cuenta.</p>
       </div>
       <p class="nota">Ya van dentro del overlay «Todo en uno». Si prefieres fuentes sueltas en OBS:<br>
-        Pantallas (tamaño del lienzo): <code id="pantLink"></code> <button class="btn" style="padding:3px 10px" onclick="copiar('pantLink')">Copiar</button><br>
-        Cola (420 × 220): <code id="colaLink"></code> <button class="btn" style="padding:3px 10px" onclick="copiar('colaLink')">Copiar</button></p>
+        Pantallas (tamaño del lienzo): <code id="pantLink"></code> <button class="btn" style="padding:3px 10px" onclick="copiar('pantLink')">Copiar</button></p>
     </section>
 
-    <!-- ENCUESTAS Y SORTEOS -->
-    <section class="page lec din" id="p-dinamicas">
-      <div class="lec-head"><div class="tx"><h1>Encuestas y sorteos</h1><p>El chat de TikTok, Kick, Twitch y YouTube vota o se apunta a la vez, y sale en tu directo.</p></div></div>
+    <!-- ENCUESTAS, SORTEOS Y PARTIDAS CON VIEWERS -->
+    <section class="page lec din dir" id="p-dinamicas">
+      <div class="lec-head"><div class="tx"><h1>Encuestas y sorteos</h1><p>El chat de TikTok, Kick, Twitch y YouTube vota, se apunta a sorteos o a jugar contigo, y sale en tu directo.</p></div></div>
 
       <h2>Encuesta</h2>
       <div class="card">
@@ -885,9 +871,23 @@
           <button class="btn ghost" onclick="simularDin('sorteo')" title="Gente inventada se apunta durante unos segundos, para ver cómo queda">Probar con chat de mentira</button></div>
         <div class="din-vivo" id="dinSorVivo"></div>
       </div>
-      <p class="nota">Ya van dentro del overlay «Todo en uno» y solo se ven mientras hay una encuesta o un sorteo. Si prefieres fuentes sueltas en OBS (420 × 300):<br>
+      <h2>Partidas con viewers</h2>
+      <div class="card">
+        <div class="set" style="padding-top:0"><div class="tx"><b>Comando para apuntarse</b><span>Con «!salir» se quitan de la cola.</span></div><input type="text" id="colCmd" maxlength="20" style="max-width:180px" onchange="ajustesCola()"></div>
+        <div class="set"><div class="tx"><b>Jugadores por partida</b><span>Cuántos saca cada vez que pulsas «Siguientes».</span></div><input type="number" id="colGrupo" min="1" max="10" onchange="ajustesCola()"></div>
+        <div class="set"><div class="tx"><b>Una vez por directo</b><span>Quien ya jugó no puede volver a apuntarse, para que entre más gente.</span></div><input type="checkbox" id="colUnaVez" onchange="ajustesCola()"></div>
+        <div class="din-bts"><button class="btn pri" id="colAbrir" onclick="api('/api/cola/abrir',{abierta:!DIR.cola.abierta})">▶ Abrir la cola</button>
+          <button class="btn gold" id="colSig" onclick="api('/api/cola/siguiente')">Siguientes</button>
+          <button class="btn danger" onclick="confirm('¿Vaciar la cola y quitar a los que juegan?') && api('/api/cola/vaciar')">✕ Vaciar</button>
+          <button class="btn ghost" onclick="simularCola()" title="Gente inventada se apunta, para ver cómo queda">Probar con chat de mentira</button></div>
+        <div class="din-vivo"><div class="din-estado" id="colEstado"></div>
+          <div class="dos"><div><span class="lb">Jugando ahora</span><div id="colJuegan"></div></div><div><span class="lb">En cola</span><div id="colLista" class="lista-cola"></div></div></div></div>
+      </div>
+
+      <p class="nota">Ya van dentro del overlay «Todo en uno» y solo se ven mientras hay una encuesta, un sorteo o la cola abierta. Si prefieres fuentes sueltas en OBS (420 × 300):<br>
         Encuesta: <code id="dinEncLink"></code> <button class="btn" style="padding:3px 10px" onclick="copiar('dinEncLink')">Copiar</button><br>
-        Sorteo: <code id="dinSorLink"></code> <button class="btn" style="padding:3px 10px" onclick="copiar('dinSorLink')">Copiar</button></p>
+        Sorteo: <code id="dinSorLink"></code> <button class="btn" style="padding:3px 10px" onclick="copiar('dinSorLink')">Copiar</button><br>
+        Cola (420 × 220): <code id="colaLink"></code> <button class="btn" style="padding:3px 10px" onclick="copiar('colaLink')">Copiar</button></p>
     </section>
 
     <!-- MÓDULOS -->
@@ -1024,7 +1024,7 @@ function ir(p) {
   if (p === 'alertas') window.cargarAlertas?.();
   if (p === 'paquetes') window.cargarPaquetes?.();
   if (p === 'recompensas') window.cargarRec?.();
-  if (p === 'dinamicas') window.cargarDinamicas?.();
+  if (p === 'dinamicas') { window.cargarDinamicas?.(); window.cargarDirecto?.(); } // la cola de partidas va aquí
   if (p === 'directo' || p === 'deck') window.cargarDirecto?.();
   localStorage.setItem('pagina', p);
 }
