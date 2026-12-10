@@ -1,3 +1,7 @@
+## Novedades de la versión 0.2.8
+
+- **Arreglo: subir imágenes, GIF, vídeos y sonidos**: si el archivo se llamaba igual que otro que ya tenías (por ejemplo «giphy.gif» o «descarga.gif»), o tenía emojis en el nombre, sustituía al anterior y se seguía viendo el primero. Ahora cada uno se guarda aparte («giphy-2.gif») y sale para elegirlo.
+
 ## Novedades de la versión 0.2.7
 
 - **Web nueva**: el morado y rosa de siempre, cada función con su captura grande, una cinta con el chat en directo y las descargas de siempre.

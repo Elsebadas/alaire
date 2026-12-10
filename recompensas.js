@@ -11,6 +11,7 @@ const LISTA_EF = require('./public/overlay/efectos-lista.js');
 const EFECTOS = ['ninguno', ...LISTA_EF.ids];
 const TEMPORADAS = { halloween: '🎃 Halloween', navidad: '🎄 Navidad', sanvalentin: '💘 San Valentín', aniversario: '🎂 Aniversario', especial: '⭐ Especial' };
 const IMG_EXT = /\.(png|jpe?g|gif|webp)$/i;
+const nombreLibre = require('./nombre-libre');
 const MEDIA_EXT = /\.(png|jpe?g|gif|webp|webm|mp4)$/i; // también vídeos, para los overlays de imagen (WebM puede ir sin fondo)
 // TikTok no da su lista de regalos gratis: estos son los más comunes (nombre en inglés, que es como llegan, y en español).
 // El dibujo real y el precio exacto se guardan solos la primera vez que alguien te manda cada regalo.
@@ -130,8 +131,9 @@ module.exports = function recompensas({ app, express, broadcast, DATA_DIR, pushE
     if (!MEDIA_EXT.test(base) || base.startsWith('.')) return res.status(400).json({ error: 'Tiene que ser png, jpg, gif, webp, webm o mp4' });
     if (IMG_EXT.test(base) && req.body?.length > 20 * 1024 * 1024) return res.status(400).json({ error: 'Imagen muy grande: máximo 20 MB' });
     if (!req.body?.length) return res.status(400).json({ error: 'Archivo vacío' });
-    fs.writeFileSync(path.join(IMG, base), req.body);
-    res.json({ ok: true, nombre: base });
+    const nombre = nombreLibre(IMG, base, req.body); // dos «giphy.gif» distintos ya no se pisan
+    fs.writeFileSync(path.join(IMG, nombre), req.body);
+    res.json({ ok: true, nombre });
   });
   app.delete('/api/recompensas/imagen/:f', (req, res) => {
     const f = path.basename(req.params.f);

@@ -512,9 +512,10 @@ app.get('/api/sonidos', (req, res) => {
   res.json({ files });
 });
 app.post('/api/sonidos', express.raw({ type: () => true, limit: '15mb' }), (req, res) => {
-  const name = cleanSoundName(req.query.nombre);
+  let name = cleanSoundName(req.query.nombre);
   if (!name) return res.status(400).json({ ok: false, error: 'Tiene que ser mp3, ogg, wav, m4a o webm' });
   if (!req.body?.length) return res.status(400).json({ ok: false, error: 'Archivo vacío' });
+  name = require('./nombre-libre')(SOUND_DIR, name, req.body); // dos sonidos distintos con el mismo nombre ya no se pisan
   fs.writeFileSync(path.join(SOUND_DIR, name), req.body);
   res.json({ ok: true, name });
 });
