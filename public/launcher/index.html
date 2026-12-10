@@ -478,6 +478,7 @@
             <div class="link"><span class="lb"><i class="pt" style="--pc:var(--twitch)"></i>Twitch · horizontal</span><code id="lT"></code><button class="btn" onclick="copiar('lT')">Copiar</button></div>
             <div class="link"><span class="lb"><i class="pt" style="--pc:var(--yt)"></i>YouTube · horizontal</span><code id="lY"></code><button class="btn" onclick="copiar('lY')">Copiar</button></div>
             <div class="link"><span class="lb"><i class="pt" style="--pc:var(--tt)"></i>TikTok · vertical</span><code id="lV"></code><button class="btn" onclick="copiar('lV')">Copiar</button></div>
+            <div class="link"><span class="lb"><i class="pt" style="--pc:var(--tt)"></i>TikTok · horizontal</span><code id="lVH"></code><button class="btn" onclick="copiar('lVH')">Copiar</button></div>
             <p class="ini-nota">Con un enlace por plataforma, las alertas de cada una salen solo en su directo. Lo que marques «En los 4 directos» en Overlays sale en todos.</p>
           </details>
         </div>
@@ -1007,6 +1008,7 @@ function copiar(id) { navigator.clipboard.writeText($(id).textContent).then(() =
 $('host').textContent = 'Overlays activos en ' + location.host;
 ['kick:lK', 'twitch:lT', 'youtube:lY'].forEach(x => { const [p, id] = x.split(':'); $(id).textContent = `${location.origin}/overlay/todo.html?plataforma=${p}`; });
 $('lV').textContent = `${location.origin}/overlay/todo.html?plataforma=tiktok&formato=vertical`;
+$('lVH').textContent = `${location.origin}/overlay/todo.html?plataforma=tiktok&formato=horizontal`;
 $('lA').textContent = `${location.origin}/overlay/todo.html?plataforma=todas`;
 
 // ---------- navegación ----------

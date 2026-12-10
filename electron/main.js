@@ -146,6 +146,7 @@ function menuBandeja() {
     { type: 'separator' },
     { label: 'Copiar enlace «Todo en uno» horizontal (OBS)', click: () => clipboard.writeText(`${BASE}/overlay/todo.html`) },
     { label: 'Copiar enlace «Todo en uno» vertical (TikTok)', click: () => clipboard.writeText(`${BASE}/overlay/todo.html?formato=vertical`) },
+    { label: 'Copiar enlace TikTok horizontal (OBS)', click: () => clipboard.writeText(`${BASE}/overlay/todo.html?plataforma=tiktok&formato=horizontal`) },
     { type: 'separator' },
     { label: 'Programas que se abren con la app', submenu: [
       ...progs, ...(progs.length ? [{ type: 'separator' }] : []),

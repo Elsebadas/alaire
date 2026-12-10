@@ -48,7 +48,7 @@
   #fmt button[data-v="kick"].on { background: #53fc18; color: #0b0d0a; }
   #fmt button[data-v="twitch"].on { background: #9146ff; color: #fff; }
   #fmt button[data-v="youtube"].on { background: #ff0033; color: #fff; }
-  #fmt button[data-v="tiktok"].on { background: linear-gradient(135deg, #25f4ee, #fe2c55); color: #fff; }
+  #fmt button[data-v="tiktok"].on, #fmt button[data-v="tiktokh"].on { background: linear-gradient(135deg, #25f4ee, #fe2c55); color: #fff; }
   #fmt button[data-v="todas"].on { background: linear-gradient(135deg, #8b6cff, #e0459b); color: #fff; }
   .junto-tx { display: block; font-size: 11.5px; color: var(--mut); font-weight: 400; margin-top: 2px; }
   .seg[data-k="diseno"] { flex-wrap: wrap; max-width: 230px; justify-content: flex-end; }
@@ -748,7 +748,7 @@
       </div>
     </section>
     <div class="bar">
-      <div class="seg" id="fmt" title="Cada plataforma tiene su enlace: sus alertas solo salen en su directo"><button data-v="kick" class="on">Kick</button><button data-v="twitch">Twitch</button><button data-v="youtube">YouTube</button><button data-v="tiktok">TikTok · vertical</button><button data-v="todas" title="Un solo enlace horizontal con todo junto: alertas, chat, meta… de todas tus plataformas">Todo en uno</button></div>
+      <div class="seg" id="fmt" title="Cada plataforma tiene su enlace: sus alertas solo salen en su directo"><button data-v="kick" class="on">Kick</button><button data-v="twitch">Twitch</button><button data-v="youtube">YouTube</button><button data-v="tiktok">TikTok · vertical</button><button data-v="tiktokh" title="Si emites en TikTok en horizontal (por ejemplo con OBS)">TikTok · horizontal</button><button data-v="todas" title="Un solo enlace horizontal con todo junto: alertas, chat, meta… de todas tus plataformas">Todo en uno</button></div>
       <span class="sp"></span>
       <span id="saved">✓ Guardado</span>
       <button class="btn" onclick="testAlert()" title="Sale aquí y en OBS / TikTok LIVE Studio (no cuenta para la meta)">Probar alerta</button>
@@ -850,9 +850,13 @@ const LAYOUTS = {
 };
 // cada plataforma tiene su enlace: Kick, Twitch y YouTube en horizontal (comparten el mismo sitio de cada overlay) y TikTok en vertical
 const PLATS = ['kick', 'twitch', 'youtube', 'tiktok', 'todas'], NOMPLAT = { kick: 'Kick', twitch: 'Twitch', youtube: 'YouTube', tiktok: 'TikTok', todas: 'todas tus plataformas' };
-let PLATV = (() => { const q = new URLSearchParams(location.search); if (PLATS.includes(q.get('plataforma'))) return q.get('plataforma'); if (q.get('formato') === 'vertical') return 'tiktok';
-  try { const g = localStorage.getItem('ov-plat'); if (PLATS.includes(g)) return g; } catch {} return 'kick'; })();
-let fmtV = PLATV === 'tiktok' ? 'v' : 'h';
+// botón elegido: la plataforma y además «tiktokh» = TikTok en horizontal (misma escena horizontal que Kick, Twitch y YouTube)
+let BOTV = (() => { const q = new URLSearchParams(location.search);
+  if (q.get('plataforma') === 'tiktok' && q.get('formato') === 'horizontal') return 'tiktokh';
+  if (PLATS.includes(q.get('plataforma'))) return q.get('plataforma'); if (q.get('formato') === 'vertical') return 'tiktok';
+  try { const g = localStorage.getItem('ov-plat'); if (PLATS.includes(g) || g === 'tiktokh') return g; } catch {} return 'kick'; })();
+let PLATV = BOTV === 'tiktokh' ? 'tiktok' : BOTV;
+let fmtV = BOTV === 'tiktok' ? 'v' : 'h';
 // lo que se puede juntar «en los 4 directos» (el resto, como las alertas, sale solo en su plataforma)
 const JUNTABLE = ['chat', 'top', 'espectadores', 'meta', 'regalos'];
 let JUNTO = { chat: true, top: true, espectadores: true, meta: false, regalos: false };
@@ -1024,8 +1028,8 @@ function render() {
     d.addEventListener('pointerenter', () => f()?.classList.add('vivo')); d.addEventListener('pointerleave', () => d.dataset.id !== SEL && f()?.classList.remove('vivo'));
   });
   scene.querySelectorAll('.drag .asa').forEach(a => a.addEventListener('pointerdown', estirarCam));
-  document.querySelectorAll('#fmt button').forEach(b => b.classList.toggle('on', b.dataset.v === PLATV));
-  const todo = host() + DIR + 'todo.html?plataforma=' + PLATV + (fmtV === 'v' ? '&formato=vertical' : '');
+  document.querySelectorAll('#fmt button').forEach(b => b.classList.toggle('on', b.dataset.v === BOTV));
+  const todo = host() + DIR + 'todo.html?plataforma=' + PLATV + (fmtV === 'v' ? '&formato=vertical' : PLATV === 'tiktok' ? '&formato=horizontal' : '');
   $('enlaceTodo').innerHTML = `<span class="em">${fmtV === 'v' ? '📱' : '📺'}</span>
     <div class="tx">${PLATV === 'todas' ? `<b>Tu enlace «Todo en uno» · OBS</b><small>Un solo overlay horizontal con todo junto (alertas, chat, meta… de Kick, Twitch, YouTube y TikTok) · ${L.W} × ${L.H}.</small>`
       : `<b>Tu enlace para ${NOMPLAT[PLATV]}${fmtV === 'v' ? ' · TikTok LIVE Studio' : ' · OBS'}</b><small>Pégalo como fuente de navegador en la escena de tu directo de ${NOMPLAT[PLATV]} · ${L.W} × ${L.H}. Las alertas salen solo las de ${NOMPLAT[PLATV]}; lo marcado 🌐 sale en los 4.</small>`}</div>
@@ -1557,13 +1561,13 @@ document.querySelectorAll('.seg').forEach(s => s.addEventListener('click', e => 
   s.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
   if (s.id === 'bg') { scene.className = 'scene ' + b.dataset.v + (fmtV === 'v' ? ' vert' : ''); return; }
   if (s.id === 'data') mode = b.dataset.v;
-  if (s.id === 'fmt') { PLATV = b.dataset.v; fmtV = PLATV === 'tiktok' ? 'v' : 'h'; OVS = lay(fmtV).ovs; try { localStorage.setItem('ov-plat', PLATV); } catch {} if (SEL && !OVS.some(x => x.f === SEL)) SEL = null; }
+  if (s.id === 'fmt') { BOTV = b.dataset.v; PLATV = BOTV === 'tiktokh' ? 'tiktok' : BOTV; fmtV = BOTV === 'tiktok' ? 'v' : 'h'; OVS = lay(fmtV).ovs; try { localStorage.setItem('ov-plat', BOTV); } catch {} if (SEL && !OVS.some(x => x.f === SEL)) SEL = null; }
   if (s.id === 'solo') SOLO[fmtV] = b.dataset.v;
   later();
 }));
 addEventListener('resize', fit);
 if (PQ.get('fondojuego') === 'claro') scene.className = 'scene ' + PQ.get('fondojuego');
-document.querySelectorAll('#fmt button').forEach(b => b.classList.toggle('on', b.dataset.v === PLATV));
+document.querySelectorAll('#fmt button').forEach(b => b.classList.toggle('on', b.dataset.v === BOTV));
 // arranque: sonidos → ajustes guardados → vista previa (y se vuelve a guardar la escena, por si cambió algo)
 // ---------- módulos instalados (desde el launcher): temas, overlays y sus ajustes ----------
 async function cargarModulos() {
