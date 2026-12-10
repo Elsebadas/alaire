@@ -8,6 +8,9 @@
 - **Personalizar pantallas con paquetes**: nuevo selector **Diseño** para elegir las pantallas de cualquier paquete instalado (o la normal). El color o la imagen de fondo y la letra que elijas ahora se aplican también encima del paquete; **↺ Volver al tema** deja el paquete como venía.
 - **Arreglo**: con un paquete aplicado, «Color principal» y «Segundo color» salían en negro en Overlays.
 - **La cámara también se pone con el paquete**: al usar un paquete, el marco de la cámara pasa a «Como mis overlays» y coge el marco que traiga el paquete. Con «Volver a lo de antes» vuelve el tuyo.
+- **Tus redes sociales, también en «Personalizar pantallas»**: un recuadro con TikTok, Instagram, Kick, YouTube, X, Discord, Twitch y Facebook, con su @, para escribir tus usuarios sin buscar el overlay de redes.
+- **Cambiar colores ya no pone lenta la app**: mientras mueves el selector de color, la vista previa espera a que pares en vez de recargarse a cada paso.
+- **El color «Fondo» de las tarjetas se ve también en la meta y los tops**, que antes no llevaban tarjeta.
 - **Tus redes en las pantallas de los paquetes**: los paquetes pueden traer la pieza «Redes sociales del streamer», que enseña sola las redes que escribes en Overlays → Redes sociales (TikTok, Kick, Instagram, YouTube, X, Discord, Twitch, Facebook) con su icono y tu @usuario. Solo salen las que tengas puestas.
 - **Papelera en las imágenes de las alertas**: en Alertas → Imagen, cada imagen subida tiene un 🗑 para borrarla. Los avisos y recompensas que la usaban vuelven a su imagen automática.
 
