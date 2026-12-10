@@ -14,6 +14,8 @@
 - **«Hecho con AlAire»** va siempre en el directo: un aviso pequeño que sale 5 segundos cada 5 o 10 minutos. Se puede mover y elegir la frase, pero no quitar. Así la app sigue siendo gratis para todos.
 - **Cambiar el tamaño del lienzo ya no desordena los overlays**: cada uno se pasa al lienzo nuevo pegado a su lado y sin salirse de la pantalla, y si vuelves al lienzo de antes todo queda exactamente donde estaba. Además, la cámara, la encuesta y el patrocinador tienen un sitio de serie que ya no se pisa con otros.
 - **Los overlays ya no se cortan al hacerlos pequeños**: si lo de dentro no cabe, el overlay entero se encoge para caber en su recuadro.
+- **Web nueva**: diseño más limpio y propio, con el piloto «AL AIRE», las funciones principales con su captura y las descargas de siempre.
+- **La app con el estilo de la web nueva**: colores de tinta, letra Inter, botones planos y el piloto «AL AIRE» junto a la versión. También en el Multichat y el editor de Overlays, en modo oscuro y claro, con todas las paletas.
 - **Alertas por plataforma**: TikTok, Kick, Twitch y YouTube pueden tener cada una su propio diseño, sonido y textos (o usar el mismo para todas). «Probar alerta» en Overlays prueba la de la plataforma que estás mirando.
 
 ## Novedades de la versión 0.2.5

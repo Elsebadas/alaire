@@ -201,12 +201,14 @@
   #selBox .nombre { font-size: 15px; font-weight: 600; margin: 8px 0 2px; }
   /* lista «Tus overlays»: botones con icono; el que editas, con el degradado de AlAire */
   .chips { display: flex; flex-wrap: wrap; gap: 7px; margin: 10px 0 4px; clear: both; } /* clear: la leyenda va flotando y sin esto la lista se aplastaba a su lado */
-  .chips .gr { flex: 1 0 100%; display: flex; align-items: center; gap: 7px; color: #c4c7cf; font-size: 10.5px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; margin: 8px 0 1px; }
-  .chips .gr::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #ff3b4f; box-shadow: 0 0 8px #ff3b4f; }
+  .chips .gr { flex: 1 0 100%; display: flex; align-items: center; gap: 7px; color: #c4c7cf; font-size: 12px; font-weight: 500; margin: 8px 0 1px; }
+  .chips .gr::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--aire, #ff4d4f); }
   .chips .gr.mas::before { background: #7ee2a0; box-shadow: none; }
   .chips button { display: inline-flex; align-items: center; gap: 6px; background: linear-gradient(180deg, #1f2230, #191b24); border: 1px solid #2c3040; color: #e4e6ee;
     border-radius: 11px; padding: 7px 11px; cursor: pointer; font: inherit; font-size: 12.5px; font-weight: 500; transition: transform .15s, box-shadow .15s, border-color .15s; }
-  .chips button .ic { font-size: 14px; line-height: 1; }
+  .chips button .ic { font-size: 14px; line-height: 1; display: inline-grid; color: var(--mut); }
+  .chips button .ic svg, .chips button .x.fijo svg { width: 16px; height: 16px; display: block; }
+  .chips button.sel .ic { color: var(--c1l); }
   .chips button:hover { border-color: #8b6cff; transform: translateY(-1px); box-shadow: 0 4px 14px rgba(139, 108, 255, .25); }
   .chips button.sel { background: linear-gradient(135deg, #8b6cff, #e0459b); border-color: transparent; color: #fff; font-weight: 700; box-shadow: 0 4px 16px rgba(224, 69, 155, .35); }
   .chips button.add { background: transparent; border: 1px dashed #3a3f50; color: #9aa0ad; }
@@ -428,16 +430,48 @@
   html[data-tema="claro"] aside fieldset[data-ov].abierto legend, html[data-tema="claro"] details.mas > summary, html[data-tema="claro"] .obs-link .como, html[data-tema="claro"] .temas .tt #temaAct { color: var(--c1d); }
   html[data-tema="claro"] .sub { color: var(--c2d); }
   html[data-tema="claro"] #saved { color: #15803d; }
+  /* ===== estilo de la web nueva: tinta de noche, líneas finas, un acento, letra Inter, sin brillos ni sombras ===== */
+  html body { background: var(--bg); font-family: 'Inter', 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; }
+  html aside h1 { font-size: 20px; font-weight: 500; letter-spacing: -.01em; }
+  html aside legend, html .temas .tt b, html .tcard .nom, html #selBox .nombre { font-weight: 500; }
+  html .sub { color: var(--mut); }
+  html aside fieldset, html .link, html .help, html .pant-vp, html .plegable, html .temas.plegado { border-radius: 14px; box-shadow: none; }
+  html aside fieldset[data-ov].abierto, html body.sencillo #estiloGen.abierto { border-color: rgb(var(--c1lr) / .6); box-shadow: none; }
+  html select, html input[type=text], html input[type=number], html aside select, html aside input[type=text], html aside input[type=number], html .link input, html .obs-link input { border-radius: 8px; }
+  html select:focus, html input[type=text]:focus, html input[type=number]:focus { border-color: var(--c1l); box-shadow: 0 0 0 3px rgb(var(--c1r) / .18); }
+  html aside input[type=checkbox]:checked, html .bar input[type=checkbox]:checked, html .opv input[type=checkbox]:checked { background: var(--c1); }
+  html .btn { border-radius: 10px; font-family: inherit; font-weight: 500; box-shadow: none; transition: background-color 150ms cubic-bezier(.22, 1, .36, 1), border-color 150ms cubic-bezier(.22, 1, .36, 1), transform 150ms cubic-bezier(.22, 1, .36, 1); }
+  html .btn:hover { transform: none; border-color: var(--line-2); background: var(--line-2); }
+  html .btn:active { transform: scale(.98); box-shadow: none; }
+  html .btn.pri, html .obs-link .btn.pri { background: var(--txt); color: var(--bg); border-color: transparent; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12); }
+  html .btn.pri:hover, html .obs-link .btn.pri:hover { background: #fff; }
+  html .seg { border-radius: 10px; }
+  html .seg button { border-radius: 7px; }
+  html .seg button.on, html #fmt button[data-v="todas"].on { background: var(--card-2); color: var(--txt); box-shadow: inset 0 0 0 1px var(--line-2); }
+  html .chips button { border-radius: 8px; font-weight: 500; box-shadow: none; }
+  html .chips button:hover { border-color: var(--line-2); box-shadow: none; }
+  html .chips button.sel { background: rgb(var(--c1r) / .16); color: var(--txt); border-color: rgb(var(--c1lr) / .55); box-shadow: none; }
+  html .toca, html .obs-link { background: var(--card); border-color: var(--line-2); border-radius: 14px; }
+  html .link.todo { background: var(--card); }
+  html .tcard { border-radius: 12px; } html .tcard.on { border-color: var(--c1l); box-shadow: none; }
+  html a.volver { background: var(--card-2); color: var(--txt); box-shadow: inset 0 0 0 1px var(--line-2); }
+  html .scene .drag.sel { box-shadow: none; }
+  html ::-webkit-scrollbar-thumb { background: var(--line-2); background-clip: padding-box; }
+  html[data-tema="claro"] .btn, html[data-tema="claro"] .chips button { box-shadow: 0 1px 2px rgba(0, 0, 0, .05); }
+  html[data-tema="claro"] .btn.pri, html[data-tema="claro"] .obs-link .btn.pri { background: var(--txt); color: #fff; }
+  html[data-tema="claro"] .chips button.sel { box-shadow: none; }
+  html[data-tema="claro"] .sub { color: var(--mut); }
+  html .toca .em, html .obs-link .em { display: none; } /* sin emojis decorativos, como la web */
 </style>
 </head>
 <body>
 <div class="app">
   <aside>
     <a class="volver" href="/" style="margin-bottom:14px; order:-5; align-self:flex-start"><span class="fl">←</span> Volver al panel</a>
-    <h1>🎨 Overlays</h1>
+    <h1>Overlays</h1>
     <p class="sub">Toca un overlay en la vista previa para cambiarlo. Todo se guarda solo.</p>
 
-    <fieldset id="selBox"><legend>🧩 Tus overlays</legend>
+    <fieldset id="selBox"><legend>Tus overlays</legend>
       <p class="desc">Toca uno para editarlo. Los de «Puedes añadir» se ponen con un toque.</p>
       <div class="chips" id="selChips"></div>
       <p class="nada" id="selNada" hidden></p>
@@ -462,12 +496,12 @@
         <div class="f capa"><span>Capa <small id="selCapa" class="mut"></small></span><div class="capas">
           <button class="btn" onclick="moverCapa('fondo')" title="Mandarlo al fondo: todos los demás se ven encima">⤓</button><button class="btn" onclick="moverCapa(-1)" title="Bajar una capa">↓ Bajar</button><button class="btn" onclick="moverCapa(1)" title="Subir una capa">↑ Subir</button><button class="btn" onclick="moverCapa('frente')" title="Traerlo al frente: se ve encima de todos">⤒</button>
         </div></div>
-        <div class="f" id="selQuitar" hidden><span class="mut">¿Ya no la usas?</span><button class="btn rojo" onclick="quitarImagen(SEL)">🗑 Eliminar</button></div>
-        <div class="f" id="selAlerta" hidden><span class="mut">Mira cómo queda</span><button class="btn" onclick="testAlert()">🔔 Probar alerta</button></div>
+        <div class="f" id="selQuitar" hidden><span class="mut">¿Ya no la usas?</span><button class="btn rojo" onclick="quitarImagen(SEL)">Eliminar</button></div>
+        <div class="f" id="selAlerta" hidden><span class="mut">Mira cómo queda</span><button class="btn" onclick="testAlert()">Probar alerta</button></div>
       </div>
     </fieldset>
 
-    <fieldset id="extras"><legend>✨ Cámara e imágenes</legend>
+    <fieldset id="extras"><legend>Cámara e imágenes</legend>
       <p class="desc">Un marco bonito para tu cámara y tus propias imágenes, GIF o vídeos.</p>
       <div class="f"><span>📷 Marco para la cámara</span><button class="btn" id="camBtn" onclick="ponerCamara()">Poner</button></div>
       <div class="f"><span>🖼️ Imagen, GIF o vídeo</span><label class="btn">⬆ Subir<input type="file" id="medFile" accept=".png,.jpg,.jpeg,.gif,.webp,.webm,.mp4,image/*,video/webm,video/mp4" multiple hidden></label></div>
@@ -475,7 +509,7 @@
       <p class="mut" id="medMsg">Toca una para ponerla en el directo · ✕ para borrarla. Mejor sin fondo (PNG, GIF o WebM); si trae fondo verde, lo quitas con «Quitar fondo».</p>
     </fieldset>
 
-    <fieldset data-ov="camara"><legend>📷 Marco de la cámara</legend>
+    <fieldset data-ov="camara"><legend>Marco de la cámara</legend>
       <p class="desc">El centro es transparente: en OBS / TikTok LIVE Studio pon tu cámara justo detrás.</p>
       <div class="f solo-h"><span title="En horizontal (Kick / OBS)">Forma</span><select data-k="formah" data-o="camara"><option value="horizontal">▭ Horizontal</option><option value="vertical">▯ Vertical</option><option value="cuadrada">◻ Cuadrada</option><option value="circulo">◯ Redonda</option><option value="clasica">Clásica 4:3</option><option value="libre">✏️ A tu medida</option></select></div>
       <div class="f solo-v"><span title="En vertical (TikTok)">Forma</span><select data-k="formav" data-o="camara"><option value="horizontal">▭ Horizontal</option><option value="vertical" selected>▯ Vertical</option><option value="cuadrada">◻ Cuadrada</option><option value="circulo">◯ Redonda</option><option value="clasica">Clásica 4:3</option><option value="libre">✏️ A tu medida</option></select></div>
@@ -499,7 +533,7 @@
 
     <div id="imgAjustes"></div>
 
-    <fieldset id="estiloGen"><legend>🎨 Estilo general</legend>
+    <fieldset id="estiloGen"><legend>Estilo general</legend>
       <p class="desc">El estilo se elige a la derecha. Aquí: claro u oscuro, el tamaño de todo y los detalles.</p>
       <div class="f" hidden><span>Diseño</span><div class="seg" data-k="diseno"><button data-v="clasico" class="on">Clásico</button><button data-v="digital" hidden>Digital</button><button data-v="neon">Neón</button><button data-v="pop" hidden>Pop</button><button data-v="tactico" hidden title="Ángulos rectos y letras técnicas">Táctico</button><button data-v="heroe" hidden title="Colores vivos y formas inclinadas">Héroe</button><button data-v="noir" hidden title="Oscuro y elegante, con letra clásica">Noir</button></div></div>
       <div class="f"><span>Tema</span><div class="seg" data-k="tema"><button data-v="oscuro" class="on">Oscuro</button><button data-v="claro">Claro</button></div></div>
@@ -513,7 +547,7 @@
       <div class="f adv"><span>Bordes y sombra</span><input type="checkbox" data-k="bordes"></div>
     </fieldset>
 
-    <fieldset data-ov="chat"><legend>💬 Chat</legend>
+    <fieldset data-ov="chat"><legend>Chat</legend>
       <p class="desc">Los mensajes del chat encima del directo.</p>
       <div class="f"><span>Animación</span><select data-k="animacion" data-o="chat">
         <option value="suave">Suave</option><option value="deslizar">Deslizar</option><option value="escalar">Escalar</option><option value="ninguna">Ninguna</option></select></div>
@@ -527,10 +561,10 @@
       <div class="f"><span>Mostrar regalos</span><input type="checkbox" data-k="regalos" data-o="chat" checked></div>
     </fieldset>
 
-    <fieldset data-ov="alertas"><legend>🔔 Alertas</legend>
+    <fieldset data-ov="alertas"><legend>Alertas</legend>
       <p class="desc">El aviso que sale cuando alguien dona, se suscribe, te sigue o canjea puntos.</p>
-      <p class="desc">El diseño, el sonido y el mensaje de cada aviso se cambian ahora en la página <b>🔔 Alertas</b> de la app: formato horizontal o vertical, tamaño, sin fondo, tu imagen o GIF…</p>
-      <button class="btn pri" onclick="try { parent.ir('alertas') } catch { location.href = '/launcher/#alertas' }">🔔 Abrir Alertas</button>
+      <p class="desc">El diseño, el sonido y el mensaje de cada aviso se cambian ahora en la página <b>Alertas</b> de la app: formato horizontal o vertical, tamaño, sin fondo, tu imagen o GIF…</p>
+      <button class="btn pri" onclick="try { parent.ir('alertas') } catch { location.href = '/launcher/#alertas' }">Abrir Alertas</button>
       <!-- ajustes viejos: ya no los usa el overlay de alertas (ahora lee el diseño de la página Alertas); se quedan ocultos para no romper el resto del panel -->
       <div hidden>
       <div class="sub">Sonido de cada aviso <span>▶ para escuchar</span></div>
@@ -563,14 +597,14 @@
       </div>
     </fieldset>
 
-    <fieldset data-ov="musica"><legend>🎵 Música</legend>
+    <fieldset data-ov="musica"><legend>Música</legend>
       <p class="desc">La canción que está sonando y cómo pedir una.</p>
       <div class="f"><span>Enseñar cómo pedir canción</span><input type="checkbox" data-k="pedir" data-o="musica" checked></div>
       <div class="f"><span>Comando</span><input type="text" data-k="comando" data-o="musica" value="!play" maxlength="20" title="El del bot de pedidos (en su config.json: !play o !sr)"></div>
       <div class="f"><span title="Se mueve con la música: cada barra es una nota, de graves a agudos">Onda</span><select data-k="onda" data-o="musica"><option value="barras">📊 Barras</option><option value="linea">〰️ Línea</option><option value="0">Sin onda</option></select></div>
     </fieldset>
 
-    <fieldset data-ov="redes"><legend>🔗 Redes sociales</legend>
+    <fieldset data-ov="redes"><legend>Redes sociales</legend>
       <p class="desc">Tus usuarios en otras redes, para que te sigan.</p>
       <div class="f"><span>Cómo salen</span><div class="seg" data-k="modo" data-o="redes"><button data-v="rotar" class="on">Una cada vez</button><button data-v="lista">Todas</button></div></div>
       <div class="f"><span>Estilo</span><div class="seg" data-k="estilo" data-o="redes" style="flex-wrap:wrap;max-width:230px;justify-content:flex-end"><button data-v="tarjeta" class="on">Tarjeta</button><button data-v="pildora">Píldora</button><button data-v="neon">Neón</button><button data-v="barra">Barra</button><button data-v="limpio">Sin fondo</button><button data-v="iconos">Iconos</button></div></div>
@@ -589,15 +623,15 @@
       <p class="hint">Deja vacío lo que no uses. Escribe el usuario sin @.</p>
     </fieldset>
 
-    <fieldset data-ov="promo"><legend>💜 Hecho con AlAire</legend>
+    <fieldset data-ov="promo"><legend>Hecho con AlAire</legend>
       <p class="desc">Va siempre en tu directo: un aviso pequeño que sale 5 segundos cada 5 o 10 minutos y cuenta que tus overlays son de AlAire. Así la app sigue siendo gratis para todos. Puedes moverlo y elegir la frase, pero no quitarlo. ¡Gracias por apoyar!</p>
       <div class="f"><span>Frase</span><select data-k="frase" data-o="promo"><option value="0">Overlays hechos con AlAire</option><option value="1">¿Te gustan estos overlays?</option><option value="2">Alertas, chat y overlays: AlAire</option><option value="3">Mi directo funciona con AlAire</option></select></div>
       <div class="f"><span>Cuándo sale</span><select data-k="cada" data-o="promo"><option value="5">Cada 5 min</option><option value="10" selected>Cada 10 min</option></select></div>
       <p class="mut" style="margin:2px 0 6px">Se queda 5 segundos y se va solo.</p>
     </fieldset>
 
-    <fieldset data-ov="patrocinador"><legend>🤝 Patrocinador</legend>
-      <p class="desc">El logo y el mensaje de una marca que te patrocina, cada cierto tiempo. AlAire cuenta cuántas veces salió y ante cuánta gente: lo ves en la página <b>📊 Estadísticas</b> de la app, para enseñárselo a la marca.</p>
+    <fieldset data-ov="patrocinador"><legend>Patrocinador</legend>
+      <p class="desc">El logo y el mensaje de una marca que te patrocina, cada cierto tiempo. AlAire cuenta cuántas veces salió y ante cuánta gente: lo ves en la página <b>Estadísticas</b> de la app, para enseñárselo a la marca.</p>
       <div class="f"><span>Marca</span><input type="text" data-k="marca" data-o="patrocinador" maxlength="40" placeholder="Nombre de la marca"></div>
       <div class="f"><span>Mensaje</span><input type="text" data-k="texto" data-o="patrocinador" maxlength="80" placeholder="Ej.: 10 % de descuento con el código STREAM"></div>
       <div class="f"><span>Logo</span><select data-k="logo" data-o="patrocinador" id="patLogo"><option value="">Sin logo</option></select></div>
@@ -606,7 +640,7 @@
       <p class="hint">El logo: súbelo en «Tus imágenes» (abajo) y elígelo aquí. Recuerda avisar en tu plataforma de que es contenido patrocinado (en TikTok, «Contenido de marca»).</p>
     </fieldset>
 
-    <fieldset data-ov="lector" hidden id="fsLector"><legend>🗣️ Lector de chat</legend>
+    <fieldset data-ov="lector" hidden id="fsLector"><legend>Lector de chat</legend>
       <p class="desc">Lee en voz alta los mensajes del chat.</p>
       <div class="f"><span>Enseñar el mensaje mientras lo lee</span><input type="checkbox" data-k="subtitulo" data-o="lector" checked></div>
       <p class="hint">Las voces, el comando y los filtros están en la pestaña <b>Lector</b> del launcher. En OBS marca «Controlar audio a través de OBS» en la fuente «Todo en uno» para que se oiga.</p>
@@ -614,8 +648,8 @@
 
     <div id="modAjustes"></div>
 
-    <fieldset data-ov="regalos"><legend>🎁 Menú de regalos</legend>
-      <p class="desc">La cinta enseña las recompensas que pusiste en <b>🎁 Recompensas</b> (las que tienen marcado «Sale en el Menú de regalos»), con el dibujo de cada regalo y lo que hace.</p>
+    <fieldset data-ov="regalos"><legend>Menú de regalos</legend>
+      <p class="desc">La cinta enseña las recompensas que pusiste en <b>Recompensas</b> (las que tienen marcado «Sale en el Menú de regalos»), con el dibujo de cada regalo y lo que hace.</p>
       <div class="f"><span>Plataformas</span><select data-k="plataforma" data-o="regalos">
         <option value="auto">Las de este formato</option><option value="todas">Todas juntas</option><option value="tiktok">Solo TikTok</option><option value="kick">Solo Kick</option>
         <option value="twitch">Solo Twitch</option><option value="youtube">Solo YouTube</option><option value="kick,twitch,youtube">Kick + Twitch + YouTube</option></select></div>
@@ -625,25 +659,25 @@
       <p class="hint">«Las de este formato» sigue lo que elegiste arriba (por ejemplo, TikTok en vertical y Kick en horizontal). Las recompensas que valen para todas las plataformas, como las subs, salen siempre.</p>
     </fieldset>
 
-    <fieldset data-ov="encuesta"><legend>🗳️ Encuesta</legend>
-      <p class="desc">Se crea en la página <b>🗳️ Encuestas</b> de la app. El chat de todas las plataformas vota con !1, !2… y aquí salen las barras en directo. Solo se ve mientras hay una.</p>
+    <fieldset data-ov="encuesta"><legend>Encuesta</legend>
+      <p class="desc">Se crea en la página <b>Encuestas</b> de la app. El chat de todas las plataformas vota con !1, !2… y aquí salen las barras en directo. Solo se ve mientras hay una.</p>
       <div class="f"><span>Resultado en pantalla (s)</span><div class="ctl"><input type="range" data-k="ocultar" data-o="encuesta" min="0" max="120" step="5" value="20"><output></output></div></div>
       <p class="hint">Cuánto se queda el resultado al cerrar la votación. 0 = hasta que pulses «Quitar de pantalla».</p>
     </fieldset>
 
-    <fieldset data-ov="sorteo"><legend>🎲 Sorteo</legend>
-      <p class="desc">Se crea en la página <b>🗳️ Encuestas</b> de la app. Enseña quién se apunta y elige al ganador con rodillo, ruleta, luces o caja sorpresa (eso se elige al crear el sorteo), con confeti al final.</p>
+    <fieldset data-ov="sorteo"><legend>Sorteo</legend>
+      <p class="desc">Se crea en la página <b>Encuestas</b> de la app. Enseña quién se apunta y elige al ganador con rodillo, ruleta, luces o caja sorpresa (eso se elige al crear el sorteo), con confeti al final.</p>
       <div class="f"><span>Ganador en pantalla (s)</span><div class="ctl"><input type="range" data-k="ocultar" data-o="sorteo" min="0" max="180" step="5" value="30"><output></output></div></div>
       <p class="hint">0 = hasta que pulses «Quitar de pantalla».</p>
     </fieldset>
 
-    <fieldset data-ov="cola"><legend>🎮 Partidas con viewers</legend>
-      <p class="desc">Se maneja en la página <b>🎬 Directo</b> de la app (o desde el Deck del móvil). Enseña quién juega ahora y los siguientes de la cola. Solo se ve con la cola abierta o con alguien jugando.</p>
+    <fieldset data-ov="cola"><legend>Partidas con viewers</legend>
+      <p class="desc">Se maneja en la página <b>Directo</b> de la app (o desde el Deck del móvil). Enseña quién juega ahora y los siguientes de la cola. Solo se ve con la cola abierta o con alguien jugando.</p>
       <div class="f"><span>Nombre de la cola</span><input type="text" data-k="titulo" data-o="cola" maxlength="40" placeholder="Juega conmigo"></div>
       <div class="f"><span>Cuántos de la cola se ven</span><div class="ctl"><input type="range" data-k="max" data-o="cola" min="1" max="10" step="1" value="4"><output></output></div></div>
     </fieldset>
 
-    <fieldset data-ov="meta"><legend>🎯 Meta</legend>
+    <fieldset data-ov="meta"><legend>Meta</legend>
       <p class="desc">La barra que se llena con las donaciones hasta tu objetivo.</p>
       <div class="f"><span>Título</span><input type="text" id="gTitle" class="nolink" maxlength="60"></div>
       <div class="f"><span>Objetivo (pts)</span><input type="number" id="gTarget" class="nolink" min="1"></div>
@@ -654,7 +688,7 @@
       <div class="f"><span>Reparto por plataforma</span><input type="checkbox" data-k="leyenda" data-o="meta" checked></div>
     </fieldset>
 
-    <fieldset data-ov="espectadores"><legend>👁️ Contador de espectadores</legend>
+    <fieldset data-ov="espectadores"><legend>Contador de espectadores</legend>
       <p class="desc">Cuánta gente te está viendo, sumando todas tus plataformas. Elige cómo se ve.</p>
       <div class="f"><span>Modo</span><div class="seg" data-k="modo" data-o="espectadores" style="flex-wrap:wrap"><button data-v="fila" class="on" title="Logos en fila con el número debajo">Fila de logos</button><button data-v="total" title="La suma en grande y el reparto debajo">Total grande</button><button data-v="digital" title="Como un reloj despertador de números rojos">Reloj digital</button><button data-v="pastilla" title="EN VIVO · 1.630">Pastilla</button><button data-v="barras" title="Una barra por plataforma">Barras</button><button data-v="anillo" title="Un círculo repartido por plataformas">Anillo</button><button data-v="marcador" title="Cifras que ruedan al cambiar">Marcador</button></div></div>
       <div class="f"><span>Dirección (fila y reloj)</span><div class="seg" data-k="dir" data-o="espectadores"><button data-v="h" class="on">Horizontal</button><button data-v="v">Vertical</button></div></div>
@@ -668,7 +702,7 @@
       <div class="f"><span>Color propio</span><div class="ctl"><input type="checkbox" id="espColOn"><input type="color" id="espCol" value="#ff4a3d"><input type="hidden" data-k="color" data-o="espectadores"></div></div>
     </fieldset>
 
-    <fieldset data-ov="top"><legend>🏆 Top y espectadores</legend>
+    <fieldset data-ov="top"><legend>Top y espectadores</legend>
       <p class="desc">Quién más ha donado, la última donación y cuántos te están viendo.</p>
       <div class="f"><span>Cuántos en el top</span><div class="ctl"><input type="range" data-k="n" data-o="top" min="1" max="10" step="1" value="5"><output></output></div></div>
       <div class="f"><span>Diseño de la tabla</span><select data-k="vista" data-o="top"><option value="lista">📋 Lista</option><option value="podio">🏆 Podio</option><option value="barras">📊 Barras</option><option value="tarjetas">🃏 Tarjetas</option><option value="rotar">🔄 Uno cada vez</option></select></div>
@@ -678,7 +712,7 @@
       <div class="f"><span>Última donación</span><input type="checkbox" data-k="ultimo" data-o="top" checked></div>
     </fieldset>
 
-    <fieldset data-ov="likes"><legend>❤️ Top likes (TikTok)</legend>
+    <fieldset data-ov="likes"><legend>Top likes (TikTok)</legend>
       <p class="desc">Quién ha dado más likes en TikTok.</p>
       <div class="f"><span>Cuántos</span><div class="ctl"><input type="range" data-k="nlikes" data-o="likes" min="1" max="10" step="1" value="5"><output></output></div></div>
       <div class="f"><span>Diseño de la tabla</span><select data-k="vista" data-o="likes"><option value="lista">📋 Lista</option><option value="podio">🏆 Podio</option><option value="barras">📊 Barras</option><option value="tarjetas">🃏 Tarjetas</option><option value="rotar">🔄 Uno cada vez</option></select></div>
@@ -700,16 +734,16 @@
           <div class="mo meta"><small>META DEL DIRECTO</small><b>Nueva webcam</b><i><u></u></i></div>
           <div class="mo alerta"><span>N</span><div><small>NUEVO SEGUIDOR</small><b>NicoPlays</b></div></div>
         </div>
-        <button class="btn pri" id="medidaBtn">💬 Hablar por Discord</button>
+        <button class="btn pri" id="medidaBtn">Hablar por Discord</button>
       </div>
     </div>
     <div class="toca"><span class="em">👆</span><div><b>Toca el overlay que quieras editar</b> en la vista previa y sus opciones salen al lado. Arrástralo para moverlo: se pega solo a los márgenes, al centro y a los demás (con <b>Alt</b> va libre; con las <b>flechas</b> lo afinas).</div></div>
     <section class="temas" id="temas">
-      <div class="tt"><b>🎨 Estilo: <span id="temaAct">Clásico</span></b><span>Cambia todos los overlays a la vez.</span><button class="btn" id="temaPlegar" onclick="plegarTemas()">Cambiar estilo ▾</button></div>
+      <div class="tt"><b>Estilo: <span id="temaAct">Clásico</span></b><span>Cambia todos los overlays a la vez.</span><button class="btn" id="temaPlegar" onclick="plegarTemas()">Cambiar estilo ▾</button></div>
       <div id="temaCuerpo">
       <div class="tcards" id="tcards"></div>
       <div class="tema-aj" id="temaAj">
-        <b class="tit">🖌️ Tu versión de <span id="temaNom">este tema</span> <small>cada tema recuerda lo suyo</small></b>
+        <b class="tit">Tu versión de <span id="temaNom">este tema</span> <small>cada tema recuerda lo suyo</small></b>
         <div class="fila">
           <label class="colc" data-c="c1" title="El color principal del tema"><input type="checkbox"><input type="color"><span>Color principal</span><input type="hidden" data-k="c1"></label>
           <label class="colc" data-c="c2" title="El segundo color del tema"><input type="checkbox"><input type="color"><span>Segundo color</span><input type="hidden" data-k="c2"></label>
@@ -727,10 +761,10 @@
       </div>
     </section>
     <div class="bar">
-      <div class="seg" id="fmt" title="Cada plataforma tiene su enlace: sus alertas solo salen en su directo"><button data-v="kick" class="on">🟩 Kick</button><button data-v="twitch">🟪 Twitch</button><button data-v="youtube">🟥 YouTube</button><button data-v="tiktok">📱 TikTok · vertical</button><button data-v="todas" title="Un solo enlace horizontal con todo junto: alertas, chat, meta… de todas tus plataformas">🌐 Todo en uno</button></div>
+      <div class="seg" id="fmt" title="Cada plataforma tiene su enlace: sus alertas solo salen en su directo"><button data-v="kick" class="on">Kick</button><button data-v="twitch">Twitch</button><button data-v="youtube">YouTube</button><button data-v="tiktok">TikTok · vertical</button><button data-v="todas" title="Un solo enlace horizontal con todo junto: alertas, chat, meta… de todas tus plataformas">Todo en uno</button></div>
       <span class="sp"></span>
       <span id="saved">✓ Guardado</span>
-      <button class="btn" onclick="testAlert()" title="Sale aquí y en OBS / TikTok LIVE Studio (no cuenta para la meta)">🔔 Probar alerta</button>
+      <button class="btn" onclick="testAlert()" title="Sale aquí y en OBS / TikTok LIVE Studio (no cuenta para la meta)">Probar alerta</button>
     </div>
     <div class="bar vp"><span class="lbvp">👁 Vista previa</span><div class="seg" id="data"><button data-v="demo" class="on">Datos de ejemplo</button><button data-v="vivo">En vivo</button></div><div class="seg" id="bg"><button data-v="oscuro" class="on">Fondo oscuro</button><button data-v="claro">Fondo claro</button></div><label class="chk" title="Enseña el recuadro y el nombre de cada overlay en la vista previa"><input type="checkbox" id="marcos" class="nolink" checked> Ver marcos</label>
       <label class="chk" title="Guías en la vista previa, se pega solo a márgenes, centro y a los demás, y botones para centrar y alinear"><input type="checkbox" id="ayudaCol" class="nolink" checked> Ayuda para colocar</label>
@@ -740,11 +774,11 @@
     <div class="scene oscuro" id="scene"></div>
     <div class="obs-link" id="enlaceTodo"></div>
     <div class="pant-vp" id="pantVp">
-      <div class="pant-cab"><b>🎬 Pantallas de tu directo</b><div class="seg" id="pantSel"><button data-v="empezando" class="on">▶ Empezamos pronto</button><button data-v="pausa">☕ Volvemos en breve</button><button data-v="fin">🏁 Fin del directo</button></div></div>
+      <div class="pant-cab"><b>Pantallas de tu directo</b><div class="seg" id="pantSel"><button data-v="empezando" class="on">▶ Empezamos pronto</button><button data-v="pausa">Volvemos en breve</button><button data-v="fin">Fin del directo</button></div></div>
       <div class="pant-marco" id="pantMarco"><iframe id="pantFrame" title="Vista previa de la pantalla"></iframe></div>
-      <details class="pant-ed" id="pantEd"><summary>🎨 Personalizar pantallas <small>fondo, letra, colores y qué sale</small></summary>
+      <details class="pant-ed" id="pantEd"><summary>Personalizar pantallas <small>fondo, letra, colores y qué sale</small></summary>
         <div class="pe-grid">
-          <div class="pe"><span>Fondo</span><div class="seg" id="peFondo"><button data-v="animado" class="on">✨ Animado</button><button data-v="color">🎨 Color</button><button data-v="imagen">🖼️ Imagen o vídeo</button></div></div>
+          <div class="pe"><span>Fondo</span><div class="seg" id="peFondo"><button data-v="animado" class="on">Animado</button><button data-v="color">Color</button><button data-v="imagen">Imagen o vídeo</button></div></div>
           <div class="pe" data-si="color"><span>Color del fondo</span><input type="color" id="peColor" value="#0b0c11"></div>
           <div class="pe" data-si="imagen"><span>Tu imagen, GIF o vídeo</span><select id="peArchivo"><option value="">Elige uno de tu galería…</option></select></div>
           <div class="pe" data-si="imagen"><span>Oscurecer</span><div class="ctl"><input type="range" id="peOscuro" min="0" max="0.85" step="0.05" value="0.35"><output></output></div></div>
@@ -759,8 +793,8 @@
       </details>
       <p class="pant-nota">Ya van dentro de tu enlace: no tienes que añadir nada en OBS. Se ponen y se quitan con un clic en <a onclick="try { parent.ir('directo') } catch { location.href = '/launcher/#directo' }">🎬 Directo</a> o desde el Deck del móvil, y allí cambias sus textos. Llevan el mismo estilo que tus overlays.</p>
     </div>
-    <details class="plegable"><summary>🔗 Enlaces de cada overlay por separado</summary><div class="links" id="links"></div></details>
-    <details class="plegable"><summary>⚙ Otros ajustes (animaciones, restablecer)</summary>
+    <details class="plegable"><summary>Enlaces de cada overlay por separado</summary><div class="links" id="links"></div></details>
+    <details class="plegable"><summary>Otros ajustes (animaciones, restablecer)</summary>
     <div class="opv">
       <span class="lb" hidden>Plataformas</span><div class="fila" hidden><div class="seg" id="solo" title="Qué plataforma cuentan la meta, el top, los espectadores, las alertas, el chat y el menú de regalos en este formato"><button data-v="">Todas juntas</button><button data-v="kick,twitch,youtube">Kick + Twitch + YouTube</button><button data-v="kick,twitch">Kick + Twitch</button><button data-v="kick">Solo Kick</button><button data-v="twitch">Solo Twitch</button><button data-v="tiktok">Solo TikTok</button></div></div>
       <span class="lb">Overlays</span><div class="fila"><button class="btn" onclick="replay()">Repetir animaciones</button><button class="btn" onclick="resetPos()" title="Vuelve a poner los overlays de este formato en su sitio y tamaño de serie">Restablecer todo</button></div>
@@ -1084,8 +1118,9 @@ function pintarSel() {
   // tus imágenes llevan una ✕ para eliminarlas de la lista (el archivo sigue en la galería)
   document.body.classList.toggle('editando', !!o);
   // dos grupos: lo que ya sale en tu directo y lo que puedes añadir (un toque lo pone)
-  const ICONO = { alertas: '🔔', chat: '💬', meta: '🎯', top: '🏆', espectadores: '👀', musica: '🎵', redes: '🌐', regalos: '🎁', encuesta: '📊', sorteo: '🎟️', cola: '🎮', camara: '📷', likes: '❤️', lector: '🗣️', promo: '💜', patrocinador: '🤝' };
-  const chip = x => `<button data-id="${x.f}" class="${x.f === SEL ? 'sel' : ''}${visible(fmtV, x.f) ? '' : ' off add'}${x.file === 'imagen' ? ' img' : ''}" title="${x.name}"><span class="ic">${x.file === 'imagen' ? '🖼️' : ICONO[x.f] || (/reloj/.test(x.f) ? '⏱️' : '✨')}</span>${corto(x)}${x.file === 'imagen' ? `<span class="x" data-quitar="${x.f}" title="Eliminar de la lista">✕</span>` :  x.f === FIJO ? `<span class="x fijo" title="Siempre puesto: así AlAire sigue siendo gratis">🔒</span>` : visible(fmtV, x.f) ? `<span class="x sacar" data-sacar="${x.f}" title="Quitar del directo (lo vuelves a poner desde «Puedes añadir»)">✕</span>` : ''}</button>`;
+  const SVG = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const ICONO = {alertas: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/>', chat: '<path d="M4 5h16v11H9l-5 4z"/>', meta: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".5"/>', top: '<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"/>', espectadores: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>', musica: '<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>', redes: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>', regalos: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12"/><path d="M12 8S10 4 7.5 5.5 9 8 12 8zm0 0s2-4 4.5-2.5S15 8 12 8z"/>', encuesta: '<path d="M6 20v-6M12 20V5M18 20v-9"/>', sorteo: '<path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z"/><path d="M15 7v10" stroke-dasharray="2 2"/>', cola: '<path d="M7 8h10a4 4 0 0 1 4 4.7l-.6 3.3a2.5 2.5 0 0 1-4.2 1.3L14.5 16h-5l-1.7 1.3a2.5 2.5 0 0 1-4.2-1.3L3 12.7A4 4 0 0 1 7 8z"/><path d="M8 11v3M6.5 12.5h3"/>', camara: '<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/>', likes: '<path d="M12 20s-7.5-4.5-7.5-10A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 7.5 3c0 5.5-7.5 10-7.5 10z"/>', lector: '<path d="M4 9h3l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/>', promo: '<path d="M5 6l5 6-5 6M12 18h7"/>', patrocinador: '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>', reloj: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/>', imagen: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>', otro: '<rect x="4" y="4" width="16" height="16" rx="3"/>' };
+  const chip = x => `<button data-id="${x.f}" class="${x.f === SEL ? 'sel' : ''}${visible(fmtV, x.f) ? '' : ' off add'}${x.file === 'imagen' ? ' img' : ''}" title="${x.name}"><span class="ic">${SVG(x.file === 'imagen' ? ICONO.imagen : ICONO[x.f] || (/reloj/.test(x.f) ? ICONO.reloj : ICONO.otro))}</span>${corto(x)}${x.file === 'imagen' ? `<span class="x" data-quitar="${x.f}" title="Eliminar de la lista">✕</span>` :  x.f === FIJO ? `<span class="x fijo" title="Siempre puesto: así AlAire sigue siendo gratis">${SVG('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>')}</span>` : visible(fmtV, x.f) ? `<span class="x sacar" data-sacar="${x.f}" title="Quitar del directo (lo vuelves a poner desde «Puedes añadir»)">✕</span>` : ''}</button>`;
   const enDir = OVS.filter(x => visible(fmtV, x.f)), fuera = OVS.filter(x => !visible(fmtV, x.f));
   $('selChips').innerHTML = `<small class="gr">En tu directo</small>${enDir.map(chip).join('') || '<small class="mut">Nada todavía</small>'}`
     + (fuera.length ? `<small class="gr mas">Puedes añadir</small>${fuera.map(chip).join('')}` : '');
@@ -1116,7 +1151,7 @@ function pintarSel() {
   $('selAlerta').hidden = o.f !== 'alertas';
   const jb = JUNTABLE.includes(o.f) && PLATV !== 'todas'; $('selJuntoF').hidden = !jb;
   if (jb) { $('selJunto').checked = !!JUNTO[o.f]; $('selJuntoTx').textContent = JUNTO[o.f] ? 'Junta Kick, Twitch, YouTube y TikTok en todos tus directos' : `Cada directo enseña solo lo suyo (aquí: ${NOMPLAT[PLATV]})`; }
-  $('selSoloAl').hidden = o.f !== 'alertas'; $('selSoloAlTx').textContent = PLATV === 'todas' ? '🔔 En «Todo en uno» salen las alertas de todas tus plataformas.' : `🔔 Cada directo tiene sus alertas: aquí salen solo las de ${NOMPLAT[PLATV]}.`;
+  $('selSoloAl').hidden = o.f !== 'alertas'; $('selSoloAlTx').textContent = PLATV === 'todas' ? 'En «Todo en uno» salen las alertas de todas tus plataformas.' : `🔔 Cada directo tiene sus alertas: aquí salen solo las de ${NOMPLAT[PLATV]}.`;
   $('selQuitar').hidden = o.file !== 'imagen' || !!caja; // su caja ya trae «Eliminar»
   // en qué capa está (contando solo los que se ven): 1 = el de más arriba
   const vis = OVS.filter(x => visible(fmtV, x.f)), pos = vis.findIndex(x => x.f === o.f);
@@ -1480,7 +1515,7 @@ function fillSounds() {
       + opt('0', 'Sin sonido');
     sel.value = [...sel.options].some(o => o.value === cur) ? cur : SND_DEF[which];
   });
-  $('sndList').innerHTML = myFiles.map(f => `<li><span title="${f}">🎵 ${f}</span><button class="btn" onclick="Sonidos.file(this.parentNode.dataset.f, vol())">▶</button><button class="btn" onclick="borrarSonido(this)" title="Borrar">✕</button></li>`).join('');
+  $('sndList').innerHTML = myFiles.map(f => `<li><span title="${f}">${f}</span><button class="btn" onclick="Sonidos.file(this.parentNode.dataset.f, vol())">▶</button><button class="btn" onclick="borrarSonido(this)" title="Borrar">✕</button></li>`).join('');
   $('sndList').querySelectorAll('li').forEach((li, i) => li.dataset.f = myFiles[i]);
 }
 async function loadSounds() { try { myFiles = (await (await fetch('/api/sonidos')).json()).files || []; } catch { myFiles = []; } fillSounds(); }
@@ -1565,7 +1600,7 @@ async function cargarModulos() {
       }
       if ((o.ajustes || []).length && !box.querySelector(`[data-mod="${m.id}"]`)) {
         const fs = document.createElement('fieldset'); fs.dataset.mod = m.id; fs.dataset.ov = m.id;
-        fs.innerHTML = `<legend>🧩 ${m.nombre}</legend>` + o.ajustes.map(a => {
+        fs.innerHTML = `<legend>${m.nombre}</legend>` + o.ajustes.map(a => {
           const k = `data-k="${a.k}" data-o="${m.id}"`;
           if (a.tipo === 'casilla') return `<div class="f"><span>${a.nombre}</span><input type="checkbox" ${k}${a.def === '1' ? ' checked' : ''}></div>`;
           if (a.tipo === 'rango') return `<div class="f"><span>${a.nombre}</span><div class="ctl"><input type="range" ${k} min="${a.min}" max="${a.max}" step="${a.paso || 1}" value="${a.def}"><output>${a.def}</output></div></div>`;
@@ -1626,7 +1661,7 @@ function montarImagen(m) {
   }
   // sus opciones (cada imagen tiene las suyas)
   const fs = document.createElement('fieldset'); fs.dataset.ov = m.id;
-  fs.innerHTML = `<legend>${esVideo(m.archivo) ? '🎬' : '🖼️'} ${m.nombre.replace(/</g, '&lt;')}</legend>` + (() => { const campo = ([k, t, tipo, def, x]) => {
+  fs.innerHTML = `<legend>${m.nombre.replace(/</g, '&lt;')}</legend>` + (() => { const campo = ([k, t, tipo, def, x]) => {
     const a = `data-k="${k}" data-o="${m.id}"`;
     DEF[m.id + ':' + k] = tipo === 'check' && !x ? (def || '0') : tipo === 'color' ? '' : def;
     if (tipo === 'select') return `<div class="f"><span>${t}</span><select ${a}>${x.map(([v, n]) => `<option value="${v}"${v === def ? ' selected' : ''}>${n}</option>`).join('')}</select></div>`;
@@ -1636,7 +1671,7 @@ function montarImagen(m) {
   }, todas = OPC_IMG.filter(o => !o[5] || esVideo(m.archivo));
   // a la vista solo lo que más se usa; lo demás, plegado en «Más efectos»
   return todas.filter(o => IMG_PRINC.has(o[0])).map(campo).join('') + '<details class="mas"><summary>Más efectos</summary>' + todas.filter(o => !IMG_PRINC.has(o[0])).map(campo).join('') + '</details>';
-  })() + `<div class="f"><span class="mut">Muévela y cambia su tamaño en la vista previa</span><button class="btn" onclick="quitarImagen('${m.id}')" title="La elimina de tus overlays; el archivo sigue en tu galería por si la quieres volver a poner">🗑 Eliminar</button></div>`;
+  })() + `<div class="f"><span class="mut">Muévela y cambia su tamaño en la vista previa</span><button class="btn" onclick="quitarImagen('${m.id}')" title="La elimina de tus overlays; el archivo sigue en tu galería por si la quieres volver a poner">Eliminar</button></div>`;
   $('imgAjustes').appendChild(fs);
   fs.querySelectorAll('input, select').forEach(i => {
     if (i.type === 'range') i.addEventListener('input', () => i.nextElementSibling.textContent = i.value);
@@ -1698,7 +1733,7 @@ async function borrarMedio(nombre) {
 Se quita también del directo. Si lo usabas en un botón o una recompensa, ahí dejará de salir.`)) return;
   try { await fetch('/api/recompensas/imagen/' + encodeURIComponent(nombre), { method: 'DELETE' }); } catch {}
   IMAGENES.filter(x => x.archivo === nombre).forEach(x => quitarImagen(x.id));
-  $('medMsg').textContent = `🗑 «${nombre}» borrado.`;
+  $('medMsg').textContent = `«${nombre}» borrado.`;
   await cargarGaleria();
 }
 
@@ -1763,7 +1798,7 @@ fetch('/api/proyecto').then(r => r.json()).then(p => {
     }
     try { parent.ir('ajustes'); parent.toast('Pon tu Discord aquí, en Ajustes'); } catch {}
   };
-  if (!u) $('medidaBtn').textContent = p.discordUser ? '💬 Copiar mi Discord' : '⚙ Pon tu Discord en Ajustes';
+  if (!u) $('medidaBtn').textContent = p.discordUser ? 'Copiar mi Discord' : 'Pon tu Discord en Ajustes';
 }).catch(() => {});
 // el estilo va plegado en una línea; se abre con «Cambiar estilo» (se recuerda en este ordenador)
 function plegarTemas(abrir) {

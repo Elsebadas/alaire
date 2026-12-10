@@ -185,64 +185,65 @@
 <link rel="stylesheet" href="/tema/colores.css">
 <script src="/tema/tema.js"></script>
 <style>
-  /* ===== estética de la web (colores de /tema/colores.css: oscuro/claro y paletas de Ajustes) ===== */
-  body { background: radial-gradient(900px 480px at 0% -12%, rgb(var(--c1r) / .20), transparent 62%), radial-gradient(760px 440px at 100% -18%, rgb(var(--c2r) / .13), transparent 60%), var(--bg); }
-  header { background: color-mix(in srgb, var(--bg) 78%, transparent); border-bottom-color: var(--line); }
+  /* ===== estética de la web (colores de /tema/colores.css: oscuro/claro y paletas de Ajustes) =====
+     tinta de noche, líneas finas, un solo color de acento, letra Inter; sin brillos ni sombras */
+  body { background: var(--bg); font-family: 'Inter', 'Segoe UI', system-ui, sans-serif; }
+  header { background: color-mix(in srgb, var(--bg) 88%, transparent); border-bottom-color: var(--line); }
   header h1, .stat .val, section h2, #qrBox .card > div:first-child { font-family: var(--titulo); }
-  header h1 { font-size: 17px; font-weight: 700; letter-spacing: -.005em; }
-  .marca img { border-radius: 12px; box-shadow: 0 4px 0 rgb(0 0 0 / .45), 0 8px 22px rgb(var(--c1r) / .35); }
-  .marca small b { background: linear-gradient(120deg, var(--c1l), var(--c2l)); -webkit-background-clip: text; background-clip: text; }
-  .nav { border-radius: 14px; background: var(--bg-2); }
-  .nav button, .nav a { border-radius: 11px; font-family: var(--titulo); font-weight: 600; font-size: 14px; }
-  .nav button.on { background: var(--grad); box-shadow: 0 3px 0 var(--c2d); }
-  /* botones «gorditos» */
-  button { border-radius: 12px; font-family: var(--titulo); font-weight: 600; font-size: 14px; box-shadow: 0 3px 0 rgb(0 0 0 / .45); transition: transform .12s, box-shadow .12s, background .15s, border-color .15s, filter .15s; }
-  button:hover { transform: translateY(-1px); }
-  button:active { transform: translateY(2px); box-shadow: 0 1px 0 rgb(0 0 0 / .45); }
-  button.main, .nuevos { background: var(--grad); box-shadow: 0 3px 0 var(--c2d); }
-  button.main:hover { filter: brightness(1.08); }
-  button.on, #btnCfg.on { background: rgb(var(--c1r) / .2); border-color: var(--c1); }
+  header h1 { font-size: 16px; font-weight: 500; letter-spacing: -.01em; }
+  .marca img { border-radius: 8px; box-shadow: none; }
+  .marca small b { background: none; color: var(--c1l); -webkit-text-fill-color: currentColor; font-weight: 500; }
+  .nav { border-radius: 10px; background: var(--bg-2); }
+  .nav button, .nav a { border-radius: 7px; font-family: inherit; font-weight: 500; font-size: 14px; }
+  .nav button.on { background: var(--card-2); color: var(--txt); box-shadow: inset 0 0 0 1px var(--line-2); }
+  button { border-radius: 10px; font-family: inherit; font-weight: 500; font-size: 14px; box-shadow: none; transition: background-color 150ms cubic-bezier(.22, 1, .36, 1), border-color 150ms cubic-bezier(.22, 1, .36, 1), transform 150ms cubic-bezier(.22, 1, .36, 1); }
+  button:hover { transform: none; }
+  button:active { transform: scale(.98); box-shadow: none; }
+  button.main { background: var(--txt); color: var(--bg); border-color: transparent; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12); }
+  button.main:hover { background: #fff; filter: none; }
+  .nuevos { background: var(--c1); color: #fff; box-shadow: none; }
+  button.on, #btnCfg.on { background: var(--card-2); border-color: var(--line-2); }
   .nav button, .nav a, .nav button:active { box-shadow: none; }
-  .nav button.on { box-shadow: 0 3px 0 var(--c2d); }
-  .cfg { border-radius: 20px; box-shadow: var(--sombra); }
-  input[type=text] { border-radius: 12px; background: var(--bg-2); border-color: var(--line-2); }
-  input[type=text]:focus { border-color: var(--c1); box-shadow: 0 0 0 3px rgb(var(--c1r) / .22); }
-  label.f { background: var(--bg-2); }
-  label.f:has(input:checked) { border-color: rgb(var(--c1r) / .6); background: rgb(var(--c1r) / .14); }
+  .cfg { border-radius: 14px; box-shadow: none; }
+  input[type=text] { border-radius: 8px; background: var(--bg-2); border-color: var(--line-2); }
+  input[type=text]:focus { border-color: var(--c1l); box-shadow: 0 0 0 3px rgb(var(--c1r) / .18); }
+  label.f { background: var(--bg-2); border-radius: 8px; }
+  label.f:has(input:checked) { border-color: rgb(var(--c1lr) / .5); background: rgb(var(--c1r) / .12); }
   label.f input, .audio input[type=range] { accent-color: var(--c1l); }
-  /* tarjetas de arriba */
-  .stat { border-radius: 18px; box-shadow: var(--sombra); }
-  .stat::before { height: 4px; }
-  .stat.total { --c: var(--grad); } .stat.total::after { background: radial-gradient(140px 70px at 0 0, rgb(var(--c1r) / .18), transparent); }
-  .stat .val { font-weight: 700; }
+  /* tarjetas de arriba: una línea fina de color por plataforma, sin brillos */
+  .stat { border-radius: 14px; box-shadow: none; }
+  .stat::before { height: 2px; }
+  .stat.total { --c: var(--line-2); } .stat.total::after { background: none; }
+  .stat .val { font-weight: 500; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
   #sTT, #sKK, #sTW, #sYT { background: var(--bg-2); }
   /* chat y regalos */
-  section { border-radius: 20px; box-shadow: var(--sombra); }
-  section h2 { font-size: 15px; font-weight: 700; padding: 12px 16px; background: linear-gradient(90deg, rgb(var(--c1r) / .10), transparent 70%); }
+  section { border-radius: 14px; box-shadow: none; }
+  section h2 { font-size: 14px; font-weight: 500; padding: 12px 16px; background: none; border-bottom: 1px solid var(--line); }
   .list { padding: 8px 10px; }
-  .list::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--c1) 28%, var(--card)); }
-  .msg { padding: 5px 9px; border-radius: 10px; line-height: 1.5; }
-  .msg:hover { background: rgb(var(--c1r) / .07); }
-  .tag { border-radius: 99px; padding: 2px 7px; }
-  .tag.system, .tag.bot { background: var(--grad); }
+  .list::-webkit-scrollbar-thumb { background: var(--line-2); }
+  .msg { padding: 5px 9px; border-radius: 8px; line-height: 1.5; }
+  .msg:hover { background: var(--card-2); }
+  .tag { border-radius: 4px; padding: 2px 6px; }
+  .tag.system, .tag.bot { background: var(--card-2); color: var(--c1l); }
   .user[style] { color: color-mix(in oklab, var(--uc) 72%, var(--txt)); }
   .msg.bot .user { color: var(--c1xl) !important; }
-  .time { opacity: .8; }
+  .time { opacity: .8; font-variant-numeric: tabular-nums; }
   /* regalo dentro del chat: una línea resaltada (la tarjeta grande queda en «Regalos») */
-  .msg.regalo { background: linear-gradient(90deg, rgb(255 201 77 / .13), transparent 80%); box-shadow: inset 3px 0 0 var(--gold); margin: 3px 0; }
-  .msg.regalo .amt { color: var(--gold); font-weight: 800; float: right; margin-left: 8px; }
-  .gift { border-radius: 14px; border-left-width: 4px; }
-  .nuevos { border-radius: 99px; font-family: var(--titulo); }
-  .temo { background: var(--card-2); color: var(--mut); border-radius: 6px; }
-  #toast { background: var(--card); border-radius: 14px; box-shadow: var(--sombra), 0 10px 30px rgb(0 0 0 / .35); }
-  .player { border-radius: 16px; }
-  .chip.src { border-color: var(--c1); background: rgb(var(--c1r) / .14); }
-  #qrBox .card { border-radius: 22px; box-shadow: var(--sombra); }
-  .tabs button.on { border-color: var(--c1); background: rgb(var(--c1r) / .16); }
+  .msg.regalo { background: rgb(255 201 77 / .07); box-shadow: inset 2px 0 0 var(--gold); margin: 3px 0; }
+  .msg.regalo .amt { color: var(--gold); font-weight: 600; float: right; margin-left: 8px; font-variant-numeric: tabular-nums; }
+  .gift { border-radius: 10px; border-left-width: 2px; }
+  .nuevos { border-radius: 99px; font-family: inherit; }
+  .temo { background: var(--card-2); color: var(--mut); border-radius: 4px; }
+  #toast { background: var(--card); border-radius: 12px; box-shadow: 0 12px 32px rgb(0 0 0 / .4); }
+  .player { border-radius: 12px; }
+  .chip.src { border-color: rgb(var(--c1lr) / .5); background: rgb(var(--c1r) / .12); }
+  #qrBox .card { border-radius: 16px; box-shadow: none; }
+  .tabs button.on { border-color: var(--line-2); background: var(--card-2); }
   /* modo claro */
   html[data-tema="claro"] { --gold: #b7791f; }
-  html[data-tema="claro"] button { box-shadow: 0 3px 0 var(--hueco); }
-  html[data-tema="claro"] button.main, html[data-tema="claro"] .nuevos, html[data-tema="claro"] .nav button.on { box-shadow: 0 3px 0 var(--c2d); color: #fff; }
+  html[data-tema="claro"] button { box-shadow: 0 1px 2px rgba(0, 0, 0, .05); }
+  html[data-tema="claro"] button.main, html[data-tema="claro"] .nuevos { color: #fff; }
+  html[data-tema="claro"] .nav button.on { background: #fff; box-shadow: inset 0 0 0 1px var(--line-2); }
   html[data-tema="claro"] .nav button, html[data-tema="claro"] .nav a { box-shadow: none; }
   html[data-tema="claro"] .tag.kick { color: #000; }
   html[data-tema="claro"] .gift { background: linear-gradient(90deg, rgb(255 201 77 / .22), rgb(255 201 77 / .06)); }
