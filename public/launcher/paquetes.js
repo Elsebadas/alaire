@@ -355,7 +355,9 @@ html.TEMA .bar .seg { background: linear-gradient(90deg, #ffd23f, #ff8a00) !impo
       ${p.tipo === 'reloj' ? `<div class="pq-sec"><span>Muestra</span><select data-c="formato">${opts(ED.RELOJ, p.formato)}</select></div>
         <div class="pq-sec"><span>Estilo</span><select data-c="estilo">${opts(ED.ESTILO_RELOJ, p.estilo)}</select></div>` : ''}
       ${p.tipo === 'chat' ? rng('n', 'Mensajes', 1, 12, 1) : ''}
-      ${p.tipo === 'imagen' ? `<div class="pq-sec"><span>Imagen</span><div class="pq-fila"><select data-c="archivo"><option value="">Elige…</option>${ARCH.map(x => `<option ${x === p.archivo ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>
+      ${p.tipo === 'red' ? `<div class="pq-sec"><span>Cuáles</span><select data-c="n">${opts({ 0: 'Todas, en fila', 1: 'Solo la n.º 1', 2: 'Solo la n.º 2', 3: 'Solo la n.º 3', 4: 'Solo la n.º 4' }, String(p.n))}</select></div>
+        <p class="pq-nota" style="margin:0;opacity:.75;font-size:12px">Salen las que el streamer escriba en Overlays → Redes sociales, con su icono y su @usuario. Si eliges una imagen (una pastilla vacía), el icono y el usuario van encima.</p>` : ''}
+      ${['imagen', 'red'].includes(p.tipo) ? `<div class="pq-sec"><span>${p.tipo === 'red' ? 'Pastilla (opcional)' : 'Imagen'}</span><div class="pq-fila"><select data-c="archivo"><option value="">Elige…</option>${ARCH.map(x => `<option ${x === p.archivo ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>
         <label class="btn">⬆ Subir<input type="file" accept="image/png,image/jpeg,image/gif,image/webp,video/webm,video/mp4" hidden id="pqImgF"></label></div></div>` : ''}
       ${tx ? `<div class="pq-sec"><span>Letra</span><select data-c="fuente">${fuentesOpts(p.fuente)}</select></div>
         <div class="pq-sec"><span>Color</span><div class="pq-fila"><input type="color" data-c="color" value="${p.color}">${['#ffffff', '#111111', '#ff4a3d', '#ffd23f', '#53fc18', '#22e4ff', '#ff2bd6', '#a78bfa'].map(c => `<button class="pq-cl" data-col="${c}" style="background:${c}"></button>`).join('')}</div></div>
@@ -370,7 +372,7 @@ html.TEMA .bar .seg { background: linear-gradient(90deg, #ffd23f, #ff8a00) !impo
       <div class="pq-sec"><span>Posición (%)</span><div class="pq-pos">${['x', 'y', 'w', 'h'].map(k => `<label>${{ x: 'X', y: 'Y', w: 'Ancho', h: 'Alto' }[k]}<input type="number" step=".1" data-c="${k}" value="${p[k]}"></label>`).join('')}</div>
         <div class="pq-fila"><button class="btn" data-a="centroh">↔ Centrar</button><button class="btn" data-a="centrov">↕ Centrar</button></div></div>`;
     el.querySelectorAll('[data-c]').forEach(i => i.oninput = () => {
-      const c = i.dataset.c; let v = i.type === 'range' || i.type === 'number' ? Number(i.value) : i.value;
+      const c = i.dataset.c; let v = i.type === 'range' || i.type === 'number' || c === 'n' ? Number(i.value) : i.value;
       if (i.type === 'range') i.nextElementSibling.textContent = v + (c === 'rot' || c === 'incl' ? '°' : '');
       p[c] = v; cambio(['x', 'y', 'w', 'h', 'rot', 'incl'].includes(c));
     });

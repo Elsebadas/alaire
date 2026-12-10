@@ -18,18 +18,20 @@ module.exports = function paqueteAplicar({ app, config, saveConfig, broadcast, A
     ui.controls[':diseno'] = t.diseno;
     for (const k of AJ) ui.controls[':' + k] = k === 'fuente' ? (t.fuente || 'moderna') : String(t[k] || '').replace(/^#/, ''); // los colores, sin «#», como los guarda Overlays
     ui.porTema = { ...(ui.porTema || {}), [t.diseno]: Object.fromEntries(AJ.map(k => [k, ui.controls[':' + k]])) };
+    if (t.camEstilo) ui.controls['camara:estilo'] = t.camEstilo; // «Como mis overlays»: el marco de la cámara que trae el paquete
     const conTema = src => {
       const [ruta, q = ''] = src.split('?'), p = new URLSearchParams(q);
       if (t.diseno && t.diseno !== 'clasico') p.set('diseno', t.diseno); else p.delete('diseno');
       for (const k of AJ) { const v = t[k] && !(k === 'fuente' && t[k] === 'moderna') ? String(t[k]).replace(/^#/, '') : ''; if (v) p.set(k, v); else p.delete(k); }
+      if (t.camEstilo && /\/overlay\/camara\.html/.test(ruta)) { if (t.camEstilo === 'degradado') p.delete('estilo'); else p.set('estilo', t.camEstilo); }
       const s = p.toString(); return s ? `${ruta}?${s}` : ruta;
     };
-    if (config.escena) for (const f of ['h', 'v']) (config.escena[f] || []).forEach(o => { if (!/\/overlay\/(imagen|camara)\.html/.test(o.src)) o.src = conTema(o.src); });
+    if (config.escena) for (const f of ['h', 'v']) (config.escena[f] || []).forEach(o => { if (!/\/overlay\/imagen\.html/.test(o.src)) o.src = conTema(o.src); });
     saveConfig(); if (config.escena) broadcast({ type: 'escena', escena: config.escena });
   }
   const temaActual = () => {
     const c = config.overlayUI?.controls || {};
-    return { diseno: c[':diseno'] || 'clasico', ...Object.fromEntries(AJ.map(k => [k, c[':' + k] || ''])) };
+    return { diseno: c[':diseno'] || 'clasico', ...Object.fromEntries(AJ.map(k => [k, c[':' + k] || ''])), camEstilo: c['camara:estilo'] || 'degradado' };
   };
   // los archivos de las alertas (imágenes y sonidos propios) pasan a tus carpetas, como si los hubieras subido tú
   function copiarArchivos(id) {
@@ -77,7 +79,7 @@ module.exports = function paqueteAplicar({ app, config, saveConfig, broadcast, A
     copiarArchivos(id);
     if (hay.tema && pa.tema) {
       const t = d.tema;
-      ponerTema({ diseno: t.base === 'propio' ? id : t.base, c1: t.c1, c2: t.c2, cfondo: t.cfondo, ctexto: t.ctexto, fuente: t.fuente, fuentet: t.fuentet });
+      ponerTema({ diseno: t.base === 'propio' ? id : t.base, c1: t.c1, c2: t.c2, cfondo: t.cfondo, ctexto: t.ctexto, fuente: t.fuente, fuentet: t.fuentet, camEstilo: 'tema' });
       // la pantalla normal, con el tema nuevo: sin el fondo, colores ni letra que hubieras elegido (lo que sale, chat, meta…, se queda)
       if (config.pantallaEstilo) { Object.assign(config.pantallaEstilo, { fondo: 'animado', archivo: '', colores: 'tema', fuente: '', fuentet: '' }); saveConfig(); broadcast({ type: 'pantallaEstilo', estilo: config.pantallaEstilo }); }
       hecho.push('estilo de los overlays');

@@ -765,6 +765,7 @@
       <div class="pant-marco" id="pantMarco"><iframe id="pantFrame" title="Vista previa de la pantalla"></iframe></div>
       <details class="pant-ed" id="pantEd"><summary>Personalizar pantallas <small>fondo, letra, colores y qué sale</small></summary>
         <div class="pe-grid">
+          <div class="pe"><span>Diseño</span><select id="peDiseno" class="nolink" title="Las pantallas de un paquete instalado, o el diseño normal con tu tema"><option value="">Normal (con tu tema)</option></select></div>
           <div class="pe"><span>Fondo</span><div class="seg" id="peFondo"><button data-v="animado" class="on">Animado</button><button data-v="color">Color</button><button data-v="imagen">Imagen o vídeo</button></div></div>
           <div class="pe" data-si="color"><span>Color del fondo</span><input type="color" id="peColor" value="#0b0c11"></div>
           <div class="pe" data-si="imagen"><span>Tu imagen, GIF o vídeo</span><select id="peArchivo"><option value="">Elige uno de tu galería…</option></select></div>
@@ -776,7 +777,6 @@
           <div class="pe"><span>Letra de los títulos</span><select id="pantFuentet"><option value="">Igual que la letra</option></select></div>
           <div class="pe pe-checks"><span>Qué sale</span><label><input type="checkbox" id="peChat" checked> Chat</label><label><input type="checkbox" id="peMeta" checked> Meta</label><label><input type="checkbox" id="peRedes" checked> Tus canales</label><label><input type="checkbox" id="peReloj" checked> Cuenta atrás</label></div>
         </div>
-        <p class="pant-nota" id="peAviso" hidden>⚠ Ahora salen las <b>pantallas de tu paquete</b>: estos ajustes son para el diseño normal y no se ven encima del paquete. <button class="btn" type="button" id="peNormal">Usar el diseño normal</button> <small>(para volver al paquete: 🎬 Directo → Pantallas → Diseño)</small></p>
         <p class="pant-nota"><button class="btn" type="button" id="peTema" title="Quita el fondo, los colores y la letra que elegiste: la pantalla vuelve a verse como tu tema o paquete">↺ Volver al tema</button></p>
         <p class="pant-nota">Para un fondo animado tuyo, sube un GIF o un vídeo (.webm o .mp4) en <b>Tus imágenes</b> y elígelo aquí. Se guarda solo y cambia al momento en OBS y TikTok LIVE Studio.</p>
       </details>
@@ -1051,7 +1051,12 @@ var PANT_VP = 'empezando';
 // estilo de las pantallas: se guarda en el servidor y se manda a la vista previa al momento
 var PEST = {}, PEST_T = null;
 async function cargarPest() {
-  try { const d = await (await fetch('/api/pantalla')).json(); PEST = d.estilo || {}; $('peAviso').hidden = !d.escena; } catch { PEST = {}; }
+  let d = {}; try { d = await (await fetch('/api/pantalla')).json(); } catch {} PEST = d.estilo || {};
+  // los paquetes instalados que traen pantallas (lo mismo que 🎬 Directo → Pantallas → Diseño)
+  let paq = []; try { paq = (await (await fetch('/api/modulos/instalados')).json()).filter(m => m.tipo === 'escena' || m.tipo === 'paquete' && ['h', 'v'].some(k => m.escena?.formatos?.[k]?.piezas?.length || Object.values(m.escena?.formatos?.[k]?.fondos || {}).some(Boolean))); } catch {}
+  const qq = t => String(t).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  $('peDiseno').innerHTML = '<option value="">Normal (con tu tema)</option>' + paq.map(m => `<option value="${qq(m.id)}">🖼️ ${qq(m.nombre)}</option>`).join('');
+  $('peDiseno').value = paq.some(m => m.id === d.escena) ? d.escena : ''; $('peDiseno').dataset.en = d.escenaEn || 'hv';
   document.querySelectorAll('#peFondo button').forEach(b => b.classList.toggle('on', b.dataset.v === (PEST.fondo || 'animado')));
   $('peColor').value = PEST.color || '#0b0c11'; $('peOscuro').value = PEST.oscuro ?? 0.35; $('peBlur').value = PEST.desenfoque || 0;
   $('peColores').value = PEST.colores || 'tema'; $('peC1').value = PEST.c1 || '#7c5cff'; $('peC2').value = PEST.c2 || '#ff4d8d';
@@ -1074,7 +1079,7 @@ function cambioPest() {
   clearTimeout(PEST_T); PEST_T = setTimeout(() => fetch('/api/pantalla/estilo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(PEST) }).catch(() => {}), 400);
 }
 $('pantEd').addEventListener('input', cambioPest);
-$('peNormal').onclick = async () => { try { await fetch('/api/pantalla/escena', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: '', en: 'hv' }) }); } catch {} $('pantFrame').dataset.src = ''; pintarPantVp(); cargarPest(); };
+$('peDiseno').addEventListener('change', async e => { e.stopPropagation(); try { await fetch('/api/pantalla/escena', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: e.target.value, en: e.target.dataset.en || 'hv' }) }); } catch {} $('pantFrame').dataset.src = ''; pintarPantVp(); });
 $('peTema').onclick = async () => { clearTimeout(PEST_T); try { await fetch('/api/pantalla/estilo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fondo: 'animado', archivo: '', colores: 'tema', fuente: '', fuentet: '' }) }); } catch {} cargarPest(); };
 $('peFondo').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; document.querySelectorAll('#peFondo button').forEach(x => x.classList.toggle('on', x === b)); cambioPest(); });
 $('pantFrame').addEventListener('load', () => setTimeout(verPest, 100));

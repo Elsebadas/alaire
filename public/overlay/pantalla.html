@@ -127,7 +127,7 @@ async function verEscena(id, en) {
   el.classList.toggle('con-escena', !!ESC_ID);
   if (!ESC_ID) { fr?.remove(); return; }
   const src = `escena.html?mod=${ESC_ID}${DEMO ? '&demo=1&modo=' + DEMO : ''}`;
-  if (!fr) { fr = document.createElement('iframe'); fr.className = 'escfr'; el.appendChild(fr); }
+  if (!fr) { fr = document.createElement('iframe'); fr.className = 'escfr'; fr.onload = estiloAEscena; el.appendChild(fr); }
   if (fr.getAttribute('src') !== src) fr.src = src;
 }
 function pintarDer() {
@@ -173,8 +173,11 @@ function reloj() {
 }
 setInterval(reloj, 500);
 // ---------- tu estilo para las pantallas: fondo, letra, colores y qué sale ----------
+let ULT_EST = null;
+const estiloAEscena = () => $('pan').querySelector('.escfr')?.contentWindow?.postMessage({ type: 'pantalla-estilo', estilo: ULT_EST }, location.origin);
 function aplicarEstilo(e) {
   if (!e) return;
+  ULT_EST = e; estiloAEscena();
   const el = $('pan'), st = document.documentElement.style, p = $('propio');
   el.classList.toggle('f-color', e.fondo === 'color'); el.classList.toggle('f-imagen', e.fondo === 'imagen' && !!e.archivo);
   if (e.fondo === 'color' && e.color) st.setProperty('--pan-bg', e.color); else st.removeProperty('--pan-bg');

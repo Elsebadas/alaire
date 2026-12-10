@@ -41,7 +41,10 @@ module.exports = function directo({ app, state, config, saveConfig, broadcast, l
     broadcast({ type: 'pantallaEstilo', estilo: config.pantallaEstilo });
     res.json({ ok: true, estilo: config.pantallaEstilo });
   });
-  app.get('/api/pantalla', (req, res) => res.json({ pantalla: pubPantalla(), textos: config.pantallas, escena: config.pantallaEscena || '', escenaEn: config.pantallaEscenaEn || 'hv', estilo: estiloPant() }));
+  // tus redes (Overlays → Redes sociales), en el orden de esa lista: las pantallas de los paquetes las enseñan solas
+  const REDES_K = ['tiktok', 'kick', 'instagram', 'youtube', 'x', 'discord', 'twitch', 'facebook'];
+  const redesDe = () => { const c = config.overlayUI?.controls || {}; return REDES_K.map(k => [k, String(c['redes:' + k] || '').trim().slice(0, 60)]).filter(([, v]) => v); };
+  app.get('/api/pantalla', (req, res) => res.json({ redes: redesDe(), pantalla: pubPantalla(), textos: config.pantallas, escena: config.pantallaEscena || '', escenaEn: config.pantallaEscenaEn || 'hv', estilo: estiloPant() }));
   // diseño de las pantallas: '' = el normal (con tu tema) · o una escena instalada (un paquete hecho para ti)
   // en: 'hv' = en horizontal y en vertical · 'h' = solo horizontal (Kick / OBS) · 'v' = solo vertical (TikTok): en el otro sale el diseño normal
   function ponerEscena(id, en) {

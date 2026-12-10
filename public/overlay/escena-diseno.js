@@ -15,6 +15,7 @@
     espectadores: { n: 'Espectadores', ic: '👁️', d: 'Cuánta gente está mirando', w: 12, h: 6 },
     meta: { n: 'Meta', ic: '🎯', d: 'La barra de la meta del directo', w: 26, h: 8 },
     redes: { n: 'Tus redes', ic: '🔗', d: 'Dónde encontrar al streamer', w: 40, h: 5 },
+    red: { n: 'Redes sociales del streamer', ic: '📱', d: 'Las que pone en Overlays → Redes sociales: todas en fila o solo la n.º 1, 2… (si no la tiene, no sale)', w: 40, h: 7 },
     resumen: { n: 'Resumen del directo', ic: '📊', d: 'Cuánto duró, espectadores, mensajes y seguidores', w: 28, h: 26 },
     imagen: { n: 'Imagen o GIF', ic: '🖼️', d: 'Un logo, un sticker o un GIF encima del fondo', w: 14, h: 20 },
   };
@@ -35,6 +36,7 @@
     if (tipo === 'resumen') Object.assign(p, { alinear: 'izq', fondo: 'oscuro', efecto: 'ninguno', en: { empezando: false, pausa: false, fin: true } });
     if (tipo === 'reloj') p.en = { empezando: true, pausa: true, fin: false };
     if (tipo === 'meta' || tipo === 'redes') Object.assign(p, { alinear: 'izq' });
+    if (tipo === 'red') Object.assign(p, { n: 0, efecto: 'ninguno' });
     if (tipo === 'texto') p.texto = 'Tu texto';
     if (tipo === 'imagen') p.efecto = 'ninguno';
     return p;
@@ -63,7 +65,7 @@
       rot: num(p.rot, -45, 45, 0), incl: num(p.incl, -30, 30, 0), color: color(p.color, '#ffffff'), fuente: fuente(p.fuente), tam: num(p.tam, .2, 1.5, 1),
       alinear: de(p.alinear, ALINEAR, 'centro'), fondo: de(p.fondo, FONDOS, 'ninguno'), efecto: de(p.efecto, EFECTOS, 'sombra'), anim: de(p.anim, ANIMS, 'ninguna'),
       opacidad: num(p.opacidad, .1, 1, 1), texto: texto(p.texto, 120), formato: de(p.formato, RELOJ, 'auto'), estilo: de(p.estilo, ESTILO_RELOJ, 'texto'),
-      n: Math.round(num(p.n, 1, 12, 6)), archivo: archivo(p.archivo),
+      n: Math.round(num(p.n, tipo === 'red' ? 0 : 1, 12, 6)), archivo: archivo(p.archivo),
       en: { empezando: en.empezando !== false, pausa: en.pausa !== false, fin: en.fin !== false },
     };
   }

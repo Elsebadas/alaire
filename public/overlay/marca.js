@@ -104,6 +104,18 @@ const MARK_SVG = {
   youtube: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M9.5 7.5v9l7.5-4.5z"/></svg>',
   twitch: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M5 3.5h15v10.5l-4 4h-3.5l-3 3v-3H5z"/><path d="M11 8v4M15.5 8v4" stroke-linecap="round"/></svg>',
 };
+// iconos de tus redes (Overlays → Redes sociales y la pieza «Una red social» de los paquetes)
+const ICON_RED = {
+  tiktok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M14 3.5v11a3.6 3.6 0 1 1-3.6-3.6"/><path d="M14 3.8c.5 2.5 2.3 4.2 5 4.4"/></svg>',
+  kick: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 3h5.5v5.5h2V6h2V3H20v6h-2.2v2h-2v2h2v2H20v6h-6.5v-3h-2v-2.5h-2V21H4z"/></svg>',
+  instagram: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor" stroke="none"/></svg>',
+  youtube: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M9.5 7.5v9l7.5-4.5z"/></svg>',
+  x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 4.5l14 15M19 4.5l-14 15"/></svg>',
+  discord: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 5.6A16 16 0 0 0 15 4.4l-.5 1a14 14 0 0 0-5 0l-.5-1a16 16 0 0 0-4 1.2C2.6 9.5 2 13.3 2.3 17a16 16 0 0 0 4.9 2.5l1-1.6a10 10 0 0 1-1.6-.8l.4-.3a11.5 11.5 0 0 0 10 0l.4.3-1.6.8 1 1.6A16 16 0 0 0 21.7 17c.4-4.3-.7-8-2.7-11.4zM8.7 14.8c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2zm6.6 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2z"/></svg>',
+  twitch: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M5 3.5h15v10.5l-4 4h-3.5l-3 3v-3H5z"/><path d="M11 8v4M15.5 8v4" stroke-linecap="round"/></svg>',
+  facebook: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4a21 21 0 0 0-2.4-.1c-2.4 0-4 1.4-4 4.1v2.1H7.6v3h2.6V21z"/></svg>',
+};
+const NOMBRE_RED = { tiktok: 'TikTok', kick: 'Kick', instagram: 'Instagram', youtube: 'YouTube', x: 'X', discord: 'Discord', twitch: 'Twitch', facebook: 'Facebook' };
 const mark = p => `<span class="mark ${p}">${MARK_SVG[p] || ''}</span>`;
 // foto de perfil con un aro del color de la plataforma; si no hay foto (o no carga), el logo
 const FOTOS = param('fotos', '1') !== '0';

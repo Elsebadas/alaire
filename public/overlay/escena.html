@@ -50,6 +50,15 @@
   .redes { display: flex; flex-wrap: wrap; gap: .3em 1.1em; } .redes span, .gr span { display: inline-flex; align-items: center; gap: .35em; }
   .cifras { display: grid; grid-template-columns: 1fr 1fr; gap: .5em 1em; width: 100%; }
   .cifras b { display: block; font-size: 1.7em; font-weight: 800; line-height: 1.05; } .cifras span { opacity: .75; font-size: .85em; }
+  /* «Redes sociales del streamer»: con imagen (la pastilla del paquete) el icono y el usuario van encima; sin imagen, icono + usuario */
+  .t-red .in { overflow: visible; }
+  .redl { display: flex; flex-wrap: wrap; gap: .5em 1.3em; width: 100%; justify-content: center; }
+  .al-izq .redl { justify-content: flex-start; } .al-der .redl { justify-content: flex-end; }
+  .red { position: relative; height: 2.6em; flex: none; display: inline-flex; align-items: center; gap: .45em; white-space: nowrap; }
+  .red > img { height: 100%; width: auto; display: block; }
+  .red .ric { width: 1.15em; height: 1.15em; flex: none; display: inline-flex; } .red .ric svg { width: 100%; height: 100%; }
+  .red.con-img .ric { position: absolute; left: 8.5%; top: 24%; height: 52%; width: auto; aspect-ratio: 1; }
+  .red.con-img .ru { position: absolute; left: 19%; right: 5%; top: 0; bottom: 0; display: flex; align-items: center; overflow: hidden; font-size: 1.2em; }
   .t-chat .tiktok { --pc: #ff6b8a; } .t-chat .kick { --pc: #53fc18; } .t-chat .twitch { --pc: #b68cff; } .t-chat .youtube { --pc: #ff5c6c; }
 </style>
 </head>
@@ -68,7 +77,9 @@ const MOD = /^[a-z0-9][a-z0-9-]{1,40}$/.test(param('mod', '')) ? param('mod', ''
 const PROY = /^[a-z0-9][a-z0-9-]{1,40}$/.test(param('proyecto', '')) ? param('proyecto', '') : '';
 let BASE = MOD ? `/overlay/${param('muestra', '0') === '1' ? 'muestra' : 'mod'}/${MOD}/` : PROY ? `/api/paquetes/${PROY}/archivo/` : '';
 let ESC = null, FORMATO = ['h', 'v'].includes(param('formato', '')) ? param('formato', '') : null, MODO_FIJO = ED.PANTALLAS[param('modo', '')] ? param('modo', '') : '';
-let pan = null, estado = null, musica = null, resumen = null, msgs = [];
+let pan = null, estado = null, musica = null, resumen = null, msgs = [], redes = [];
+// tus redes (Overlays → Redes sociales); en la vista previa sin redes puestas, unas de ejemplo
+const cargarRedes = () => fetch('/api/pantalla').then(r => r.json()).then(d => { redes = d.redes?.length || !DEMO ? d.redes || [] : redes; actualizar(); }).catch(() => {});
 const fmtV = () => FORMATO || (innerHeight > innerWidth ? 'v' : 'h');
 const modo = () => MODO_FIJO || pan?.modo || 'empezando';
 
@@ -113,6 +124,10 @@ function contenido(p) {
     case 'titulo': return esc(pan?.titulo || '');
     case 'sub': return esc(pan?.sub || '');
     case 'texto': return esc(p.texto);
+    case 'red': {
+      const lista = p.n ? redes.slice(p.n - 1, p.n) : redes; if (!lista.length) return '';
+      return `<div class="redl">${lista.map(([k, u]) => `<span class="red${p.archivo ? ' con-img' : ''}">${p.archivo ? `<img src="${esc(BASE + encodeURIComponent(p.archivo))}" alt="" onerror="this.parentNode.classList.remove('con-img');this.remove()">` : ''}<span class="ric">${ICON_RED[k] || ''}</span><span class="ru">${esc(k === 'discord' ? u : '@' + u.replace(/^@/, ''))}</span></span>`).join('')}</div>`;
+    }
     case 'reloj': { const t = textoReloj(p); return !t ? '' : p.estilo === 'segmentos' ? [...t].map(digito).join('') : esc(t); }
     case 'espectadores': { const v = PLAT.map(k => s[k]?.viewers).filter(x => x != null); return v.length ? `<span>${OJO}${fmt(v.reduce((a, b) => a + b, 0))}</span>` : ''; }
     case 'musica': return musica?.title ? `<span>♪ ${esc(musica.title)}${musica.artist ? ' — ' + esc(musica.artist) : ''}</span>` : '';
@@ -141,15 +156,24 @@ function encajar() {
 }
 // ---------- dibujar ----------
 let firmaFondo = '', firmaPiezas = '', piezas = [];
+// «Personalizar pantallas» (lo manda pantalla.html): color o imagen de fondo y letra propios; «Animado» = el fondo del paquete
+let EST = {};
+addEventListener('message', e => { if (e.origin === location.origin && e.data?.type === 'pantalla-estilo') { EST = e.data.estilo || {}; firmaFondo = firmaPiezas = ''; dibujar(); } });
+const famEst = id => !id ? '' : id.startsWith('p:') ? (cargarCss('/fuentes-propias/fuentes.css'), Fuentes.buscar(id)?.fam || '') : familia(id);
 function dibujar() {
   if (!ESC) return;
   encajar();
   const f = ESC.formatos[fmtV()], m = modo();
   // fondo
-  const fondo = ED.fondoDe(f, m), url = fondo ? BASE + encodeURIComponent(fondo) : '';
-  if (url !== firmaFondo) {
-    firmaFondo = url;
-    $('bg').innerHTML = !url ? '' : /\.(webm|mp4)$/i.test(fondo) ? `<video src="${esc(url)}" autoplay loop muted playsinline></video>` : `<img src="${esc(url)}" alt="">`;
+  const propio = EST.fondo === 'imagen' && EST.archivo, fondo = propio ? EST.archivo : ED.fondoDe(f, m);
+  const url = EST.fondo === 'color' ? '' : propio ? '/recompensas/img/' + encodeURIComponent(fondo) : fondo ? BASE + encodeURIComponent(fondo) : '';
+  const firmaF = url + '|' + JSON.stringify([EST.fondo, EST.color, EST.oscuro, EST.desenfoque]);
+  if (firmaF !== firmaFondo) {
+    firmaFondo = firmaF;
+    $('bg').style.background = EST.fondo === 'color' ? EST.color || '' : '';
+    const filtro = propio && EST.desenfoque ? ` style="filter:blur(${+EST.desenfoque}px)"` : '';
+    $('bg').innerHTML = (!url ? '' : /\.(webm|mp4)$/i.test(fondo) ? `<video src="${esc(url)}" autoplay loop muted playsinline${filtro}></video>` : `<img src="${esc(url)}" alt=""${filtro}>`)
+      + (propio ? `<i style="position:absolute;inset:0;background:rgb(0 0 0 / ${+(EST.oscuro ?? .35)})"></i>` : '');
   }
   // piezas de esta pantalla
   piezas = f.piezas.filter(p => p.en[m]);
@@ -157,7 +181,7 @@ function dibujar() {
   if (firma !== firmaPiezas) {
     firmaPiezas = firma;
     $('pz').innerHTML = piezas.map(p => `<div class="pz t-${p.tipo} f-${p.fondo} e-${p.efecto} a-${p.anim} al-${p.alinear}" data-id="${p.id}"
-      style="left:${p.x}%;top:${p.y}%;width:${p.w}%;height:${p.h}%;--rot:${p.rot}deg;--incl:${p.incl}deg;color:${p.color};opacity:${p.opacidad};font-family:${esc(familia(p.fuente)) || 'var(--font-display)'}"><div class="in"></div></div>`).join('');
+      style="left:${p.x}%;top:${p.y}%;width:${p.w}%;height:${p.h}%;--rot:${p.rot}deg;--incl:${p.incl}deg;color:${p.color};opacity:${p.opacidad};font-family:${esc(famEst(p.tipo === 'titulo' ? EST.fuentet || EST.fuente : EST.fuente) || familia(p.fuente)) || 'var(--font-display)'}"><div class="in"></div></div>`).join('');
     document.querySelectorAll('.pz').forEach(el => el._html = null);
   }
   actualizar();
@@ -198,6 +222,7 @@ let demoFin = Date.now() + 4.2 * 60000;
 function datosDemo() {
   const T = { empezando: ['Empezamos en un momento', 'Ve poniéndote cómodo y saluda en el chat 👋'], pausa: ['Vuelvo enseguida', 'No te vayas, ¡ahora seguimos!'], fin: ['¡Gracias por ver el directo!', 'Nos vemos en el próximo 💜'] };
   const m = modo(); pan = { modo: m, titulo: T[m][0], sub: T[m][1], fin: m === 'fin' ? null : demoFin };
+  redes = [['tiktok', 'tu_usuario'], ['instagram', 'tu_usuario']];
   estado = { tiktok: { user: 'tu_usuario', viewers: 1243 }, kick: { user: 'tucanal', viewers: 387 }, goal: { title: 'Meta del directo', current: 3400, target: 5000 } };
   musica = { title: 'Lofi para el directo', artist: 'Artista', playing: true };
   msgs = [['kick', 'NicoPlays', '¡buenas! 🔥'], ['tiktok', 'valen.gg', 'ya llegué'], ['twitch', 'xSofii', 'hoy toca ranked?'], ['youtube', 'lu_ma', 'saludos desde Chile'], ['kick', 'Leo_Fps', 'vamooos'], ['tiktok', 'mari.ok', 'primera vez por aquí ❤️']]
@@ -223,7 +248,7 @@ if (VISTA) {
   datosDemo(); parent.postMessage({ escenaLista: true }, location.origin);
 } else {
   if (DEMO) datosDemo();
-  cargarEscena();
+  cargarEscena(); cargarRedes();
   if (!DEMO) {
     fetch('/api/pantalla').then(r => r.json()).then(d => { pan = d.pantalla; if (pan?.modo === 'fin') cargarResumen(); dibujar(); }).catch(() => {});
     (function escuchar() {
@@ -236,6 +261,7 @@ if (VISTA) {
         if (d.type === 'init') msgs = (d.history || []).filter(e => e.kind === 'chat' && e.user).slice(-12).map(e => ({ ...e, html: textoConEmojis(e) }));
         if (d.type === 'event' && d.event.kind === 'chat' && d.event.user && !d.event.test) msgs = [...msgs, { ...d.event, html: textoConEmojis(d.event) }].slice(-12);
         if (d.type === 'modulos' && MOD) cargarEscena(); // la han actualizado (otra versión del paquete)
+        if (d.type === 'escena') cargarRedes(); // has guardado algo en Overlays (tus redes, por ejemplo)
         actualizar();
       };
       ws.onclose = () => setTimeout(escuchar, 2000);
