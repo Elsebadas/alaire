@@ -102,7 +102,7 @@ function esperarServidor(intentos = 60) {
 
 function crearVentana() {
   win = new BrowserWindow({
-    width: 1320, height: 840, minWidth: 980, minHeight: 640, show: false, backgroundColor: '#0b0d14',
+    width: 1320, height: 840, minWidth: 980, minHeight: 640, show: false, backgroundColor: '#0b0c10',
     title: 'AlAire', icon: path.join(ROOT, 'public', process.platform === 'win32' ? 'icono.ico' : 'icono.png'), autoHideMenuBar: true,
     webPreferences: { contextIsolation: true, sandbox: true },
   });

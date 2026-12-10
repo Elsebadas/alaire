@@ -3,25 +3,22 @@
    Lo pone /tema/tema.js según lo elegido en Ajustes. */
 :root {
   color-scheme: dark;
-  /* tinta de noche, como la web: fondos de un mismo tono y líneas finas */
-  --bg: #0b0d14; --bg-2: #07080d; --card: #11141c; --card-2: #1a1e28; --line: #1c2030; --line-2: #2a2f3e;
-  --txt: #eef0f5; --mut: #a3a9b8; --mut-2: #7a8296;
-  /* paleta (cambia con Ajustes → Color): morado por defecto, como la web */
-  --c1: #8b5cf6; --c1r: 139 92 246; --c1l: #a78bfa; --c1lr: 167 139 250; --c1xl: #c4b5fd; --c1d: #6d28d9; --c1xd: #2e1065;
+  --bg: #0b0b10; --bg-2: #0e0e15; --card: #16161f; --card-2: #1d1d29; --line: #262634; --line-2: #33334a;
+  --txt: #f2f2f7; --mut: #a2a2b5; --mut-2: #74748a;
+  /* paleta (cambia con Ajustes → Color): morado y rosa por defecto, como la web */
+  --c1: #a855f7; --c1r: 168 85 247; --c1l: #c084fc; --c1lr: 192 132 252; --c1xl: #d8b4fe; --c1d: #7e22ce; --c1xd: #3b0f6e;
   --c2: #ec4899; --c2r: 236 72 153; --c2l: #ff5fa2; --c2xl: #ffb3da; --c2d: #8a1f5c;
   --acc: var(--c1); --acc-2: var(--c1l); --ros: var(--c2l); --ros-cl: var(--c2xl);
   --grad: linear-gradient(135deg, var(--c1), var(--c2));
-  --sombra: none;
-  --r: 14px;
-  --titulo: 'Inter', 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
-  --aire: #ff4d4f; /* el piloto rojo de «al aire» */
+  --sombra: 0 5px 0 #07070b;
+  --r: 18px;
+  --titulo: 'Fredoka', 'Segoe UI', system-ui, sans-serif;
 }
 html[data-tema="claro"] {
   --bg: color-mix(in srgb, var(--c1) 5%, #f8f8fa); --bg-2: #ffffff; --card: #ffffff; --card-2: color-mix(in srgb, var(--c1) 8%, #f6f6f8);
   --line: color-mix(in srgb, var(--c1) 12%, #e8e8ec); --line-2: color-mix(in srgb, var(--c1) 20%, #d8d8de); --hueco: color-mix(in srgb, var(--c1) 14%, #e8e8ec);
   --txt: #1d1533; --mut: #6a6283; --mut-2: #9a92b0; --acc: var(--c1d); --acc-2: var(--c1d);
-  --bg: #f5f7fa; --card-2: #eceff4; --line: #e3e7ee; --line-2: #d3d9e3; --txt: #111827; --mut: #4b5565; --mut-2: #6b7487;
-  --sombra: 0 1px 2px rgba(0, 0, 0, .05);
+  --sombra: 0 5px 0 var(--hueco);
   color-scheme: light;
 }
 /* ===================== Paletas de color ===================== */
