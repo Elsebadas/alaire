@@ -4,6 +4,9 @@
 - **Pantallas a juego con tu tema**: la pantalla normal («Empezamos pronto», «Vuelvo enseguida», «Fin del directo») ahora usa el fondo de tu tema o paquete, así que con temas claros el texto ya se lee. En *Personalizar pantallas* hay un botón **↺ Volver al tema** que quita el fondo, los colores y la letra que hubieras elegido.
 - **Usar un paquete respeta tus alertas**: las alertas cogen el diseño del paquete, pero se quedan tus textos (título, mensaje, etiqueta), tu imagen o GIF subido y tu sonido propio de cada aviso. Al usar el paquete, las pantallas vuelven al estilo del tema. Con «Volver a lo de antes» recuperas todo.
 - **Lector: varios comandos**: en Lector → Comandos puedes poner varios separados por espacios, también símbolos (por ejemplo `!tts . *`). Un símbolo puede ir pegado al mensaje: «.hola» también se lee.
+- **Fondo de las tarjetas que sí se nota**: el color y la opacidad de las tarjetas ahora funcionan también con temas y paquetes que traen su propio fondo. En Estilo general, junto a «Fondo de tarjetas», hay un selector de color.
+- **Aviso en «Personalizar pantallas»**: si tienes puestas las pantallas de un paquete, te avisa de que esos ajustes son para el diseño normal y tiene un botón para cambiar a él.
+- **Arreglo**: con un paquete aplicado, «Color principal» y «Segundo color» salían en negro en Overlays.
 - **Papelera en las imágenes de las alertas**: en Alertas → Imagen, cada imagen subida tiene un 🗑 para borrarla. Los avisos y recompensas que la usaban vuelven a su imagen automática.
 
 ## Novedades de la versión 0.2.8

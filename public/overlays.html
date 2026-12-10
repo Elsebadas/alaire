@@ -515,7 +515,7 @@
       <p class="desc">El estilo se elige a la derecha. Aquí: claro u oscuro, el tamaño de todo y los detalles.</p>
       <div class="f" hidden><span>Diseño</span><div class="seg" data-k="diseno"><button data-v="clasico" class="on">Clásico</button><button data-v="digital" hidden>Digital</button><button data-v="neon">Neón</button><button data-v="pop" hidden>Pop</button><button data-v="tactico" hidden title="Ángulos rectos y letras técnicas">Táctico</button><button data-v="heroe" hidden title="Colores vivos y formas inclinadas">Héroe</button><button data-v="noir" hidden title="Oscuro y elegante, con letra clásica">Noir</button></div></div>
       <div class="f"><span>Tema</span><div class="seg" data-k="tema"><button data-v="oscuro" class="on">Oscuro</button><button data-v="claro">Claro</button></div></div>
-      <div class="f adv"><span>Fondo de tarjetas</span><div class="ctl"><input type="range" data-k="opacidad" min="0" max="1" step="0.05" value="0.9"><output></output></div></div>
+      <div class="f adv"><span>Fondo de tarjetas</span><div class="ctl"><input type="color" id="opColor" class="nolink" title="Color de las tarjetas (el mismo que «Fondo» en Tu versión del tema)" aria-label="Color de las tarjetas"><input type="range" data-k="opacidad" min="0" max="1" step="0.05" value="0.9"><output></output></div></div>
       <div class="f adv"><span>Esquinas</span><div class="ctl"><input type="range" data-k="esquinas" min="0" max="20" step="1" value="10"><output></output></div></div>
       <div class="f adv"><span>Un solo color</span><div class="ctl"><input type="checkbox" id="useAcc"><input type="color" id="acc" value="#ffffff"></div></div>
       <div class="f adv"><span>Animaciones</span><input type="checkbox" data-k="animar" checked></div>
@@ -776,6 +776,7 @@
           <div class="pe"><span>Letra de los títulos</span><select id="pantFuentet"><option value="">Igual que la letra</option></select></div>
           <div class="pe pe-checks"><span>Qué sale</span><label><input type="checkbox" id="peChat" checked> Chat</label><label><input type="checkbox" id="peMeta" checked> Meta</label><label><input type="checkbox" id="peRedes" checked> Tus canales</label><label><input type="checkbox" id="peReloj" checked> Cuenta atrás</label></div>
         </div>
+        <p class="pant-nota" id="peAviso" hidden>⚠ Ahora salen las <b>pantallas de tu paquete</b>: estos ajustes son para el diseño normal y no se ven encima del paquete. <button class="btn" type="button" id="peNormal">Usar el diseño normal</button> <small>(para volver al paquete: 🎬 Directo → Pantallas → Diseño)</small></p>
         <p class="pant-nota"><button class="btn" type="button" id="peTema" title="Quita el fondo, los colores y la letra que elegiste: la pantalla vuelve a verse como tu tema o paquete">↺ Volver al tema</button></p>
         <p class="pant-nota">Para un fondo animado tuyo, sube un GIF o un vídeo (.webm o .mp4) en <b>Tus imágenes</b> y elígelo aquí. Se guarda solo y cambia al momento en OBS y TikTok LIVE Studio.</p>
       </details>
@@ -1050,7 +1051,7 @@ var PANT_VP = 'empezando';
 // estilo de las pantallas: se guarda en el servidor y se manda a la vista previa al momento
 var PEST = {}, PEST_T = null;
 async function cargarPest() {
-  try { PEST = (await (await fetch('/api/pantalla')).json()).estilo || {}; } catch { PEST = {}; }
+  try { const d = await (await fetch('/api/pantalla')).json(); PEST = d.estilo || {}; $('peAviso').hidden = !d.escena; } catch { PEST = {}; }
   document.querySelectorAll('#peFondo button').forEach(b => b.classList.toggle('on', b.dataset.v === (PEST.fondo || 'animado')));
   $('peColor').value = PEST.color || '#0b0c11'; $('peOscuro').value = PEST.oscuro ?? 0.35; $('peBlur').value = PEST.desenfoque || 0;
   $('peColores').value = PEST.colores || 'tema'; $('peC1').value = PEST.c1 || '#7c5cff'; $('peC2').value = PEST.c2 || '#ff4d8d';
@@ -1073,6 +1074,7 @@ function cambioPest() {
   clearTimeout(PEST_T); PEST_T = setTimeout(() => fetch('/api/pantalla/estilo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(PEST) }).catch(() => {}), 400);
 }
 $('pantEd').addEventListener('input', cambioPest);
+$('peNormal').onclick = async () => { try { await fetch('/api/pantalla/escena', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: '', en: 'hv' }) }); } catch {} $('pantFrame').dataset.src = ''; pintarPantVp(); cargarPest(); };
 $('peTema').onclick = async () => { clearTimeout(PEST_T); try { await fetch('/api/pantalla/estilo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fondo: 'animado', archivo: '', colores: 'tema', fuente: '', fuentet: '' }) }); } catch {} cargarPest(); };
 $('peFondo').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; document.querySelectorAll('#peFondo button').forEach(x => x.classList.toggle('on', x === b)); cambioPest(); });
 $('pantFrame').addEventListener('load', () => setTimeout(verPest, 100));
@@ -1825,6 +1827,7 @@ function pintarColores() {
   const base = { c1: t.c1 || '#7c5cff', c2: t.c2 || '#22d3ee', cfondo: '#16181f', ctexto: t.tinta || '#ffffff', tbcolor: '#000000' };
   document.querySelectorAll('#temaAj .colc').forEach(c => {
     const h = c.querySelector('[data-k]'), cb = c.querySelector('[type=checkbox]'), col = c.querySelector('[type=color]');
+    h.value = h.value.replace(/^#/, ''); // los de un paquete aplicado con la 0.2.8 venían con «#»
     cb.checked = !!h.value; col.value = h.value ? '#' + h.value : base[c.dataset.c]; col.disabled = !h.value;
   });
   const b = segDiseno()?.querySelector('.on'); $('temaNom').textContent = b ? b.textContent : 'este tema';
@@ -1868,7 +1871,9 @@ $('palMias').addEventListener('click', e => {
 });
 // «Fondo de las tarjetas» aquí mueve el mismo ajuste que en Estilo general
 function opGen() { return document.querySelector('[data-k="opacidad"]'); }
-function pintarOp() { const v = Number(opGen().value); $('temaOp').value = v; $('temaOp').nextElementSibling.textContent = v ? Math.round(v * 100) + '%' : 'Sin fondo'; }
+const colFondo = () => document.querySelectorAll('label.colc[data-c="cfondo"] input');
+$('opColor').addEventListener('input', e => { const [cb, col] = colFondo(); col.value = e.target.value; col.dispatchEvent(new Event('input', { bubbles: true })); if (!cb.checked) cb.click(); });
+function pintarOp() { $('opColor').value = colFondo()[1].value || '#16181f'; const v = Number(opGen().value); $('temaOp').value = v; $('temaOp').nextElementSibling.textContent = v ? Math.round(v * 100) + '%' : 'Sin fondo'; }
 $('temaOp').addEventListener('input', e => { opGen().value = e.target.value; opGen().dispatchEvent(new Event('input', { bubbles: true })); pintarOp(); });
 pintarPaletas();
 function resetTemaAj() { ponerTemaAj({}); later(); pintarTemas(); }

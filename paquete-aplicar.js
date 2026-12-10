@@ -16,7 +16,7 @@ module.exports = function paqueteAplicar({ app, config, saveConfig, broadcast, A
   function ponerTema(t) {
     const ui = config.overlayUI = config.overlayUI || {}; ui.controls = ui.controls || {};
     ui.controls[':diseno'] = t.diseno;
-    for (const k of AJ) ui.controls[':' + k] = k === 'fuente' ? (t.fuente || 'moderna') : (t[k] || '');
+    for (const k of AJ) ui.controls[':' + k] = k === 'fuente' ? (t.fuente || 'moderna') : String(t[k] || '').replace(/^#/, ''); // los colores, sin «#», como los guarda Overlays
     ui.porTema = { ...(ui.porTema || {}), [t.diseno]: Object.fromEntries(AJ.map(k => [k, ui.controls[':' + k]])) };
     const conTema = src => {
       const [ruta, q = ''] = src.split('?'), p = new URLSearchParams(q);

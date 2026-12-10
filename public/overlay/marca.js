@@ -38,6 +38,7 @@ const Marca = (() => {
     const [v1, v2] = VARS[actual] || [];
     if (c1) { st.setProperty('--c1', c1); if (v1) st.setProperty(v1, c1); else if (!H.classList.contains('acento')) { st.setProperty('--accent', c1); H.classList.add('acento', 'c1'); } }
     if (c2) { st.setProperty('--c2', c2); if (v2) st.setProperty(v2, c2); }
+    H.classList.toggle('tar-color', !!fo); // tu color de tarjeta manda aunque el tema traiga el suyo
     if (fo) { st.setProperty('--tema-bg', fo); H.classList.add('pbg'); } // el fondo de las pantallas (empezando, pausa, fin) también
     if (fo) st.setProperty('--bg', [1, 3, 5].map(i => parseInt(fo.slice(i, i + 2), 16)).join(' '));
     if (tx) { st.setProperty('--ink', tx); st.setProperty('--ink-2', `color-mix(in srgb, ${tx} 68%, transparent)`); st.setProperty('--ink-3', `color-mix(in srgb, ${tx} 45%, transparent)`); }
@@ -62,6 +63,7 @@ const Marca = (() => {
   const H = document.documentElement, st = H.style;
   if (param('tema', 'oscuro') === 'claro') H.classList.add('claro');
   if (Q.has('opacidad')) st.setProperty('--op', Math.max(0, Math.min(1, numParam('opacidad', .9))));
+  if (Q.has('opacidad') && numParam('opacidad', .9) !== .9) H.classList.add('tar-op'); // la tocaste: manda aunque el tema traiga su fondo (0,9 = la de serie: se respeta el del tema)
   if (Q.has('esquinas')) st.setProperty('--radius', Math.max(0, numParam('esquinas', 10)) + 'px');
 
   const a = param('acento', ''); if (/^[0-9a-f]{3,8}$/i.test(a)) { st.setProperty('--accent', '#' + a); H.classList.add('acento'); }
@@ -92,7 +94,7 @@ const Marca = (() => {
   if (Q.has('fondotar')) {
     const v = Math.max(0, Math.min(1, numParam('fondotar', .9)));
     H.classList.toggle('transparente', v === 0); H.classList.toggle('fondo', v > 0);
-    if (v > 0) st.setProperty('--op', v);
+    if (v > 0) { st.setProperty('--op', v); H.classList.add('tar-op'); }
   }
 })();
 

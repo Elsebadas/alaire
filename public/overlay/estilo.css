@@ -46,6 +46,8 @@ html, body { margin: 0; background: transparent; color: var(--ink); overflow: hi
 .surface { background: rgb(var(--bg) / var(--op)); border-radius: var(--radius); box-shadow: var(--shadow); color: var(--ink); }
 /* sin borde ni sombra (por defecto): las tarjetas se funden con el juego · ?bordes=1 los vuelve a poner */
 html:not(.bordes) .surface { box-shadow: none; }
+/* color u opacidad de tarjeta elegidos por ti: mandan sobre el fondo fijo de un tema o paquete */
+html.tar-color:not(.transparente) .surface, html.tar-op:not(.transparente) .surface { background: rgb(var(--bg) / var(--op)) !important; }
 .display { font-family: var(--font-display); letter-spacing: -.015em; }
 html.f-mono .display { letter-spacing: -.03em; }
 .label { font-size: .6875rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
