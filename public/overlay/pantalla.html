@@ -188,8 +188,8 @@ function aplicarEstilo(e) {
     st.setProperty('--oscuro', e.oscuro ?? .35);
   } else { p.innerHTML = ''; delete p.dataset.src; }
   if (e.colores === 'propios') { st.setProperty('--pan-a', e.c1); st.setProperty('--pan-b', e.c2); } else { st.removeProperty('--pan-a'); st.removeProperty('--pan-b'); }
-  if (e.fuente || e.fuentet) Marca.fuente(e.fuente || param('fuente', ''), e.fuentet || e.fuente || param('fuentet', ''));
-  else Marca.fuente(param('fuente', ''), param('fuentet', ''));
+  const fu = e.fuente || e.fuentet ? [e.fuente || param('fuente', ''), e.fuentet || e.fuente || param('fuentet', '')] : [param('fuente', ''), param('fuentet', '')];
+  if (fu.join('|') !== aplicarEstilo.fu) { aplicarEstilo.fu = fu.join('|'); Marca.fuente(...fu); } // solo si cambia: llegan muchos al mover un color
   CHAT = param('chat', '1') !== '0' && e.chat !== false; META = param('meta', '1') !== '0' && e.meta !== false; REDES = e.redes !== false; RELOJ = e.reloj !== false;
   if (pan) { pintarDer(); pintarEstado(); reloj(); }
 }

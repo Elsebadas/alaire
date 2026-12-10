@@ -464,6 +464,7 @@
         <div class="f" id="selJuntoF" hidden><span>🌐 En los 4 directos<small class="junto-tx" id="selJuntoTx"></small></span><input type="checkbox" id="selJunto" class="nolink"></div>
         <div class="f" id="selSoloAl" hidden><span class="mut" id="selSoloAlTx"></span></div>
         <div class="f"><span>Tamaño de este</span><div class="ctl"><input type="range" id="selTam" class="nolink" min="0.5" max="2" step="0.05" value="1"><output></output></div></div>
+        <div class="f" id="selTemaF"><span title="Por ejemplo: todo con tu tema, pero la cámara con el marco de Cromo líquido">Tema de este</span><select id="selTema" class="nolink"></select></div>
         <div class="f"><span>Opacidad</span><div class="ctl"><input type="range" id="selOp" class="nolink" min="0.1" max="1" step="0.05" value="1"><output></output></div></div>
         <div class="f"><span>Fondo de la tarjeta</span><div class="ctl"><input type="range" id="selFondo" class="nolink" min="0" max="1" step="0.05" value="0.9"><output></output></div></div>
         <div class="f"><span>Sombra</span><div class="ctl"><input type="range" id="selSombra" class="nolink" min="0" max="30" step="1" value="0"><output></output></div></div>
@@ -989,6 +990,8 @@ function urlFor(o, forPreview, plat = PLATV) {
   const fx = (EFX[layKey(o.fmt || fmtV)] || {})[o.f] || {};
   if (fx.op && fx.op < 1 && o.f !== FIJO) p.set('opa', fx.op); if (fx.sombra) p.set('sombra', fx.sombra);
   if (fx.fondo !== undefined && o.f !== FIJO) p.set('fondotar', fx.fondo);
+  // «Tema de este»: este overlay con otro de tus temas, tal cual viene (sin tus colores ni letras del general)
+  if (fx.tema && o.f !== FIJO) { p.set('diseno', fx.tema); AJ.forEach(k => p.delete(k)); if (o.f === 'camara') p.set('estilo', 'tema'); }
   if (!captura) {
     // plataforma: la de la pestaña (o, en el enlace viejo sin plataforma, lo de «Plataformas»). Lo marcado «en los 4 directos» no se filtra
     // «Todo en uno»: sin filtro, todo junto
@@ -1167,6 +1170,10 @@ function pintarSel() {
   const fx = (EFX[layKey(fmtV)] || {})[o.f] || {};
   $('selOp').value = fx.op || 1; $('selOp').nextElementSibling.textContent = Math.round((fx.op || 1) * 100) + '%';
   $('selFondo').value = fx.fondo ?? .9; $('selFondo').nextElementSibling.textContent = fx.fondo === undefined ? 'De serie' : fx.fondo ? Math.round(fx.fondo * 100) + '%' : 'Sin fondo';
+  $('selTemaF').hidden = o.f === FIJO || o.file === 'imagen';
+  const temas = [...(segDiseno()?.querySelectorAll('button') || [])].filter(b => !b.hidden || b.classList.contains('on'));
+  $('selTema').innerHTML = '<option value="">El general (' + (segDiseno()?.querySelector('.on')?.textContent || 'Clásico') + ')</option>' + temas.map(b => `<option value="${b.dataset.v}">${b.textContent}</option>`).join('');
+  $('selTema').value = temas.some(b => b.dataset.v === fx.tema) ? fx.tema : '';
   $('selSombra').value = fx.sombra || 0; $('selSombra').nextElementSibling.textContent = fx.sombra ? fx.sombra : 'No';
   $('selPos').textContent = (POS[layKey(fmtV)] || {})[o.f] || o.ind !== 1 ? 'Movido o cambiado por ti' : 'En su sitio de serie';
   $('selAlerta').hidden = o.f !== 'alertas';
@@ -1201,12 +1208,14 @@ $('selTam').addEventListener('input', e => { const v = Number(e.target.value); e
 // opacidad y sombra del elegido (en este formato)
 function cambiarFx(q, v) {
   const k = layKey(fmtV), E = (EFX[k] ||= {}), fx = { ...(E[SEL] || {}), [q]: v };
-  if (fx.op >= 1) delete fx.op; if (!fx.sombra) delete fx.sombra;
+  if (fx.op >= 1) delete fx.op; if (!fx.sombra) delete fx.sombra; if (!fx.tema) delete fx.tema;
   if (Object.keys(fx).length) E[SEL] = fx; else delete E[SEL];
   later();
 }
 $('selOp').addEventListener('input', e => { const v = Number(e.target.value); e.target.nextElementSibling.textContent = Math.round(v * 100) + '%'; cambiarFx('op', v); });
 $('selFondo').addEventListener('input', e => { const v = Number(e.target.value); e.target.nextElementSibling.textContent = v ? Math.round(v * 100) + '%' : 'Sin fondo'; cambiarFx('fondo', v); });
+// el tema vale para horizontal y vertical a la vez
+$('selTema').addEventListener('change', e => { for (const k of ['h', 'v']) { const E = (EFX[k] ||= {}), fx = { ...(E[SEL] || {}), tema: e.target.value }; if (!fx.tema) delete fx.tema; if (Object.keys(fx).length) E[SEL] = fx; else delete E[SEL]; } later(); });
 $('selSombra').addEventListener('input', e => { const v = Number(e.target.value); e.target.nextElementSibling.textContent = v || 'No'; cambiarFx('sombra', v); });
 $('selOn').addEventListener('change', e => { (SHOW[fmtV] ||= {})[SEL] = e.target.checked; render(); guardar(); });
 $('selJunto').addEventListener('change', e => { JUNTO[SEL] = e.target.checked; render(); guardar(); });

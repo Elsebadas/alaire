@@ -1,3 +1,9 @@
+## Novedades de la versión 0.3.0
+
+- **Colores propios sobre el fondo animado**: en Personalizar pantallas, con un paquete y el fondo «Animado», «Colores → Elegir los míos» tiñe el fondo animado con tus dos colores.
+- **Arreglo: la app ya no se congela al mover un color en Personalizar pantallas**. Antes, cada pequeño cambio volvía a cargar el vídeo del fondo.
+- **Un tema distinto para cada overlay**: en las opciones de cada overlay, «Tema de este» deja usar otro de tus temas instalados solo en ese. Por ejemplo, todo con tu tema de siempre y la cámara con el marco de Cromo líquido. Vale para horizontal y vertical.
+
 ## Novedades de la versión 0.2.9
 
 - **Arreglo: pantallas con paquete**: si usas un paquete con pantallas propias, ahora la vista previa de «Pantallas de tu directo» lo enseña, y en el directo ya no asoma un momento la pantalla normal («Volvemos en breve…») antes de la del paquete.

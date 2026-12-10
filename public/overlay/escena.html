@@ -158,7 +158,7 @@ function encajar() {
 let firmaFondo = '', firmaPiezas = '', piezas = [];
 // «Personalizar pantallas» (lo manda pantalla.html): color o imagen de fondo y letra propios; «Animado» = el fondo del paquete
 let EST = {};
-addEventListener('message', e => { if (e.origin === location.origin && e.data?.type === 'pantalla-estilo') { EST = e.data.estilo || {}; firmaFondo = firmaPiezas = ''; dibujar(); } });
+addEventListener('message', e => { if (e.origin === location.origin && e.data?.type === 'pantalla-estilo') { EST = e.data.estilo || {}; dibujar(); } }); // sin rehacer el fondo: con el selector de color llegan decenas por segundo y el vídeo se recargaba a cada una
 const famEst = id => !id ? '' : id.startsWith('p:') ? (cargarCss('/fuentes-propias/fuentes.css'), Fuentes.buscar(id)?.fam || '') : familia(id);
 function dibujar() {
   if (!ESC) return;
@@ -175,9 +175,14 @@ function dibujar() {
     $('bg').innerHTML = (!url ? '' : /\.(webm|mp4)$/i.test(fondo) ? `<video src="${esc(url)}" autoplay loop muted playsinline${filtro}></video>` : `<img src="${esc(url)}" alt=""${filtro}>`)
       + (propio ? `<i style="position:absolute;inset:0;background:rgb(0 0 0 / ${+(EST.oscuro ?? .35)})"></i>` : '');
   }
+  // «Colores: elegir los míos» tiñe el fondo animado del paquete con tus dos colores (sin recargar el vídeo)
+  const hex = c => /^#[0-9a-f]{6}$/i.test(c || '') ? c : '', tinte = EST.colores === 'propios' && EST.fondo !== 'color' && !propio && url && hex(EST.c1);
+  let ti = $('bg').querySelector('.tinte');
+  if (tinte) { if (!ti) { ti = document.createElement('i'); ti.className = 'tinte'; $('bg').append(ti); } ti.style.cssText = `position:absolute;inset:0;mix-blend-mode:color;background:linear-gradient(135deg,${hex(EST.c1)},${hex(EST.c2) || hex(EST.c1)})`; }
+  else ti?.remove();
   // piezas de esta pantalla
   piezas = f.piezas.filter(p => p.en[m]);
-  const firma = JSON.stringify(piezas);
+  const firma = JSON.stringify([piezas, EST.fuente, EST.fuentet]);
   if (firma !== firmaPiezas) {
     firmaPiezas = firma;
     $('pz').innerHTML = piezas.map(p => `<div class="pz t-${p.tipo} f-${p.fondo} e-${p.efecto} a-${p.anim} al-${p.alinear}" data-id="${p.id}"
