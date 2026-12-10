@@ -1,3 +1,9 @@
+## Novedades de la versión 0.2.5
+
+- **AlAire Deck tiene su propia pestaña** en el menú, con el código QR para el móvil y el editor de tus botones.
+- **Lector de chat: a quién leo**: en TikTok puedes leer solo a seguidores, amigos, quien ya te regaló o tu club de fans desde el nivel que quieras. En Kick, Twitch y YouTube, solo a suscriptores, miembros y VIP, o solo a moderadores. Así no se cuela el spam.
+- **Arreglado**: el editor de botones del Deck no cargaba y no dejaba crear botones. En Alertas vuelven a salir «Tus sonidos» y «Sin sonido».
+
 ## Novedades de la versión 0.2.4
 
 - **✨ Nuevo diseño**: la app ahora se ve como la web, con fondo con brillo, letra redondeada y botones más grandes.
@@ -7,9 +13,6 @@
 - **Textos más claros**: «Volver a lo de antes» ahora es «↺ Restablecer».
 - **Multichat y editor de Overlays con el diseño nuevo**, y también cambian con el tema y el color que elijas.
 - **Redes sociales a tu estilo**: 6 estilos (tarjeta, píldora, neón, barra, sin fondo e iconos) y 7 animaciones al cambiar de red (subir, deslizar, zoom, girar, rebote, fundido y máquina de escribir). Con «Todas», salen una tras otra y se resalta una cada vez.
-- **Lector de chat: a quién leo**: en TikTok puedes leer solo a seguidores, amigos, quien ya te regaló o tu club de fans desde el nivel que quieras. En Kick, Twitch y YouTube, solo a suscriptores, miembros y VIP, o solo a moderadores. Así no se cuela el spam.
-- **AlAire Deck tiene su propia pestaña** en el menú, con el código QR para el móvil y el editor de tus botones.
-- **Arreglado**: el editor de botones del Deck no cargaba y no dejaba crear botones. En Alertas vuelven a salir «Tus sonidos» y «Sin sonido».
 - **El chat ya no se queda trabado**: sigue bajando solo aunque lleguen muchos mensajes de golpe; solo se para si subes tú a leer.
 - **Nombres siempre legibles** en el chat, aunque alguien tenga un color muy oscuro o muy claro.
 - **Menos emojis**: iconos propios en los títulos y en Bots. El logo de arriba cambia con tu color.
