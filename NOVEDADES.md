@@ -1,3 +1,21 @@
+## Novedades de la versión 0.2.6
+
+- **Sorteos más completos**: eliges quién puede participar en cada plataforma. En TikTok: todos, solo seguidores, el club de fans desde el nivel que quieras (los del regalo «Quiéreme»), solo quien ya te regaló algo o solo suscriptores. En Kick, Twitch y YouTube: todos o solo suscriptores, miembros y VIP. Y puedes dejar fuera una plataforma entera.
+- **Doble de suerte**: si quieres, los suscriptores, VIP y el club de fans entran con dos papeletas.
+- **4 formas de elegir al ganador en pantalla**: rodillo, **ruleta** con los nombres, **luces** que saltan de nombre en nombre y **caja sorpresa**.
+- En la app ves cuánta gente escribió la palabra pero no cumple las condiciones.
+- **Overlays más cómodos**: cada overlay tiene todo en una sola caja (si sale, tamaño, capa y sus opciones) y una **✕** en la lista para quitarlo del directo con un toque.
+- **Opacidad y sombra** para cada overlay.
+- **Ayuda para colocar** (se puede apagar): guías en la vista previa y botones para centrar o pegar cada overlay a un lado. El tamaño ahora se elige en cada overlay (ya no hay «Tamaño de todo»; si lo usabas, ese tamaño pasa a cada uno).
+- **Tamaño del lienzo**: si tu OBS no usa 1920 × 1080, elige tu resolución (720p, 2K, 4K, ultrapanorámica o a tu medida) y todo se coloca solo.
+- **Deshacer y rehacer** en Overlays: botones y **Control + Z** / **Control + Y** si mueves algo sin querer.
+- **Panel en vivo**: con «Directos» abierto, los directos van a la izquierda y el chat a la derecha (ya no se pierde el chat). Solo salen los directos de las plataformas que están emitiendo, y arriba solo las plataformas que tienes puestas.
+- **Donaciones de la sesión** cuenta solo donaciones (Kicks, bits y Super Chats): los regalos de TikTok y las subs ya no se suman ahí.
+- **«Hecho con AlAire»** va siempre en el directo: un aviso pequeño que sale 5 segundos cada 5 o 10 minutos. Se puede mover y elegir la frase, pero no quitar. Así la app sigue siendo gratis para todos.
+- **Cambiar el tamaño del lienzo ya no desordena los overlays**: cada uno se pasa al lienzo nuevo pegado a su lado y sin salirse de la pantalla, y si vuelves al lienzo de antes todo queda exactamente donde estaba. Además, la cámara, la encuesta y el patrocinador tienen un sitio de serie que ya no se pisa con otros.
+- **Los overlays ya no se cortan al hacerlos pequeños**: si lo de dentro no cabe, el overlay entero se encoge para caber en su recuadro.
+- **Alertas por plataforma**: TikTok, Kick, Twitch y YouTube pueden tener cada una su propio diseño, sonido y textos (o usar el mismo para todas). «Probar alerta» en Overlays prueba la de la plataforma que estás mirando.
+
 ## Novedades de la versión 0.2.5
 
 - **AlAire Deck tiene su propia pestaña** en el menú, con el código QR para el móvil y el editor de tus botones.

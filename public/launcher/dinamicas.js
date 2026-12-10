@@ -44,8 +44,29 @@ function pintarEncuesta() {
 }
 
 // ---- sorteo ----
+// opciones del sorteo (se recuerdan para el siguiente): formato en pantalla y quién puede participar
+const SOR_Q = { tiktok: 'dinQTT', kick: 'dinQKK', twitch: 'dinQTW', youtube: 'dinQYT' };
+const SOR_FMT_TX = { rodillo: 'Los nombres pasan como en una tragaperras.', ruleta: 'Una ruleta con los nombres que gira y frena en el ganador.', luces: 'Una luz salta de nombre en nombre y se para en el ganador.', caja: 'Una caja de regalo se agita y se abre con el ganador.' };
+function opcionesSorteo() {
+  const quien = {}; for (const [p, id] of Object.entries(SOR_Q)) quien[p] = $(id).value;
+  return { quien, nivelFans: Number($('dinNivelFans').value) || 1, suerte: $('dinSuerte').checked, formato: $('dinSorFmt').querySelector('.on')?.dataset.v || 'rodillo' };
+}
+function pintarOpcionesSorteo() {
+  $('dinFansRow').hidden = $('dinQTT').value !== 'fans';
+  $('dinFmtTx').textContent = SOR_FMT_TX[opcionesSorteo().formato];
+  try { localStorage.setItem('alaire-sorteo', JSON.stringify(opcionesSorteo())); } catch {}
+}
+(function () {
+  let o = {}; try { o = JSON.parse(localStorage.getItem('alaire-sorteo') || '{}'); } catch {}
+  for (const [p, id] of Object.entries(SOR_Q)) if (o.quien?.[p] && [...$(id).options].some(x => x.value === o.quien[p])) $(id).value = o.quien[p];
+  if (o.nivelFans) $('dinNivelFans').value = o.nivelFans; $('dinSuerte').checked = !!o.suerte;
+  if (o.formato) $('dinSorFmt').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === o.formato));
+  $('dinSorFmt').querySelectorAll('button').forEach(b => b.onclick = () => { $('dinSorFmt').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); pintarOpcionesSorteo(); });
+  [...Object.values(SOR_Q), 'dinNivelFans', 'dinSuerte'].forEach(id => $(id).addEventListener('change', pintarOpcionesSorteo));
+  pintarOpcionesSorteo();
+})();
 async function abrirSorteo() {
-  const r = await api('/api/sorteo', { palabra: $('dinPalabra').value, titulo: $('dinSorTit').value, segundos: Number($('dinSorSeg').value) });
+  const r = await api('/api/sorteo', { palabra: $('dinPalabra').value, titulo: $('dinSorTit').value, segundos: Number($('dinSorSeg').value), ...opcionesSorteo() });
   if (r.error) return toast('⚠ ' + r.error);
   toast(`🎟️ Sorteo abierto: escribid ${r.sorteo.palabra}`); DIN.sorteo = r.sorteo; pintarSorteo();
 }
@@ -62,6 +83,7 @@ function pintarSorteo() {
   if (!s) { v.innerHTML = '<p class="vacio">No hay ningún sorteo en pantalla.</p>'; return; }
   const g = s.ganador;
   v.innerHTML = `<div class="din-estado"><b>${esc(s.titulo || 'Sorteo')}</b><span class="tag ${s.abierto ? 'vivo' : ''}">${s.girando ? '🎲 Sorteando…' : s.abierto ? `● Abierto · ${esc(s.palabra)}` : 'Inscripción cerrada'}</span><span class="reloj" data-fin="${s.fin || ''}"></span><span class="tot">${s.total} ${s.total === 1 ? 'participante' : 'participantes'}</span></div>
+    <p class="din-reglas"><b>${esc(s.reglas || 'Abierto a todos')}</b>${s.suerte ? ' · doble de suerte para subs y fans' : ''}${s.noPueden ? ` · ${s.noPueden} ${s.noPueden === 1 ? 'persona escribió' : 'personas escribieron'} la palabra pero no cumple${s.noPueden === 1 ? '' : 'n'} las condiciones` : ''}</p>
     ${g ? `<div class="din-gan"><span>🎉 Ganador</span><b>${quienDin(g)}</b>
       <div class="msgs">${s.mensajes?.length ? s.mensajes.map(m => `<div>💬 ${esc(m.text)}</div>`).join('') : '<div class="vacio">Aún no ha escrito nada desde que ganó. Si no contesta, pulsa «Volver a sortear».</div>'}</div></div>` : ''}
     ${s.anteriores?.length ? `<p class="vacio">Ya sorteados (no vuelven a salir): ${s.anteriores.map(quienDin).join(', ')}</p>` : ''}

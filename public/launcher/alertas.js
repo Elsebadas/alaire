@@ -3,6 +3,10 @@
 // de alertas lo recibe al momento. La vista previa es el mismo overlay (/overlay/alertas.html?vista=1).
 const AD = window.AlertasDiseno;
 let AL_TEMA_OV = 'clasico', AL_TEMAS_MOD = [], AL_MIS_FUENTES = [];
+// plataforma que estás editando: '' = «Todas» (el diseño general) · tiktok, kick, twitch, youtube (su propio diseño, si lo activas)
+let AL_PLAT = AD.PLATS[localStorage.getItem('alPlat')] ? localStorage.getItem('alPlat') : '';
+const propioAl = () => !!(AL_PLAT && AL.plat?.[AL_PLAT]?.propio);
+const tiposAl = () => (propioAl() ? AL.plat[AL_PLAT].tipos : AL.tipos);
 let AL = null, AL_TIPO = localStorage.getItem('alTipo') || 'gift', AL_MEDIOS = [], AL_SONIDOS = [], AL_LISTA = false, AL_CAJA = { w: 600, h: 240 };
 
 async function cargarAlertas() {
@@ -21,13 +25,13 @@ async function cargarAlertas() {
   AL_TEMAS_MOD = (Array.isArray(mods) ? mods : mods?.instalados || []).filter(x => x.tipo === 'tema' || x.tipo === 'paquete' && x.escena?.tema?.incluir && x.escena.tema.base === 'propio').map(x => [x.id, x.nombre || x.id]);
   AL_MIS_FUENTES = fts?.archivos || [];
   pintarTemaAl();
-  pintarTiposAl(); pintarEditorAl(); medirMarco(); vistaAl();
+  pintarPlatsAl(); pintarTiposAl(); pintarEditorAl(); medirMarco(); vistaAl();
 }
 addEventListener('message', m => { if (m.origin === location.origin && m.data?.alertasVista === 'lista') { AL_LISTA = true; vistaAl(); } });
-function vistaAl(sonar, ciclo) { if (AL && AL_LISTA) $('alFrame').contentWindow.postMessage({ alertas: AL, tipo: AL_TIPO, sonar: !!sonar, ciclo: !!ciclo }, location.origin); }
+function vistaAl(sonar, ciclo) { if (AL && AL_LISTA) $('alFrame').contentWindow.postMessage({ alertas: AL, tipo: AL_TIPO, plataforma: AL_PLAT, sonar: !!sonar, ciclo: !!ciclo }, location.origin); }
 const alCiclo = () => vistaAl(false, true); // «Ver la animación»: entra, sale y vuelve a entrar
 const alSonar = () => vistaAl(true);
-function alProbarDirecto() { api('/api/test-alert', { tipo: AL_TIPO }); toast('🔔 Alerta de prueba enviada (no cuenta para la meta)'); }
+function alProbarDirecto() { api('/api/test-alert', { tipo: AL_TIPO, plataforma: AL_PLAT }); toast('🔔 Alerta de prueba enviada (no cuenta para la meta)'); }
 
 // ---------- guardar (solo, al cambiar algo) ----------
 let alT = null;
@@ -64,10 +68,34 @@ $('alFuente').onchange = e => { AL.fuente = e.target.value; cambioAl(); };
 $('alFuenteT').onchange = e => { AL.fuentet = e.target.value; cambioAl(); };
 ['/overlay/fuentes/fuentes.css', '/overlay/fuentes/extra/fuentes-extra.css', '/fuentes-propias/fuentes.css'].forEach(h => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = h; document.head.appendChild(l); });
 
+// ---------- plataformas: «Todas» o cada una con su diseño ----------
+const AL_COLOR = { tiktok: 'var(--tt)', kick: 'var(--kick)', twitch: 'var(--twitch)', youtube: 'var(--yt)' };
+function pintarPlatsAl() {
+  $('alPlats').innerHTML = [['', 'Todas'], ...Object.entries(AD.PLATS)].map(([p, n]) => `<button data-p="${p}" class="${p === AL_PLAT ? 'on' : ''}">
+    ${p ? `<i class="pt" style="--pc:${AL_COLOR[p]}"></i>` : ''}${n}${p && AL.plat?.[p]?.propio ? ' <small>propio</small>' : ''}</button>`).join('');
+  $('alPlats').querySelectorAll('button').forEach(b => b.onclick = () => { AL_PLAT = b.dataset.p; localStorage.setItem('alPlat', AL_PLAT); pintarPlatsAl(); pintarTiposAl(); pintarEditorAl(); vistaAl(); });
+  const n = AD.PLATS[AL_PLAT];
+  $('alPropio').hidden = !AL_PLAT;
+  if (AL_PLAT) {
+    $('alPropioChk').checked = propioAl();
+    $('alPropioTx').innerHTML = propioAl() ? `Lo que cambies aquí solo afecta a las alertas de <b>${n}</b>.`
+      : `Ahora ${n} usa el diseño de «Todas». Actívalo para que las alertas de ${n} tengan su propio aspecto, sonido y textos.`;
+    $('alPropioTit').textContent = 'Diseño propio para ' + n;
+  }
+}
+function alPropio(on) {
+  AL.plat ||= {};
+  if (on) AL.plat[AL_PLAT] = { propio: true, tipos: JSON.parse(JSON.stringify(AL.tipos)) }; // empieza como «Todas»
+  else delete AL.plat[AL_PLAT];
+  pintarPlatsAl(); cambioAl(true);
+  toast(on ? `✓ ${AD.PLATS[AL_PLAT]} tiene ahora su propio diseño` : `${AD.PLATS[AL_PLAT]} vuelve a usar el diseño de «Todas»`);
+}
 // ---------- lista de tipos ----------
 function pintarTiposAl() {
-  $('alTipos').innerHTML = Object.keys(AD.TIPOS).map(k => `<button data-t="${k}" class="${k === AL_TIPO ? 'on' : ''} ${AL.tipos[k].on ? '' : 'off'}">
-    <span>${AD.ICONOS[k]}</span>${AD.TIPOS[k]}${AL.tipos[k].on ? '' : ' <small>apagada</small>'}</button>`).join('');
+  const lista = AL_PLAT ? AD.TIPOS_PLAT[AL_PLAT] : Object.keys(AD.TIPOS), T = tiposAl();
+  if (!lista.includes(AL_TIPO)) AL_TIPO = lista[0];
+  $('alTipos').innerHTML = lista.map(k => `<button data-t="${k}" class="${k === AL_TIPO ? 'on' : ''} ${T[k].on ? '' : 'off'}">
+    <span>${AD.ICONOS[k]}</span>${AD.TIPOS[k]}${T[k].on ? '' : ' <small>apagada</small>'}</button>`).join('');
   $('alTipos').querySelectorAll('button').forEach(b => b.onclick = () => { AL_TIPO = b.dataset.t; localStorage.setItem('alTipo', AL_TIPO); pintarTiposAl(); pintarEditorAl(); vistaAl(); });
 }
 
@@ -80,7 +108,7 @@ function opcionesSonido(v) {
     + `<option value="0"${v === '0' ? ' selected' : ''}>Sin sonido</option>`;
 }
 function pintarEditorAl() {
-  const c = AL.tipos[AL_TIPO], k = AL_TIPO;
+  const c = tiposAl()[AL_TIPO], k = AL_TIPO;
   const rango = (id, min, max, step, v, txt) => `<div class="ctl"><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${v}"><output>${txt}</output></div>`;
   $('alEd').innerHTML = `
     <div class="al-cab"><span class="al-ic">${AD.ICONOS[k]}</span><b>${AD.TIPOS[k]}</b>
@@ -164,10 +192,10 @@ function pintarEditorAl() {
   $('alSubir').onchange = e => subirAl(e.target.files[0], 'imagen');
   $('alSubirSnd').onchange = e => subirAl(e.target.files[0], 'sonido');
   $('alTodas').onclick = () => {
-    for (const t of Object.values(AL.tipos)) for (const p of ['formato', 'tamano', 'fondo', 'color', 'texto', 'acento', 'media', 'archivo', 'mediaTam', 'anim', 'salida', 'efecto']) t[p] = c[p];
+    for (const t of Object.values(tiposAl())) for (const p of ['formato', 'tamano', 'fondo', 'color', 'texto', 'acento', 'media', 'archivo', 'mediaTam', 'anim', 'salida', 'efecto']) t[p] = c[p];
     cambioAl(); toast('✓ Todas las alertas tienen ahora esta forma');
   };
-  $('alReset').onclick = () => { AL.tipos[k] = AD.tipoPorDefecto(k); cambioAl(true); toast('↺ ' + AD.TIPOS[k] + ' como venía'); };
+  $('alReset').onclick = () => { tiposAl()[k] = AD.tipoPorDefecto(k); cambioAl(true); toast('↺ ' + AD.TIPOS[k] + ' como venía'); };
 }
 
 // subir una imagen / GIF / vídeo (a la misma carpeta que Recompensas) o un sonido (el mismo sitio que Overlays)
@@ -177,7 +205,7 @@ async function subirAl(f, que) {
   toast('⏳ Subiendo ' + f.name + '…');
   let r; try { r = await (await fetch(url + encodeURIComponent(f.name), { method: 'POST', headers: { 'Content-Type': f.type || 'application/octet-stream' }, body: f })).json(); } catch { r = { error: 'No se pudo subir' }; }
   if (r.error || r.ok === false) return toast('⚠ ' + (r.error || 'No se pudo subir'));
-  const c = AL.tipos[AL_TIPO];
+  const c = tiposAl()[AL_TIPO];
   if (que === 'imagen') { AL_MEDIOS = (await (await fetch('/api/medios')).json()).archivos || AL_MEDIOS; c.media = 'propia'; c.archivo = r.nombre; }
   else { AL_SONIDOS = (await (await fetch('/api/sonidos')).json()).files || AL_SONIDOS; c.sonido = 'f:' + r.name; }
   cambioAl(true); toast('✓ Subido');
@@ -199,6 +227,12 @@ $('alFondoVista').querySelectorAll('button').forEach(b => b.onclick = () => {
 document.head.insertAdjacentHTML('beforeend', `<style>
 .al .lec-head { align-items: center; }
 .al-guardado { color: var(--mut); font-size: 13px; white-space: nowrap; }
+.al-plats { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 10px; }
+.al-plats button { display: flex; align-items: center; gap: 2px; padding: 7px 16px; border-radius: 12px; border: 1px solid var(--line-2); background: var(--card-2, var(--card)); color: var(--txt); font-weight: 700; cursor: pointer; }
+.al-plats button.on { background: var(--grad, var(--acc)); color: #fff; border-color: transparent; }
+.al-plats button small { font-weight: 600; opacity: .75; margin-left: 4px; }
+.al-propio { display: flex; align-items: center; gap: 14px; padding: 12px 16px; margin: 0 0 12px; }
+.al-propio .tx { flex: 1; } .al-propio .tx span { display: block; color: var(--mut); font-size: .88rem; margin-top: 2px; }
 .al-tipos { display: flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 16px; }
 .al-tipos button { display: flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 99px; border: 1px solid var(--line-2); background: var(--card); color: var(--txt); font-weight: 600; cursor: pointer; }
 .al-tipos button.on { border-color: var(--acc, #8b5cf6); background: color-mix(in srgb, var(--acc, #8b5cf6) 16%, var(--card)); }

@@ -2,6 +2,10 @@
 // Lo usan el servidor (alertas.js: guarda y limpia), el overlay (alertas.html: dibuja) y la app (página Alertas: edita).
 (function (raiz) {
   const TIPOS = { follow: 'Nuevo seguidor', gift: 'Donación / regalo', big: 'Donación grande', sub: 'Suscripción', subs: 'Subs regaladas', host: 'Host / raid', reward: 'Canje de puntos' };
+  // cada plataforma puede tener su propio diseño (si no, usa el de «Todas»). Qué avisos tiene cada una:
+  const PLATS = { tiktok: 'TikTok', kick: 'Kick', twitch: 'Twitch', youtube: 'YouTube' };
+  const TIPOS_PLAT = { tiktok: ['follow', 'gift', 'big', 'sub'], kick: ['follow', 'gift', 'big', 'sub', 'subs', 'host', 'reward'],
+    twitch: ['gift', 'big', 'sub', 'subs', 'host', 'reward'], youtube: ['gift', 'big', 'sub', 'subs'] };
   const ICONOS = { follow: '👤', gift: '🎁', big: '💎', sub: '⭐', subs: '🎉', host: '🚀', reward: '🏆' };
   // huecos que se pueden poner en el mensaje de cada tipo
   const HUECOS = { follow: '{user}', gift: '{user} {regalo} {cantidad}', big: '{user} {regalo} {cantidad}', sub: '{user} {meses}', subs: '{user} {cantidad}', host: '{user} {espectadores}', reward: '{user} {recompensa}' };
@@ -54,9 +58,7 @@
     const fu = v => /^(p:[\w.\- ]{1,80}\.(ttf|otf|woff2?)|[a-z0-9]{1,40})$/i.test(String(v || '')) ? String(v) : '';
     const out = { min: Math.round(num(d.min, 0, 1e7, p.min)), grande: Math.round(num(d.grande, 1, 1e8, p.grande)),
       tema: d.tema === 'lcd' ? 'digital' : /^[a-z0-9][a-z0-9-]{1,40}$/.test(String(d.tema || '')) ? d.tema : '', fuente: fu(d.fuente), fuentet: fu(d.fuentet), tipos: {} };
-    for (const k in TIPOS) {
-      const t = (d.tipos && d.tipos[k]) || {}, b = p.tipos[k];
-      out.tipos[k] = {
+    const limpiarTipo = (t, b) => ({
         on: t.on === undefined ? b.on : !!t.on,
         formato: de(t.formato, FORMATOS, b.formato), tamano: num(t.tamano, .5, 2.5, b.tamano),
         fondo: de(t.fondo, FONDOS, b.fondo), color: color(t.color, b.color), texto: color(t.texto, ''), acento: color(t.acento, ''),
@@ -64,10 +66,19 @@
         anim: de(t.anim, ANIMS, b.anim), sonido: sonido(t.sonido, b.sonido), volumen: num(t.volumen, 0, 1, b.volumen),
         segundos: num(t.segundos, 2, 30, b.segundos), salida: de(t.salida, SALIDAS, b.salida), efecto: de(t.efecto, EFECTOS, b.efecto),
         verEtiqueta: t.verEtiqueta === undefined ? b.verEtiqueta : !!t.verEtiqueta, etiqueta: texto(t.etiqueta, 60), titulo: texto(t.titulo, 80), mensaje: texto(t.mensaje, 120),
-      };
+      });
+    for (const k in TIPOS) out.tipos[k] = limpiarTipo((d.tipos && d.tipos[k]) || {}, p.tipos[k]);
+    // diseño propio de cada plataforma: lo que no tenga, igual que en «Todas»
+    out.plat = {};
+    for (const pl in PLATS) {
+      const x = d.plat && d.plat[pl]; if (!x || !x.propio) continue;
+      out.plat[pl] = { propio: true, tipos: {} };
+      for (const k in TIPOS) out.plat[pl].tipos[k] = limpiarTipo((x.tipos && x.tipos[k]) || out.tipos[k], out.tipos[k]);
     }
     return out;
   }
-  const API = { TIPOS, ICONOS, HUECOS, EJEMPLOS, ETIQUETA, IDEAS, FORMATOS, FONDOS, MEDIOS, ANIMS, SALIDAS, EFECTOS, porDefecto, tipoPorDefecto, limpiar };
+  // el diseño que toca a un aviso de esa plataforma
+  const tipoDe = (d, k, pl) => (d.plat && d.plat[pl] && d.plat[pl].propio ? d.plat[pl].tipos[k] : d.tipos[k]) || d.tipos[k];
+  const API = { TIPOS, PLATS, TIPOS_PLAT, tipoDe, ICONOS, HUECOS, EJEMPLOS, ETIQUETA, IDEAS, FORMATOS, FONDOS, MEDIOS, ANIMS, SALIDAS, EFECTOS, porDefecto, tipoPorDefecto, limpiar };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else raiz.AlertasDiseno = API;
 })(this);

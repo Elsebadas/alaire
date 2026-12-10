@@ -3,7 +3,19 @@ const Q = new URLSearchParams(location.search);
 const param = (name, def) => Q.has(name) ? Q.get(name) : def;
 const numParam = (name, def) => { const v = Number(param(name, def)); return isNaN(v) ? def : v; };
 // ?escala=1.3 agranda todo el overlay
+// «Hecho con AlAire» (anuncio.html sin tipo=marca): siempre visible, ni transparente ni diminuto
+const ES_ALAIRE = /\/anuncio\.html$/.test(location.pathname) && param('tipo', 'alaire') !== 'marca';
+if (ES_ALAIRE) { Q.set('escala', String(Math.max(0.9, numParam('escala', 1)))); Q.delete('opacidad'); }
 document.documentElement.style.fontSize = (16 * numParam('escala', 1)) + 'px';
+// ?opacidad=0.8 (más transparente) · ?sombra=12 (sombra detrás de lo que se ve): se eligen en 🎨 Overlays para cada uno
+(() => {
+  const op = ES_ALAIRE ? 1 : Math.max(0.05, Math.min(1, numParam('opacidad', 1))), so = Math.max(0, Math.min(40, numParam('sombra', 0)));
+  if (op >= 1 && !so) return;
+  const st = document.createElement('style');
+  st.textContent = (op < 1 ? `html { opacity: ${op}; }` : '')
+    + (so ? `body > *:not(script):not(style):not(link) { filter: drop-shadow(0 ${Math.round(so * .3)}px ${so}px rgba(0, 0, 0, .7)); }` : '');
+  (document.head || document.documentElement).append(st);
+})();
 
 // Que nunca se corte: si lo de dentro (con tu diseño, tu letra y tu tamaño) no cabe en la caja que le diste
 // en 🎨 Overlays, se encoge solo lo justo para caber. Si cabe, se queda como está.
@@ -26,14 +38,17 @@ function ajustarCaja() {
     return hay ? { h: aba + padB - arr, w: der + padR - izq } : { h: 0, w: 0 };
   };
   let f = 1;
-  raiz.style.fontSize = base + 'px';
+  raiz.style.fontSize = base + 'px'; b.style.zoom = '';
   for (let i = 0; i < 6; i++) {
     const m = mide(), k = Math.min(H / (m.h || 1), W / (m.w || 1));
     if (k >= 0.995) break;
-    f = Math.max(0.45, f * k * 0.98);
+    f = Math.max(0.7, f * k * 0.98);
     raiz.style.fontSize = (base * f) + 'px';
-    if (f === 0.45) break;
+    if (f === 0.7) break;
   }
+  // si aun así no cabe (hay partes de tamaño fijo, o lo hiciste muy pequeño), se encoge entero, como una foto: nunca se corta
+  const m = mide(), k = Math.min(H / (m.h || 1), W / (m.w || 1));
+  if (k < 0.995) b.style.zoom = String(Math.max(0.05, k * 0.98));
 }
 {
   let pend = false;

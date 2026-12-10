@@ -287,6 +287,10 @@
   .bed .chk { display: flex !important; align-items: center; gap: 7px; color: var(--txt); font-size: 13px; }
   .bed input[type=color] { width: 44px; height: 34px; padding: 2px; border-radius: 8px; border: 1px solid var(--line-2); background: var(--bg); }
   /* ---------- encuestas y sorteos ---------- */
+  .sor-quien { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 14px; padding: 4px 0 10px; }
+  .sor-quien label { display: flex; align-items: center; gap: 2px; font-weight: 700; }
+  .sor-quien select { margin-left: auto; width: 62%; }
+  .din-reglas { font-size: .85rem; color: var(--mut); } .din-reglas b { color: var(--c1l, var(--acc)); }
   .din .vacio, .din .nota { color: var(--mut); font-size: 13px; } .din .nota code { font-size: 12px; color: var(--acc-2); }
   .din .set .tx { flex: 1; } .din .set .tx span { display: block; color: var(--mut); font-size: 13px; }
   .din-op { display: flex; align-items: center; gap: 8px; } .din-op .n { min-width: 30px; font-weight: 800; color: var(--acc-2); } .din-op .btn { padding: 6px 9px; }
@@ -713,6 +717,8 @@
     <section class="page lec al" id="p-alertas">
       <div class="lec-head"><div class="tx"><h1>Alertas</h1><p>Cómo se ve y cómo suena cada aviso: seguidores, donaciones, subs, raids y canjes. Se cambia en vivo en OBS y TikTok LIVE Studio.</p></div>
         <span id="alGuardado" class="al-guardado"></span></div>
+      <div class="al-plats" id="alPlats"></div>
+      <div class="card al-propio" id="alPropio" hidden><div class="tx"><b id="alPropioTit"></b><span id="alPropioTx"></span></div><input type="checkbox" id="alPropioChk" onchange="alPropio(this.checked)"></div>
       <div class="al-tipos" id="alTipos"></div>
       <div class="al-grid">
         <div class="card al-ed" id="alEd"></div>
@@ -860,6 +866,18 @@
         <div class="set"><div class="tx"><b>Qué se sortea</b><span>Opcional. Sale arriba en el overlay.</span></div><input type="text" id="dinSorTit" maxlength="80" placeholder="Ej.: una sub, un juego…" style="max-width:420px"></div>
         <div class="set"><div class="tx"><b>Tiempo para apuntarse</b></div>
           <select id="dinSorSeg"><option value="0">Sin límite (lo cierro yo)</option><option value="60">1 minuto</option><option value="120" selected>2 minutos</option><option value="300">5 minutos</option><option value="600">10 minutos</option></select></div>
+        <div class="set"><div class="tx"><b>Cómo se elige en pantalla</b><span id="dinFmtTx"></span></div>
+          <div class="seg" id="dinSorFmt"><button data-v="rodillo" class="on">Rodillo</button><button data-v="ruleta">Ruleta</button><button data-v="luces">Luces</button><button data-v="caja">Caja sorpresa</button></div></div>
+        <div class="set"><div class="tx"><b>Quién puede participar</b><span>Por plataforma. Tú y tus moderadores podéis probar siempre.</span></div></div>
+        <div class="sor-quien">
+          <label><i class="pt" style="--pc:var(--tt)"></i>TikTok<select id="dinQTT"><option value="todos">Todos</option><option value="seguidores">Solo seguidores</option><option value="fans">Club de fans (regalo «Quiéreme»)</option><option value="regalo">Solo quien ya te regaló algo</option><option value="subs">Solo suscriptores</option><option value="no">No participa</option></select></label>
+          <label><i class="pt" style="--pc:var(--kick)"></i>Kick<select id="dinQKK"><option value="todos">Todos</option><option value="subs">Suscriptores, VIP y OG</option><option value="no">No participa</option></select></label>
+          <label><i class="pt" style="--pc:var(--twitch)"></i>Twitch<select id="dinQTW"><option value="todos">Todos</option><option value="subs">Suscriptores y VIP</option><option value="no">No participa</option></select></label>
+          <label><i class="pt" style="--pc:var(--yt)"></i>YouTube<select id="dinQYT"><option value="todos">Todos</option><option value="subs">Solo miembros</option><option value="no">No participa</option></select></label>
+        </div>
+        <div class="set" id="dinFansRow" hidden><div class="tx"><b>Nivel mínimo del club de fans</b><span>Con nivel 2 o 3 solo entran los fans de verdad.</span></div><input type="number" id="dinNivelFans" min="1" max="50" value="1" style="width:80px"></div>
+        <div class="set"><div class="tx"><b>Doble de suerte</b><span>Suscriptores, VIP y el club de fans entran con dos papeletas.</span></div><input type="checkbox" id="dinSuerte"></div>
+        <p class="nota" style="margin:4px 0 0">¿Solo seguidores en Kick, Twitch o YouTube? Esas plataformas no dicen en el chat quién te sigue: activa el <b>modo solo seguidores</b> en los ajustes de su chat.</p>
         <div class="din-bts"><button class="btn pri" onclick="abrirSorteo()">Abrir inscripción</button>
           <button class="btn" id="dinSorCerrar" onclick="api('/api/sorteo/cerrar')">Cerrar inscripción</button>
           <button class="btn gold" id="dinSortear" onclick="sortear()">Sortear</button>

@@ -28,7 +28,7 @@
 <script src="marca.js"></script>
 <script>
 // Un anuncio que sale cada cierto tiempo y se va solo.
-// ?tipo=alaire  «Hecho con AlAire» (opcional: el streamer decide si lo pone) · ?frase=0..3
+// ?tipo=alaire  «Hecho con AlAire»: va siempre (así la app sigue siendo gratis). Sale cada 5 o 10 min y se queda 5 s · ?frase=0..3
 // ?tipo=marca   un patrocinador: ?marca=Nombre &texto=… &logo=archivo-de-tu-galeria · cuenta cada vez que sale (informe para la marca)
 // ?cada=10 (minutos) · ?dura=12 (segundos que se queda) · ?solo=kick (en qué directo cuenta, lo pone el enlace de cada plataforma)
 const DEMO = param('demo', '0') === '1', TIPO = param('tipo', 'alaire') === 'marca' ? 'marca' : 'alaire';
@@ -53,7 +53,8 @@ if (TIPO === 'alaire') {
 }
 wrap.innerHTML = html;
 const card = wrap.querySelector('.card');
-const CADA = Math.max(1, numParam('cada', 10)) * 60e3, DURA = Math.max(4, Math.min(60, numParam('dura', 12))) * 1000;
+const CADA = (TIPO === 'alaire' ? (numParam('cada', 10) <= 5 ? 5 : 10) : Math.max(1, numParam('cada', 10))) * 60e3;
+const DURA = TIPO === 'alaire' ? 5000 : Math.max(4, Math.min(60, numParam('dura', 12))) * 1000;
 function salir() {
   if (!card) return;
   card.classList.add('on');

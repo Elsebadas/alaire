@@ -235,10 +235,10 @@ function describe(e) {
 
 // dibuja el aviso con el diseño de su tipo
 function construir(e) {
-  const d = describe(e), c = D.tipos[d.tipo], r = e.regla;
+  const d = describe(e), c = AlertasDiseno.tipoDe(D, d.tipo, e.platform), r = e.regla;
   d.secs = c.segundos;
   // tus textos para este tipo (la donación grande usa los de la donación si no tiene propios)
-  const deGift = d.tipo === 'big' ? D.tipos.gift : {};
+  const deGift = d.tipo === 'big' ? AlertasDiseno.tipoDe(D, 'gift', e.platform) : {};
   const titulo = !d.grupo && (c.titulo || deGift.titulo || '');
   const plantilla = !d.grupo && (c.mensaje || deGift.mensaje || '');
   if (plantilla) { d.line = rellenar(plantilla, e, d.datos); if (/\{user\}/.test(plantilla) && !titulo) d.sinNombre = true; }
@@ -329,12 +329,21 @@ const MUESTRA = {
   host: { platform: 'twitch', kind: 'follow', type: 'host', user: 'ElTioRata', viewers: 25, text: 'te hace raid con 25 espectadores' },
   reward: { platform: 'kick', kind: 'follow', type: 'reward', user: 'mafe_23', reward: 'Elige el siguiente juego', note: 'Minecraft' },
 };
+// cómo es cada aviso en cada plataforma (para la muestra)
+const MUESTRA_PLAT = {
+  tiktok: { sub: { text: 'se suscribió', value: 500 } },
+  kick: { follow: { text: 'te empezó a seguir' }, gift: { regalo: 'Full Send', text: 'envió Full Send: “¡vamos con todo!”', amount: '100 KICKS' }, big: { regalo: 'Kicks', text: 'envió 5000 KICKS', amount: '5000 KICKS' } },
+  twitch: { gift: { regalo: 'Bits', text: 'envió 500 bits: “¡GG!”', amount: '500 BITS' }, big: { regalo: 'Bits', text: 'envió 10000 bits', amount: '10000 BITS' }, sub: { text: 'se suscribió (6 meses)' }, subs: { text: 'regaló 5 subs' }, reward: { reward: 'Hidrátate', note: '' } },
+  youtube: { gift: { regalo: 'Super Chat', text: 'envió un Super Chat: “¡saludos!”', amount: '5,00 US$' }, big: { regalo: 'Super Chat', text: 'envió un Super Chat de 100 US$', amount: '100,00 US$' }, sub: { text: 'se hizo miembro' }, subs: { text: 'regaló 5 membresías' } },
+};
 let vistaT = null;
 if (VISTA) {
   addEventListener('message', m => {
     if (m.origin !== location.origin || !m.data || !m.data.alertas) return;
     D = AlertasDiseno.limpiar(m.data.alertas); estilo();
-    const e = { ...MUESTRA[m.data.tipo] || MUESTRA.gift };
+    // la muestra, de la plataforma que estás mirando en la app
+    const pl = AlertasDiseno.PLATS[m.data.plataforma] ? m.data.plataforma : '';
+    const e = { ...MUESTRA[m.data.tipo] || MUESTRA.gift, ...(pl ? { platform: pl, ...((MUESTRA_PLAT[pl] || {})[m.data.tipo] || {}) } : {}) };
     if (m.data.tipo === 'big') e.value = Math.max(D.grande, 1);
     if (m.data.tipo === 'gift') e.value = Math.min(5, D.grande - 1);
     const { el, c } = construir(e);
@@ -358,7 +367,7 @@ if (VISTA) {
       if (e.regla && e.regla.tarjeta === false) return; // esa recompensa sale solo como efecto a pantalla completa
       if (e.kind === 'gift') { if ((e.value || 0) < D.min) return; }
       else if (!(e.kind === 'follow' && ['follow', 'host', 'reward'].includes(e.type))) return;
-      if (!D.tipos[describe(e).tipo].on) return; // ese tipo de aviso está apagado
+      if (!AlertasDiseno.tipoDe(D, describe(e).tipo, e.platform).on) return; // ese tipo de aviso está apagado
       // si se acumulan muchos seguidores (p. ej. una lluvia en TikTok), no dejamos que tapen las donaciones
       if (e.kind === 'follow' && queue.filter(x => x.kind === 'follow').length > 20) return;
       queue.push(e); next();

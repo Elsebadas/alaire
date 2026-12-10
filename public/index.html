@@ -52,7 +52,7 @@
   label.f:has(input:checked) { color:var(--txt); border-color:rgba(139,108,255,.55); background:rgba(139,108,255,.12); }
   label.f input { accent-color:var(--acc); margin:0; }
   /* ----- tarjetas de espectadores ----- */
-  .stats { display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); gap:10px; padding:14px 16px; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit, minmax(160px,1fr)); gap:10px; padding:14px 16px; }
   .stat { --c:var(--line-2); background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 14px 11px; min-width:0; position:relative; overflow:hidden; }
   .stat::before { content:''; position:absolute; inset:0 0 auto 0; height:3px; background:var(--c); }
   .stat::after { content:''; position:absolute; inset:0; background:radial-gradient(120px 60px at 0 0, color-mix(in srgb, var(--c) 14%, transparent), transparent); pointer-events:none; }
@@ -97,7 +97,15 @@
   .emo { height:22px; vertical-align:middle; }
   .temo { display:inline-block; background:#2a2d38; color:#c9cbd6; border-radius:4px; padding:0 4px; font-size:12px; }
   /* ----- directos ----- */
-  main.withStreams { grid-template-rows:auto 1fr; }
+  /* con los directos abiertos: los directos a la izquierda y el chat (y los regalos) a la derecha, sin perderlo de vista */
+  main.withStreams { grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr); grid-template-rows:minmax(0,1.7fr) minmax(0,1fr); }
+  main.withStreams #secStreams { grid-column:1; grid-row:1 / span 2; overflow-y:auto; align-items:flex-start; }
+  main.withStreams #secChat { grid-column:2; grid-row:1; } main.withStreams #secGifts { grid-column:2; grid-row:2; }
+  main.withStreams .streams[data-n="1"] { grid-template-columns:1fr; } main.withStreams .streams[data-n="0"] { grid-template-columns:1fr; }
+  main.withStreams .streams[data-n="1"] .player { max-height:60vh; }
+  .scard[hidden] { display:none; }
+  .sin-directo { grid-column:1 / -1; margin:30px 10px; text-align:center; color:var(--mut, #9aa0ad); font-size:15px; }
+  .stat[hidden] { display:none; }
   #secStreams { display:none; grid-column:1 / -1; }
   main.withStreams #secStreams { display:flex; }
   .streams { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:14px; padding:14px; width:100%; }
@@ -162,7 +170,8 @@
     main { grid-template-columns:1fr; padding:0 10px calc(10px + env(safe-area-inset-bottom)); gap:0; }
     main section, main.withStreams #secStreams { display:none; }
     main section.on, main #secStreams.on { display:flex; }
-    main.withStreams { grid-template-rows:none; }
+    main.withStreams { grid-template-rows:none; grid-template-columns:1fr; }
+    main.withStreams #secStreams, main.withStreams #secChat, main.withStreams #secGifts { grid-column:auto; grid-row:auto; }
     #btnStreams { display:none; }
     .streams { grid-template-columns:1fr; padding:8px; overflow-y:auto; }
     .player { max-height:none; }
@@ -284,7 +293,7 @@
   <div class="stat kk"><div class="lbl"><span><span class="dot" id="dKK"></span>Kick <span id="nKK"></span></span><span id="sKK"></span></div><div class="val" id="vKK">–</div><div class="sub" id="xKK"></div></div>
   <div class="stat tw"><div class="lbl"><span><span class="dot" id="dTW"></span>Twitch <span id="nTW"></span></span><span id="sTW"></span></div><div class="val" id="vTW">–</div><div class="sub" id="xTW"></div></div>
   <div class="stat yt"><div class="lbl"><span><span class="dot" id="dYT"></span>YouTube <span id="nYT"></span></span><span id="sYT"></span></div><div class="val" id="vYT">–</div><div class="sub" id="xYT"></div></div>
-  <div class="stat don"><div class="lbl">Donaciones de la sesión</div><div class="val" id="vDon">0</div><div class="sub" id="xDon"></div></div>
+  <div class="stat don" title="Solo donaciones: Kicks, bits y Super Chats (los regalos de TikTok y las subs no cuentan aquí)"><div class="lbl">Donaciones de la sesión</div><div class="val" id="vDon">0</div><div class="sub" id="xDon"></div></div>
 </div>
 
 <div class="tabs">
@@ -296,6 +305,7 @@
 <main id="main">
   <section id="secStreams">
     <div class="streams">
+      <p class="sin-directo" id="sinDirecto" hidden>Ahora mismo no estás en directo en TikTok ni en Kick. Cuando empieces, tu directo sale aquí solo.</p>
       <div class="scard">
         <div class="shead"><span><span class="tag tiktok">TT</span><span id="stTT">TikTok</span></span><span class="sub" id="lsTT"></span></div>
         <div class="player" id="pTT">TikTok no está en vivo</div>
@@ -477,7 +487,12 @@ function updatePlayers() {
     const key = streamKey(st);
     if (show && key) { if (players[id].key !== key) startPlayer(id, st); }
     else { stopPlayer(id); $('p' + id).textContent = key ? 'Vídeo en pausa (abre esta vista para verlo)' : `${id === 'TT' ? 'TikTok' : 'Kick'} no está en vivo`; }
+    // solo se ve el directo de las plataformas que están emitiendo
+    $('p' + id).closest('.scard').hidden = !key;
   }
+  const vivos = ['TT', 'KK'].filter(id => !$('p' + id).closest('.scard').hidden).length;
+  document.querySelector('.streams').dataset.n = vivos;
+  $('sinDirecto').hidden = !!vivos;
 }
 addEventListener('resize', () => updatePlayers());
 ['TT','KK'].forEach(id => $('av' + id).value = (localStorage.getItem('vol' + id) ?? 0.8));
@@ -615,7 +630,9 @@ function renderState(s) {
   const vs = [t.viewers, k.viewers, w.viewers, y.viewers].filter(v => v != null);
   $('vTotal').textContent = vs.length ? fmt(vs.reduce((a,b)=>a+b,0)) : '–';
   $('vTotalSub').textContent = k.viewers == null && k.user ? 'Kick sin dato de espectadores' : '';
-  $('xDon').textContent = `💎 ${fmt(t.diamonds)} · 🟩 ${fmt(k.kicks)} kicks · 💜 ${fmt(w.bits || 0)} bits · 💲 ${fmt(y.superchats || 0)} super chats · ⭐ ${fmt(k.subs + (w.subs || 0) + (y.miembros || 0))} subs`;
+  $('xDon').textContent = `🟩 ${fmt(k.kicks)} kicks · 💜 ${fmt(w.bits || 0)} bits · 💲 ${fmt(y.superchats || 0)} super chats`;
+  // arriba, solo las plataformas que tienes puestas (las demás no ocupan sitio)
+  for (const [id, p] of [['tt', t], ['kk', k], ['tw', w], ['yt', y]]) document.querySelector('.stat.' + id).hidden = !p.user && !s.demo;
 }
 
 function visible(e) {
@@ -680,11 +697,13 @@ function toast(html) {
   clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.remove('show'), 5000);
 }
 
+// «Donaciones de la sesión»: solo donaciones (Kicks, bits, Super Chats). Ni regalos ni puntos de TikTok, ni subs
+const esDonacion = e => e.kind === 'gift' && e.platform !== 'tiktok' && !e.sub && !e.bot;
 function renderEvent(e, live) {
   const tag = e.bot ? '<span class="tag bot">🤖 BOT</span>' : `<span class="tag ${e.platform}">${({ tiktok: 'TT', kick: 'KICK', twitch: 'TW', youtube: 'YT', system: 'APP' })[e.platform] || 'KICK'}</span>`;
   const time = `<span class="time">${hhmm(e.time)}</span>`;
   if (e.kind === 'gift') {
-    nGifts++; $('vDon').textContent = fmt(nGifts);
+    if (esDonacion(e)) { nGifts++; $('vDon').textContent = fmt(nGifts); }
     const html = `${e.amount ? `<span class="amt">${esc(e.amount)}</span>` : ''}${time}${tag}<span class="user">${esc(e.user)}</span>${esc(e.text)}`;
     addTo('gifts', html, 'gift', e);
     addTo('chat', html, 'msg regalo', e);

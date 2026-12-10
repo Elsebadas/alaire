@@ -154,6 +154,10 @@ if (param('demo', '0') === '1') {
     { platform: 'tiktok', user: 'cami.lol', kind: 'follow', type: 'follow', text: 'te empezó a seguir' },
     { platform: 'kick', user: 'santi_07', kind: 'follow', type: 'host', viewers: 42, text: 'te hostea con 42 espectadores' },
     { platform: 'kick', user: 'xSofii', kind: 'follow', type: 'reward', reward: 'Elige el siguiente juego', note: 'Minecraft', text: 'canjeó' },
+    { platform: 'twitch', user: 'tomi.rx', text: 'envió 500 bits: “¡GG!”', amount: '500 BITS', value: 500 },
+    { platform: 'twitch', user: 'mari.ok', kind: 'follow', type: 'host', viewers: 25, text: 'te hace raid con 25 espectadores' },
+    { platform: 'youtube', user: 'pablo_mx', text: 'envió un Super Chat: “¡saludos!”', amount: '5,00 US$', value: 500 },
+    { platform: 'youtube', user: 'santi_07', text: 'se hizo miembro', sub: 1, value: 500 },
   ];
   const state = {
     tiktok: { viewers: 1243 }, kick: { viewers: 387 },

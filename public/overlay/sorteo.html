@@ -6,7 +6,7 @@
 <title>Overlay · Sorteo</title>
 <link rel="stylesheet" href="estilo.css">
 <style>
-  /* Sorteo en directo: el chat se apunta con una palabra (!participar) y una ruleta elige al ganador. Tamaño recomendado: 420 x 220.
+  /* Sorteo en directo: el chat se apunta con una palabra (!participar) y una ruleta elige al ganador. Tamaño recomendado: 460 x 320 (con la ruleta, cuanto más alto, más grande la rueda).
      Solo se ve mientras hay un sorteo (se crea en la página 🗳️ Encuestas de la app). */
   body { padding: 6px; }
   .sor { padding: 14px 16px 12px; display: flex; flex-direction: column; gap: 9px; opacity: 0; transform: translateY(10px) scale(.98); transition: opacity .4s, transform .5s var(--ease); position: relative; overflow: hidden; }
@@ -33,6 +33,41 @@
   @keyframes pop { from { transform: scale(.6); opacity: 0; } 60% { transform: scale(1.08); } }
   .gan .quien img { width: 2.4rem; height: 2.4rem; border-radius: 50%; object-fit: cover; }
   .gan .quien .mark { font-size: 1.4rem; }
+  /* quién puede participar («Solo suscriptores · solo TikTok») */
+  .reglas { font-size: .78rem; font-weight: 700; color: var(--din-gana); letter-spacing: .02em; }
+  /* ===== ruleta ===== */
+  .rueda-fila { display: flex; align-items: center; gap: 16px; }
+  .rueda-fila .info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px; }
+  /* con la ruleta, la rueda ocupa todo el alto del overlay y lo demás va a su lado */
+  .sor.ru { padding: 12px 16px 12px 12px; }
+  .sor.ru .cab { display: none; }
+  .sor.ru .info .label { color: var(--ink-2); }
+  .sor.ru .info .gan-nom { font-family: var(--font-display); font-size: 1.7rem; font-weight: 800; line-height: 1.1; display: flex; align-items: center; gap: 8px; animation: pop .6s var(--ease); overflow-wrap: break-word; min-width: 0; }
+  .rueda { position: relative; flex: none; width: var(--rd, 150px); height: var(--rd, 150px); }
+  .rueda svg.disco { width: 100%; height: 100%; display: block; border-radius: 50%; box-shadow: 0 0 0 3px var(--din-gana), 0 6px 18px rgba(0,0,0,.35); }
+  .rueda .flecha { position: absolute; left: 50%; top: -8px; width: 0; height: 0; transform: translateX(-50%); border: calc(var(--rd) * .06) solid transparent; border-top: calc(var(--rd) * .11) solid var(--din-gana); filter: drop-shadow(0 2px 2px rgba(0,0,0,.5)); z-index: 2; }
+  .rueda .eje { position: absolute; left: 50%; top: 50%; width: 18%; height: 18%; transform: translate(-50%, -50%); border-radius: 50%; background: rgb(var(--bg)); box-shadow: 0 0 0 3px var(--din-gana); }
+  .rueda text { font-family: var(--font-display), sans-serif; font-weight: 800; fill: #fff; paint-order: stroke; stroke: rgba(0,0,0,.45); stroke-width: 2px; }
+  html.quieto .rueda svg.disco { transition: none; }
+  /* ===== luces: una luz salta de nombre en nombre y frena en el ganador ===== */
+  .luces { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .luces > span { display: flex; align-items: center; justify-content: center; gap: 4px; min-width: 0; padding: 6px 4px; border-radius: 9px; background: var(--track); font-weight: 800; font-size: .82rem;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: background .08s, transform .08s, box-shadow .08s; }
+  .luces > span .mark { flex: none; } .luces > span i.nom { font-style: normal; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .luces > span.luz { background: var(--din-gana); color: #16121f; transform: scale(1.06); box-shadow: 0 0 16px var(--din-gana); }
+  /* ===== caja sorpresa ===== */
+  .caja-fila { display: flex; align-items: center; gap: 16px; }
+  .caja { position: relative; flex: none; width: 92px; height: 92px; }
+  .caja .base { position: absolute; left: 8%; right: 8%; bottom: 0; height: 66%; border-radius: 8px; background: var(--din-1); box-shadow: inset 0 -8px 0 rgba(0,0,0,.18); }
+  .caja .tapa { position: absolute; left: 0; right: 0; top: 18%; height: 22%; border-radius: 7px; background: var(--din-1); filter: brightness(1.15); z-index: 1; }
+  .caja .cinta { position: absolute; left: 50%; width: 16%; transform: translateX(-50%); top: 18%; bottom: 0; background: var(--din-gana); z-index: 2; }
+  .caja .lazo { position: absolute; left: 50%; top: 2%; width: 44%; height: 20%; transform: translateX(-50%); z-index: 3; }
+  .caja .lazo::before, .caja .lazo::after { content: ''; position: absolute; top: 0; width: 50%; height: 100%; border: 5px solid var(--din-gana); border-radius: 50% 50% 10% 50%; box-sizing: border-box; }
+  .caja .lazo::before { left: 0; transform: rotate(-20deg); } .caja .lazo::after { right: 0; transform: scaleX(-1) rotate(-20deg); }
+  .caja.agita { animation: agita .5s ease-in-out infinite; }
+  .caja.agita.fuerte { animation-duration: .22s; }
+  @keyframes agita { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-7deg) translateY(-2px); } 75% { transform: rotate(7deg) translateY(-2px); } }
+  .caja-fila .pista { flex: 1; min-width: 0; font-family: var(--font-display); font-weight: 800; font-size: 1.35rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: .85; }
   .copo { position: absolute; top: -10px; width: 8px; height: 12px; border-radius: 2px; animation: cae linear forwards; }
   @keyframes cae { to { transform: translateY(260px) rotate(540deg); opacity: .2; } }
 </style>
@@ -47,15 +82,33 @@
 <script src="marca.js"></script>
 <script>
 // ?demo=1 (vista previa) · ?ocultar=30 (segundos que se queda el ganador; 0 = hasta que lo quites)
+// el formato (rodillo · ruleta · luces · caja) se elige al crear el sorteo en la app; ?formato= lo fuerza (para probar)
 const DEMO = param('demo', '0') === '1', OCULTAR = numParam('ocultar', 30);
 const $ = id => document.getElementById(id);
 let sor = null, tOcultar = null, girandoId = null, ganadorVisto = null;
-const EJEMPLO = { id: 'demo', palabra: '!participar', titulo: 'Sorteo de una sub', abierto: true, fin: Date.now() + 95000, total: 37,
+const EJEMPLO = { id: 'demo', palabra: '!participar', titulo: 'Sorteo de una sub', abierto: true, fin: Date.now() + 95000, total: 37, reglas: 'Solo suscriptores',
   ultimos: [{ user: 'valen.gg', platform: 'tiktok' }, { user: 'NicoPlays', platform: 'kick' }, { user: 'xSofii', platform: 'twitch' }, { user: 'lu_ma', platform: 'youtube' }, { user: 'Leo_Fps', platform: 'kick' }] };
+const FORZADO = ['rodillo', 'ruleta', 'luces', 'caja'].includes(param('formato', '')) ? param('formato', '') : '';
+const formato = () => FORZADO || sor?.formato || 'rodillo';
+// nombres sin repetir, con el ganador siempre dentro (es el último de «nombres»)
+function unicos(lista, max) {
+  const vistos = new Set(), out = [];
+  for (const g of lista) { const k = g.platform + ':' + g.user; if (!vistos.has(k)) { vistos.add(k); out.push(g); } }
+  const gan = lista.at(-1);
+  let sel = out.slice(0, max);
+  if (gan && !sel.some(g => g.user === gan.user && g.platform === gan.platform)) sel[sel.length - 1] = gan;
+  return sel;
+}
+const corto = (t, n) => (t.length > n ? t.slice(0, n - 1) + '…' : t);
 const nombre = g => `${['tiktok', 'kick', 'twitch', 'youtube'].includes(g.platform) ? mark(g.platform) : ''}${esc(g.user)}`;
 
+// la rueda es todo lo grande que deja el overlay (alto) sin pasar de algo más de la mitad del ancho
+function tamRueda() { document.documentElement.style.setProperty('--rd', Math.round(Math.max(120, Math.min(innerHeight - 40, innerWidth * .58))) + 'px'); }
+addEventListener('resize', tamRueda); tamRueda();
+let ultimaRueda = null; // la última tirada (gente y giro final), para dejar la rueda parada en el ganador
 function pintar() {
   const el = $('sor');
+  el.classList.toggle('ru', !!sor && formato() === 'ruleta');
   if (!sor) { el.classList.remove('on'); return; }
   el.classList.add('on');
   const c = $('cuerpo');
@@ -66,7 +119,12 @@ function pintar() {
     return girar(sor.nombres);
   }
   girandoId = null;
-  if (sor.ganador) {
+  if (sor.ganador && formato() === 'ruleta') {
+    const g = sor.ganador, r = ultimaRueda && ultimaRueda.id === sor.id ? ultimaRueda : { gente: [g], fin: 0 };
+    c.innerHTML = `<div class="rueda-fila">${rueda(r.gente, r.fin % 360)}<div class="info"><span class="label">¡Tenemos ganador!</span>${tituloHTML()}
+      <div class="gan-nom" style="font-size:${g.user.length > 16 ? 1.15 : g.user.length > 10 ? 1.35 : 1.7}rem">${g.avatar ? `<img src="${esc(g.avatar)}" alt="" onerror="this.remove()" style="width:2.2rem;height:2.2rem;border-radius:50%;object-fit:cover">` : ''}${nombre(g)}</div></div></div>`;
+    if (ganadorVisto !== sor.id + g.k) { ganadorVisto = sor.id + g.k; confeti(); clearTimeout(tOcultar); if (OCULTAR && !DEMO) tOcultar = setTimeout(() => { sor = null; pintar(); }, OCULTAR * 1000); }
+  } else if (sor.ganador) {
     $('lbl').textContent = '🎉 ¡Tenemos ganador!';
     const g = sor.ganador;
     c.innerHTML = `<div class="gan">${sor.titulo ? `<div class="tit display">${esc(sor.titulo)}</div>` : ''}
@@ -76,18 +134,94 @@ function pintar() {
   } else {
     clearTimeout(tOcultar);
     $('lbl').textContent = sor.abierto ? 'Sorteo abierto' : 'Inscripción cerrada';
-    c.innerHTML = `${sor.titulo ? `<div class="tit">${esc(sor.titulo)}</div>` : ''}
-      ${sor.abierto ? `<div class="como">Escribe <b>${esc(sor.palabra)}</b> en el chat para participar</div>` : ''}
-      <div class="cuenta"><b class="num">${fmt(sor.total)}</b><span>${sor.total === 1 ? 'participante' : 'participantes'}</span></div>
-      <div class="gente">${(sor.ultimos || []).map(g => `<span>${nombre(g)}</span>`).join('')}</div>`;
+    const reglas = sor.reglas && sor.reglas !== 'Abierto a todos' ? `<div class="reglas">${esc(sor.reglas)}</div>` : '';
+    const como = sor.abierto ? `<div class="como">Escribe <b>${esc(sor.palabra)}</b> en el chat para participar</div>` : '';
+    const cuenta = `<div class="cuenta"><b class="num">${fmt(sor.total)}</b><span>${sor.total === 1 ? 'participante' : 'participantes'}</span></div>`;
+    if (formato() === 'ruleta') {
+      // la ruleta ya se ve con la gente que se apunta
+      const g = (sor.ultimos || []).slice(0, 12);
+      c.innerHTML = `<div class="rueda-fila">${rueda(g.length ? g : [{ user: '?', platform: '' }, { user: '?', platform: '' }, { user: '?', platform: '' }], 0)}
+        <div class="info"><span class="label">${sor.abierto ? 'Sorteo abierto' : 'Inscripción cerrada'}<span class="reloj num" id="relojRu" style="margin-left:8px"></span></span>${tituloHTML()}${reglas}${como}${cuenta}</div></div>`;
+    } else {
+      c.innerHTML = `${sor.titulo ? `<div class="tit">${esc(sor.titulo)}</div>` : ''}${reglas}${como}${cuenta}
+        <div class="gente">${(sor.ultimos || []).map(g => `<span>${nombre(g)}</span>`).join('')}</div>`;
+    }
     // se quitan los nombres que no caben en dos filas
-    const ge = c.querySelector('.gente'), filas = [...new Set([...ge.children].map(x => x.offsetTop))];
+    const ge = c.querySelector('.gente'); if (!ge) return reloj();
+    const filas = [...new Set([...ge.children].map(x => x.offsetTop))];
     if (filas.length > 2) [...ge.children].forEach(x => { if (x.offsetTop > filas[1]) x.remove(); });
   }
   reloj();
 }
-// los nombres pasan rápido y van frenando hasta el ganador (el último de la lista)
+// cómo se elige al ganador, según el formato. Todas duran lo mismo (~4,8 s): luego el servidor manda al ganador
 function girar(nombres) {
+  const f = formato();
+  if (f === 'ruleta') return girarRuleta(nombres);
+  if (f === 'luces') return girarLuces(nombres);
+  if (f === 'caja') return abrirCaja(nombres);
+  return girarRodillo(nombres);
+}
+const tituloHTML = () => (sor.titulo ? `<div class="tit">${esc(sor.titulo)}</div>` : '');
+// ---- ruleta: un disco con los nombres que gira y frena con el ganador debajo de la flecha ----
+function rueda(gente, giro) {
+  const n = Math.max(2, gente.length), R = 100, paso = 360 / n;
+  const colores = ['var(--din-1)', 'color-mix(in srgb, var(--din-1) 55%, #000)', 'color-mix(in srgb, var(--din-gana) 80%, var(--din-1))', 'color-mix(in srgb, var(--din-1) 70%, #fff)'];
+  const pt = a => [R + R * Math.sin(a * Math.PI / 180), R - R * Math.cos(a * Math.PI / 180)];
+  let trozos = '';
+  for (let i = 0; i < n; i++) {
+    const g = gente[i % gente.length], a0 = i * paso, a1 = a0 + paso, [x0, y0] = pt(a0), [x1, y1] = pt(a1);
+    const col = n % colores.length === 1 && i === n - 1 ? colores[1] : colores[i % colores.length];
+    const fs = Math.max(7, Math.min(15, 130 / n + 3));
+    trozos += `<path d="M${R},${R} L${x0},${y0} A${R},${R} 0 ${paso > 180 ? 1 : 0} 1 ${x1},${y1} Z" style="fill:${col}" />`
+      // el nombre va a lo largo del radio, en el centro de su trozo
+      // empieza junto al borde y va hacia el centro, sin llegar al eje; los nombres largos se hacen más pequeños
+      + (() => { const t = corto(g.user, 13), f = Math.min(fs, 68 / (t.length * .62));
+        return `<g transform="rotate(${a0 + paso / 2} ${R} ${R})"><text x="${R}" y="${R * .1}" transform="rotate(-90 ${R} ${R * .1})" text-anchor="end" dominant-baseline="middle" style="font-size:${f.toFixed(1)}px">${esc(t)}</text></g>`; })();
+  }
+  return `<div class="rueda"><span class="flecha"></span><svg class="disco" viewBox="0 0 200 200" style="transform:rotate(${giro}deg)">${trozos}</svg><span class="eje"></span></div>`;
+}
+function girarRuleta(nombres) {
+  const gente = unicos(nombres, 14);
+  const w = nombres.at(-1), gan = Math.max(0, gente.findIndex(g => g.user === w.user && g.platform === w.platform));
+  const c = $('cuerpo'), paso = 360 / Math.max(2, gente.length);
+  c.innerHTML = `<div class="rueda-fila">${rueda(gente, 0)}<div class="info"><span class="label">Sorteando…</span>${tituloHTML()}<div class="como"><b>¡Gira la ruleta!</b></div>
+    <div class="cuenta"><b class="num">${fmt(sor.total || gente.length)}</b><span>participantes</span></div></div></div>`;
+  // el ganador acaba arriba, en la flecha (con un poco de margen dentro de su trozo para que no quede en la raya)
+  const fin = 360 * 6 + (360 - (gan * paso + paso / 2)) + (Math.random() - .5) * paso * .6;
+  ultimaRueda = { id: sor.id, gente, fin };
+  c.querySelector('svg.disco').animate([{ transform: 'rotate(0deg)' }, { transform: `rotate(${fin}deg)` }], { duration: 4800, easing: 'cubic-bezier(.12,.65,.12,1)', fill: 'forwards' });
+  reloj();
+}
+// ---- luces: la luz salta de nombre en nombre, cada vez más despacio, y se para en el ganador ----
+function girarLuces(nombres) {
+  const gente = unicos(nombres, 9).sort(() => Math.random() - .5);
+  const gan = gente.findIndex(g => g.user === nombres.at(-1).user && g.platform === nombres.at(-1).platform);
+  $('cuerpo').innerHTML = `${tituloHTML()}<div class="luces">${gente.map(g => `<span>${['tiktok', 'kick', 'twitch', 'youtube'].includes(g.platform) ? mark(g.platform) : ''}<i class="nom">${esc(g.user)}</i></span>`).join('')}</div>`;
+  const celdas = [...$('cuerpo').querySelectorAll('.luces > span')];
+  // pasos con esperas que crecen hasta sumar ~4,6 s y acabar justo en el ganador
+  const esperas = []; let t = 0, w = 55;
+  while (t < 4300) { esperas.push(w); t += w; w *= 1.075; }
+  let i = (gan - esperas.length) % celdas.length; if (i < 0) i += celdas.length;
+  let n = 0;
+  const salto = () => {
+    celdas.forEach(x => x.classList.remove('luz'));
+    i = (i + 1) % celdas.length; celdas[i].classList.add('luz');
+    if (++n < esperas.length) setTimeout(salto, esperas[n]);
+  };
+  setTimeout(salto, esperas[0]);
+  reloj();
+}
+// ---- caja sorpresa: la caja se agita cada vez más y pasan nombres; al final se abre con el ganador ----
+function abrirCaja(nombres) {
+  $('cuerpo').innerHTML = `${tituloHTML()}<div class="caja-fila"><div class="caja agita" id="caja"><span class="base"></span><span class="tapa"></span><span class="cinta"></span><span class="lazo"></span></div><div class="pista" id="pista">¿Quién será?</div></div>`;
+  const gente = unicos(nombres, 30).slice(0, -1).sort(() => Math.random() - .5), pista = $('pista');
+  let i = 0; const t = setInterval(() => { if (!gente.length) return; pista.innerHTML = nombre(gente[i++ % gente.length]); }, 140);
+  setTimeout(() => $('caja')?.classList.add('fuerte'), 2600);
+  setTimeout(() => { clearInterval(t); pista.textContent = '¡Ya casi!'; }, 4300);
+  reloj();
+}
+// ---- rodillo: los nombres pasan rápido y van frenando hasta el ganador (el último de la lista) ----
+function girarRodillo(nombres) {
   const c = $('cuerpo');
   c.innerHTML = `${sor.titulo ? `<div class="tit">${esc(sor.titulo)}</div>` : ''}<div class="ruleta"><div class="rollo" id="rollo">${nombres.map(g => `<div>${nombre(g)}</div>`).join('')}</div></div>`;
   const rollo = $('rollo'), alto = rollo.firstElementChild.offsetHeight, fin = (nombres.length - 1) * alto;
@@ -104,7 +238,7 @@ function confeti() {
   }
 }
 function reloj() {
-  const r = $('reloj');
+  const r = $('relojRu') || $('reloj');
   if (!sor || !sor.abierto || !sor.fin) { r.textContent = ''; return; }
   const s = Math.max(0, Math.ceil((sor.fin - Date.now()) / 1000));
   r.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;

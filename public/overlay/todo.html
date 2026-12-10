@@ -32,7 +32,19 @@ function dePlataforma(o) {
   const [ruta, qs] = o.src.split('?'), p = new URLSearchParams(qs || ''); if (PLAT === 'todas') p.delete(k); else p.set(k, PLAT);
   return { ...o, src: ruta + '?' + p };
 }
-const W = FMT === 'v' ? 1080 : 1920, H = FMT === 'v' ? 1920 : 1080;
+// tamaño del lienzo: el que elegiste en Overlays (de serie 1920 x 1080 / 1080 x 1920). La fuente de OBS va a ese tamaño
+const W0 = FMT === 'v' ? 1080 : 1920, H0 = FMT === 'v' ? 1920 : 1080;
+let W = W0, H = H0;
+// los que se ponen solos tienen su sitio pensado para 1920 x 1080: se pasan al lienzo (pegados a su lado)
+function aLienzo(o) {
+  if (W === W0 && H === H0) return o;
+  const k = Math.min(W / W0, H / H0), w = Math.round(o.w * k), h = Math.round(o.h * k);
+  const cx = o.x + o.w / 2, cy = o.y + o.h / 2;
+  const x = cx < W0 / 3 ? o.x * k : cx > 2 * W0 / 3 ? W - (W0 - o.x - o.w) * k - w : W / 2 + (cx - W0 / 2) * k - w / 2;
+  const y = cy < H0 / 3 ? o.y * k : cy > 2 * H0 / 3 ? H - (H0 - o.y - o.h) * k - h : H / 2 + (cy - H0 / 2) * k - h / 2;
+  const p = o.src.split('?'), q = new URLSearchParams(p[1] || ''); q.set('escala', Math.round((Number(q.get('escala')) || 1) * k * 1000) / 1000);
+  return { ...o, x: Math.round(x), y: Math.round(y), w, h, src: p[0] + '?' + q };
+}
 const DEMO = Q.get('demo') === '1'; // solo para vistas previas
 const scene = document.getElementById('scene');
 scene.style.width = W + 'px'; scene.style.height = H + 'px';
@@ -50,6 +62,8 @@ function estilo(list) {
   return q.toString();
 }
 function aplicar(escena) {
+  const m = escena && escena.lienzo && escena.lienzo[FMT];
+  if (m && (m.W !== W || m.H !== H)) { W = m.W; H = m.H; scene.style.width = W + 'px'; scene.style.height = H + 'px'; fit(); }
   const list = ((escena && escena[FMT]) || []).map(dePlataforma), propios = new Set(list);
   document.getElementById('aviso').style.display = list.length ? 'none' : 'block';
   const keep = new Set();
@@ -58,10 +72,18 @@ function aplicar(escena) {
   // menú de regalos: igual que el lector, va en su sitio de serie hasta que lo coloques en Overlays (si no hay recompensas, no se ve)
   if (!todos.some(o => o.id === 'regalos')) todos.push(dePlataforma(FMT === 'v' ? { id: 'regalos', on: true, src: '/overlay/regalos.html?escala=1.05', x: 500, y: 784, w: 560, h: 165, filtro: 'plataforma' } : { id: 'regalos', on: true, src: '/overlay/regalos.html', x: 1484, y: 236, w: 420, h: 170, filtro: 'plataforma' }));
   // encuesta y sorteo: igual, en su sitio de serie (solo se ven mientras hay uno)
-  if (!todos.some(o => o.id === 'encuesta')) todos.push(FMT === 'v' ? { id: 'encuesta', on: true, src: '/overlay/encuesta.html?escala=1.15', x: 280, y: 560, w: 520, h: 330 } : { id: 'encuesta', on: true, src: '/overlay/encuesta.html', x: 16, y: 490, w: 420, h: 300 });
-  if (!todos.some(o => o.id === 'sorteo')) todos.push(FMT === 'v' ? { id: 'sorteo', on: true, src: '/overlay/sorteo.html?escala=1.15', x: 280, y: 560, w: 520, h: 270 } : { id: 'sorteo', on: true, src: '/overlay/sorteo.html', x: 750, y: 280, w: 420, h: 240 });
+  if (!todos.some(o => o.id === 'encuesta')) todos.push(FMT === 'v' ? { id: 'encuesta', on: true, src: '/overlay/encuesta.html?escala=1.15', x: 280, y: 560, w: 520, h: 330 } : { id: 'encuesta', on: true, src: '/overlay/encuesta.html', x: 750, y: 580, w: 420, h: 300 });
+  if (!todos.some(o => o.id === 'sorteo')) todos.push(FMT === 'v' ? { id: 'sorteo', on: true, src: '/overlay/sorteo.html?escala=1.15', x: 260, y: 540, w: 560, h: 360 } : { id: 'sorteo', on: true, src: '/overlay/sorteo.html', x: 730, y: 250, w: 460, h: 320 });
   // cola de partidas con viewers: en su sitio de serie hasta que la coloques en Overlays (solo se ve con la cola abierta)
   if (!todos.some(o => o.id === 'cola')) todos.push(FMT === 'v' ? { id: 'cola', on: true, src: '/overlay/cola.html?escala=1.1', x: 660, y: 540, w: 400, h: 230 } : { id: 'cola', on: true, src: '/overlay/cola.html', x: 1484, y: 420, w: 420, h: 200 });
+  // «Hecho con AlAire»: siempre puesto (si lo quitaron o no está, vuelve a su sitio)
+  const PROMO = FMT === 'v' ? { id: 'promo', on: true, src: '/overlay/anuncio.html?tipo=alaire&escala=1.05', x: 20, y: 1020, w: 620, h: 110 }
+    : { id: 'promo', on: true, src: '/overlay/anuncio.html?tipo=alaire', x: 16, y: 806, w: 520, h: 100 };
+  const pr = todos.find(o => o.id === 'promo');
+  if (!pr) todos.push(PROMO);
+  else { pr.on = true; const [ru, qs] = pr.src.split('?'), q = new URLSearchParams(qs || ''); q.delete('opacidad'); q.set('tipo', 'alaire'); pr.src = '/overlay/anuncio.html?' + q; }
+  // los de serie, al tamaño de tu lienzo
+  for (let i = 0; i < todos.length; i++) if (!propios.has(todos[i])) todos[i] = aLienzo(todos[i]);
   // pantallas de «Empezando pronto», «Vuelvo enseguida» y «Fin»: tapan todo menos los efectos, con el diseño que elegiste
   if (!todos.some(o => o.id === 'pantalla')) todos.push({ id: 'pantalla', on: true, src: '/overlay/pantalla.html', x: 0, y: 0, w: W, h: H });
   // efectos de recompensas (susto, nieve, confeti…): pantalla completa, siempre encima de todo
@@ -80,7 +102,8 @@ function aplicar(escena) {
     if (f.dataset.src !== src) { f.dataset.src = src; f.src = src; }
     // capas: en el orden de la lista (lo eliges en Overlays → Capa); efectos y pantallas siempre encima
     f.style.zIndex = o.id === 'efectos' ? 1000 : o.id === 'pantalla' ? 999 : String(todos.indexOf(o) + 1);
-    Object.assign(f.style, { left: o.x + 'px', top: o.y + 'px', width: o.w + 'px', height: o.h + 'px' });
+    let { x, y } = o; if (o.id === 'promo') { x = Math.max(0, Math.min(W - o.w, x)); y = Math.max(0, Math.min(H - o.h, y)); } // no se saca de la pantalla
+    Object.assign(f.style, { left: x + 'px', top: y + 'px', width: o.w + 'px', height: o.h + 'px' });
   }
   for (const [id, f] of frames) if (!keep.has(id)) { f.remove(); frames.delete(id); }
 }

@@ -489,7 +489,9 @@ app.post('/api/escena', (req, res) => {
     x: Number(o.x) || 0, y: Number(o.y) || 0, w: Number(o.w) || 100, h: Number(o.h) || 100,
     filtro: ['solo', 'plataforma'].includes(o.filtro) ? o.filtro : '', // el enlace de cada plataforma cambia este parámetro
   })).filter(o => o.src.startsWith('/overlay/'));
-  if (escena) config.escena = { h: clean(escena.h), v: clean(escena.v) };
+  // tamaño del lienzo de cada formato (1920 x 1080 y 1080 x 1920 de serie; se cambia en Overlays)
+  const med = (m, W, H) => ({ W: Math.max(320, Math.min(7680, Math.round(Number(m?.W) || W))), H: Math.max(320, Math.min(7680, Math.round(Number(m?.H) || H))) });
+  if (escena) config.escena = { h: clean(escena.h), v: clean(escena.v), lienzo: { h: med(escena.lienzo?.h, 1920, 1080), v: med(escena.lienzo?.v, 1080, 1920) } };
   if (ui && typeof ui === 'object') config.overlayUI = ui;
   saveConfig();
   if (escena) broadcast({ type: 'escena', escena: config.escena });
@@ -533,6 +535,9 @@ app.post('/api/test-alert', (req, res) => {
     { platform: 'twitch', regalo: 'Bits', text: 'envió 500 bits: “¡GG!”', amount: '500 BITS', value: 500 },
     { platform: 'twitch', kind: 'follow', type: 'host', viewers: 25, text: 'te hace raid con 25 espectadores' },
     { platform: 'youtube', regalo: 'Super Chat', text: 'envió un Super Chat: “¡saludos!”', amount: '5,00 US$', value: 500 },
+    { platform: 'youtube', sub: 1, text: 'se hizo miembro', value: 500 },
+    { platform: 'twitch', sub: 1, text: 'se suscribió (6 meses)', value: 500 },
+    { platform: 'tiktok', sub: 1, text: 'se suscribió', value: 500 },
     { platform: 'tiktok', kind: 'follow', type: 'follow', text: 'te empezó a seguir' },
     { platform: 'kick', kind: 'follow', type: 'host', viewers: 42, text: 'te hostea con 42 espectadores' },
     { platform: 'kick', kind: 'follow', type: 'reward', reward: 'Elige el siguiente juego', note: 'Minecraft', text: 'canjeó «Elige el siguiente juego»: Minecraft' },
@@ -540,7 +545,12 @@ app.post('/api/test-alert', (req, res) => {
   // ?tipo: probar un aviso concreto (follow, gift, sub, subs, host, canje)
   const grande = ALERTAS.diseno().grande;
   const DE_TIPO = { follow: t => t.type === 'follow', gift: t => !t.kind && !t.sub && t.value < grande, big: t => !t.kind && !t.sub && t.value >= grande, sub: t => t.sub && !t.regaladas, subs: t => t.regaladas, host: t => t.type === 'host', canje: t => t.type === 'reward', reward: t => t.type === 'reward' };
-  const filtrada = DE_TIPO[req.body?.tipo] ? tests.filter(DE_TIPO[req.body.tipo]) : tests, lista = filtrada.length ? filtrada : tests;
+  // ?plataforma: solo pruebas de esa plataforma (si tiene de ese tipo)
+  const PL = ['tiktok', 'kick', 'twitch', 'youtube'].includes(req.body?.plataforma) ? req.body.plataforma : '';
+  const dePl = PL ? tests.filter(t => t.platform === PL) : tests;
+  let filtrada = DE_TIPO[req.body?.tipo] ? dePl.filter(DE_TIPO[req.body.tipo]) : dePl;
+  if (!filtrada.length && PL && DE_TIPO[req.body?.tipo]) filtrada = tests.filter(DE_TIPO[req.body.tipo]).map(t => ({ ...t, platform: PL }));
+  const lista = filtrada.length ? filtrada : dePl.length ? dePl : tests;
   const t = req.body?.kind != null ? tests[req.body.kind % tests.length] : pick(lista);
   pushEvent({ kind: 'gift', ...t, user: 'Prueba', test: true });
   res.json({ ok: true });
