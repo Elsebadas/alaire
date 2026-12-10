@@ -1,3 +1,11 @@
+## Novedades de la versión 0.2.9
+
+- **Arreglo: pantallas con paquete**: si usas un paquete con pantallas propias, ahora la vista previa de «Pantallas de tu directo» lo enseña, y en el directo ya no asoma un momento la pantalla normal («Volvemos en breve…») antes de la del paquete.
+- **Pantallas a juego con tu tema**: la pantalla normal («Empezamos pronto», «Vuelvo enseguida», «Fin del directo») ahora usa el fondo de tu tema o paquete, así que con temas claros el texto ya se lee. En *Personalizar pantallas* hay un botón **↺ Volver al tema** que quita el fondo, los colores y la letra que hubieras elegido.
+- **Usar un paquete respeta tus alertas**: las alertas cogen el diseño del paquete, pero se quedan tus textos (título, mensaje, etiqueta), tu imagen o GIF subido y tu sonido propio de cada aviso. Al usar el paquete, las pantallas vuelven al estilo del tema. Con «Volver a lo de antes» recuperas todo.
+- **Lector: varios comandos**: en Lector → Comandos puedes poner varios separados por espacios, también símbolos (por ejemplo `!tts . *`). Un símbolo puede ir pegado al mensaje: «.hola» también se lee.
+- **Papelera en las imágenes de las alertas**: en Alertas → Imagen, cada imagen subida tiene un 🗑 para borrarla. Los avisos y recompensas que la usaban vuelven a su imagen automática.
+
 ## Novedades de la versión 0.2.8
 
 - **Arreglo: subir imágenes, GIF, vídeos y sonidos**: si el archivo se llamaba igual que otro que ya tenías (por ejemplo «giphy.gif» o «descarga.gif»), o tenía emojis en el nombre, sustituía al anterior y se seguía viendo el primero. Ahora cada uno se guarda aparte («giphy-2.gif») y sale para elegirlo.

@@ -138,6 +138,7 @@ module.exports = function recompensas({ app, express, broadcast, DATA_DIR, pushE
   app.delete('/api/recompensas/imagen/:f', (req, res) => {
     const f = path.basename(req.params.f);
     if (MEDIA_EXT.test(f)) fs.rmSync(path.join(IMG, f), { force: true });
+    if (cfg.reglas.some(r => r.imagen === f)) { cfg.reglas.forEach(r => { if (r.imagen === f) r.imagen = ''; }); guardar(); } // sus reglas se quedan sin imagen, no con una rota
     res.json({ ok: true });
   });
   // tus imágenes, GIF y vídeos (para 🎨 Overlays → Tus imágenes)

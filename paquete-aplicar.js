@@ -43,6 +43,22 @@ module.exports = function paqueteAplicar({ app, config, saveConfig, broadcast, A
     if (fs.existsSync(fu)) { fs.mkdirSync(dest, { recursive: true }); for (const f of fs.readdirSync(fu)) if (/\.(ttf|otf|woff2?)$/i.test(f)) fs.copyFileSync(path.join(fu, f), path.join(dest, f)); }
   }
 
+  // el diseño de las alertas del paquete, pero con lo tuyo de cada aviso: si está activo, sus textos, tu imagen y tu sonido subidos
+  function conTusTextos(nuevo, mio) {
+    const r = { ...nuevo, tema: '', tipos: { ...(nuevo.tipos || {}) }, plat: { ...(nuevo.plat || {}) } }; // tema '' = el mismo que los overlays
+    const tuyo = (base, m) => {
+      const t = { ...(base || {}), on: m.on, etiqueta: m.etiqueta, titulo: m.titulo, mensaje: m.mensaje };
+      if (m.media === 'propia' && m.archivo) Object.assign(t, { media: 'propia', archivo: m.archivo });
+      if (/^f:/.test(m.sonido || '')) Object.assign(t, { sonido: m.sonido, volumen: m.volumen });
+      return t;
+    };
+    const paq = { ...r.tipos }; // el diseño del paquete, antes de ponerle lo tuyo
+    for (const [k, m] of Object.entries(mio?.tipos || {})) r.tipos[k] = tuyo(paq[k], m);
+    // lo que hiciste aparte para una plataforma (p. ej. solo Kick): el diseño del paquete con tus textos e imágenes de esa plataforma
+    for (const [pl, x] of Object.entries(mio?.plat || {})) if (x?.propio)
+      r.plat[pl] = { propio: true, tipos: Object.fromEntries(Object.entries(x.tipos || {}).map(([k, m]) => [k, tuyo(nuevo.plat?.[pl]?.tipos?.[k] || paq[k], m)])) };
+    return r;
+  }
   app.get('/api/paquete', (req, res) => {
     let antes = null; try { antes = JSON.parse(fs.readFileSync(ANTES, 'utf8')); } catch {}
     res.json({ actual: config.paqueteActual || '', nombre: config.paqueteActual ? leerMod(config.paqueteActual)?.nombre || '' : '', puedeDeshacer: !!antes });
@@ -57,14 +73,16 @@ module.exports = function paqueteAplicar({ app, config, saveConfig, broadcast, A
     if (!(hay.tema && pa.tema) && !(hay.alertas && pa.alertas) && !(hay.pantallas && enP)) return res.status(400).json({ error: 'No has elegido nada que poner' });
     // lo de antes (solo la primera vez: si aplicas otro paquete encima, «deshacer» vuelve a lo tuyo, no al paquete anterior)
     if (!config.paqueteActual || !fs.existsSync(ANTES))
-      fs.writeFileSync(ANTES, JSON.stringify({ tema: temaActual(), alertas: ALERTAS.diseno(), escena: config.pantallaEscena || '', escenaEn: config.pantallaEscenaEn || 'hv' }, null, 1));
+      fs.writeFileSync(ANTES, JSON.stringify({ tema: temaActual(), alertas: ALERTAS.diseno(), escena: config.pantallaEscena || '', escenaEn: config.pantallaEscenaEn || 'hv', pantEstilo: config.pantallaEstilo || null }, null, 1));
     copiarArchivos(id);
     if (hay.tema && pa.tema) {
       const t = d.tema;
       ponerTema({ diseno: t.base === 'propio' ? id : t.base, c1: t.c1, c2: t.c2, cfondo: t.cfondo, ctexto: t.ctexto, fuente: t.fuente, fuentet: t.fuentet });
+      // la pantalla normal, con el tema nuevo: sin el fondo, colores ni letra que hubieras elegido (lo que sale, chat, meta…, se queda)
+      if (config.pantallaEstilo) { Object.assign(config.pantallaEstilo, { fondo: 'animado', archivo: '', colores: 'tema', fuente: '', fuentet: '' }); saveConfig(); broadcast({ type: 'pantallaEstilo', estilo: config.pantallaEstilo }); }
       hecho.push('estilo de los overlays');
     }
-    if (hay.alertas && pa.alertas) { ALERTAS.poner({ ...d.alertas, tema: '' }); hecho.push('alertas'); } // tema '' = el mismo que los overlays
+    if (hay.alertas && pa.alertas) { ALERTAS.poner(conTusTextos(d.alertas, ALERTAS.diseno())); hecho.push('alertas'); }
     if (hay.pantallas && enP) { DIRECTO.ponerEscena(id, enP); hecho.push(enP === 'hv' ? 'pantallas' : enP === 'h' ? 'pantallas en horizontal' : 'pantallas en vertical'); }
     config.paqueteActual = id; saveConfig();
     broadcast({ type: 'paquete', actual: id });
@@ -73,6 +91,7 @@ module.exports = function paqueteAplicar({ app, config, saveConfig, broadcast, A
   app.post('/api/paquete/deshacer', (req, res) => {
     let a; try { a = JSON.parse(fs.readFileSync(ANTES, 'utf8')); } catch { return res.status(400).json({ error: 'No hay nada que deshacer' }); }
     ponerTema(a.tema); ALERTAS.poner(a.alertas); DIRECTO.ponerEscena(a.escena, a.escenaEn);
+    if (a.pantEstilo) { config.pantallaEstilo = a.pantEstilo; broadcast({ type: 'pantallaEstilo', estilo: a.pantEstilo }); }
     config.paqueteActual = ''; saveConfig(); fs.rmSync(ANTES, { force: true });
     broadcast({ type: 'paquete', actual: '' });
     res.json({ ok: true });

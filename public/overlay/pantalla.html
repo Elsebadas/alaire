@@ -204,9 +204,10 @@ if (DEMO) {
     topDonadores: [{ user: 'NicoPlays', platform: 'kick' }, { user: 'valen.gg', platform: 'tiktok' }, { user: 'xSofii', platform: 'twitch' }, { user: 'lu_ma', platform: 'youtube' }] };
   setTimeout(pintar, 50);
   if (param('escena', '')) verEscena(param('escena', ''));
-  fetch('/api/pantalla').then(r => r.json()).then(d => aplicarEstilo(d.estilo)).catch(() => {});
+  // vista previa (Overlays, Directo): con el paquete que tengas puesto; el Estudio enseña su tema, no el paquete
+  fetch('/api/pantalla').then(r => r.json()).then(d => { aplicarEstilo(d.estilo); if (!param('escena', '') && param('estudio', '0') !== '1') verEscena(d.escena, d.escenaEn); }).catch(() => {});
 } else {
-  fetch('/api/pantalla').then(r => r.json()).then(d => { pan = d.pantalla; aplicarEstilo(d.estilo); if (pan?.modo === 'fin') cargarResumen(); pintar(); verEscena(d.escena, d.escenaEn); }).catch(() => {});
+  fetch('/api/pantalla').then(r => r.json()).then(async d => { pan = d.pantalla; aplicarEstilo(d.estilo); if (pan?.modo === 'fin') cargarResumen(); await verEscena(d.escena, d.escenaEn); pintar(); }).catch(() => {}); // primero el paquete: así no asoma un momento la pantalla normal
   (function escuchar() {
     const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}`);
     ws.onmessage = m => {

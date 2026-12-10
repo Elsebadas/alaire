@@ -273,7 +273,7 @@ html.d-noir .como b { box-shadow: 0 0 0 1px var(--oro); color: var(--oro); }
 
 /* ===================== PANTALLAS (empezando / pausa / fin) en cada diseño =====================
    --pan-bg: fondo · --pan-a y --pan-b: los dos colores de las manchas, el reloj y la barra */
-:root { --pan-bg: #0b0c11; --pan-a: #7c5cff; --pan-b: #ff4d8d; }
+:root { --pan-bg: rgb(var(--bg)); --pan-a: #7c5cff; --pan-b: #ff4d8d; }
 html.claro { --pan-bg: #eef0f5; }
 html.acento { --pan-a: var(--accent); }
 html.d-digital { --pan-bg: #121115; --pan-a: var(--digital); --pan-b: var(--digital-2); }

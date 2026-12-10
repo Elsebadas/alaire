@@ -603,7 +603,7 @@
       <div class="card">
         <div class="set"><div class="tx"><b>Mensajes</b><span id="lecModoTx"></span></div>
           <div class="seg" id="lecModo"><button data-v="comando">Solo con comando</button><button data-v="todo">Todo el chat</button><button data-v="donaciones">Solo donaciones</button></div></div>
-        <div class="set" id="lecCmdRow"><div class="tx"><b>Comando</b><span>Para elegir voz: <code id="lecEj">!tts ardilla hola</code></span></div><input type="text" id="lecCmd" style="width:120px" maxlength="16"></div>
+        <div class="set" id="lecCmdRow"><div class="tx"><b>Comandos</b><span>Puedes poner varios separados por espacios, también símbolos: <code>!tts . *</code> · Para elegir voz: <code id="lecEj">!tts ardilla hola</code></span></div><input type="text" id="lecCmd" style="width:200px" maxlength="120" placeholder="!tts . *"></div>
         <div class="set"><div class="tx"><b>Plataformas</b><span>De dónde se leen los mensajes.</span></div>
           <div class="ctl"><label><input type="checkbox" id="lecTT"> TikTok</label> &nbsp; <label><input type="checkbox" id="lecKK"> Kick</label> &nbsp; <label><input type="checkbox" id="lecTW"> Twitch</label> &nbsp; <label><input type="checkbox" id="lecYT"> YouTube</label></div></div>
       </div>
@@ -1340,7 +1340,7 @@ function pintarLector() {
     : 'En OBS, marca «Controlar audio a través de OBS» en la fuente del lector (o en «Todo en uno»). <b>¿Lo oyes doble?</b> (por ejemplo, con OBS y TikTok LIVE Studio a la vez) Elige «En la app».';
   $('lecCmdRow').style.display = LEC.modo === 'donaciones' ? 'none' : '';
   $('lecCmd').value = LEC.comando;
-  $('lecEj').textContent = `${LEC.comando} ${LEC.voces[1]?.alias || 'voz'} hola`;
+  $('lecEj').textContent = `${LEC.comando.split(' ')[0]} ${LEC.voces[1]?.alias || 'voz'} hola`;
   $('lecTT').checked = LEC.plataformas.tiktok; $('lecKK').checked = LEC.plataformas.kick; $('lecTW').checked = LEC.plataformas.twitch !== false; $('lecYT').checked = LEC.plataformas.youtube !== false;
   $('lecRegalos').checked = !!LEC.leerRegalos; $('lecMalas').checked = !!LEC.malasPalabras;
   if (LEC_MALAS.length) { $('lecMalasN').textContent = LEC_MALAS.length; $('lecMalasVer').innerHTML = LEC_MALAS.map(p => `<span>${esc(p.replace('*', '…'))}</span>`).join(''); }
@@ -1356,7 +1356,7 @@ function pintarLector() {
   for (const [id, val] of [['lecVozDef', LEC.vozDefecto], ['lecVozDon', LEC.vozDonaciones], ['lecVozPrueba', $('lecVozPrueba').value || LEC.vozDefecto]]) { $(id).innerHTML = opsAlias; $(id).value = val; }
   $('lecVoces').innerHTML = LEC.voces.map((v, i) => `
     <div class="voz" data-i="${i}">
-      <div class="nombre"><input type="text" data-c="nombre" value="${esc(v.nombre)}" maxlength="40"><span class="cmd">${esc(LEC.comando)} <input type="text" data-c="alias" value="${esc(v.alias)}" maxlength="16" style="width:90px;padding:3px 6px;font:inherit"></span></div>
+      <div class="nombre"><input type="text" data-c="nombre" value="${esc(v.nombre)}" maxlength="40"><span class="cmd">${esc(LEC.comando.split(' ')[0])} <input type="text" data-c="alias" value="${esc(v.alias)}" maxlength="16" style="width:90px;padding:3px 6px;font:inherit"></span></div>
       <select data-c="motor">${['windows', 'edge'].map(m => `<option value="${m}"${m === v.motor ? ' selected' : ''}${m !== 'windows' && !LEC_PREMIUM ? ' disabled' : ''}>${MOTOR_TX[m]}${m !== 'windows' ? ' ★' : ''}</option>`).join('')}</select>
       ${opcionesVoz(v)}
       <select data-c="efecto">${LEC_EFECTOS.map(f => `<option value="${f}"${f === v.efecto ? ' selected' : ''}>${EFECTO_TX[f] || f}</option>`).join('')}</select>

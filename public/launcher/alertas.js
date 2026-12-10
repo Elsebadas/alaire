@@ -127,8 +127,8 @@ function pintarEditorAl() {
     <div class="al-sec">Imagen o GIF</div>
     <div class="set"><div class="tx"><b>Imagen</b></div><select id="alMedia">${opciones(AD.MEDIOS, c.media)}</select></div>
     <div id="alPropia" ${c.media === 'propia' ? '' : 'hidden'}>
-      <div class="galeria al-gal">${AL_MEDIOS.map(m => `<button class="it ${m.nombre === c.archivo ? 'on' : ''}" data-f="${esc(m.nombre)}" title="${esc(m.nombre)}">${m.video
-        ? `<video src="/recompensas/img/${encodeURIComponent(m.nombre)}" muted autoplay loop playsinline></video>` : `<img src="/recompensas/img/${encodeURIComponent(m.nombre)}" alt="">`}</button>`).join('')}
+      <div class="galeria al-gal">${AL_MEDIOS.map(m => `<span class="al-it"><button class="it ${m.nombre === c.archivo ? 'on' : ''}" data-f="${esc(m.nombre)}" title="${esc(m.nombre)}">${m.video
+        ? `<video src="/recompensas/img/${encodeURIComponent(m.nombre)}" muted autoplay loop playsinline></video>` : `<img src="/recompensas/img/${encodeURIComponent(m.nombre)}" alt="">`}</button><button class="al-x" data-del="${esc(m.nombre)}" title="Borrar esta imagen" aria-label="Borrar ${esc(m.nombre)}">🗑</button></span>`).join('')}
         <label class="it al-subir" title="Subir imagen, GIF o vídeo">⬆<small>Subir</small><input type="file" id="alSubir" accept=".png,.jpg,.jpeg,.gif,.webp,.webm,.mp4,image/*,video/webm,video/mp4" hidden></label></div>
       ${AL_MEDIOS.length ? '' : '<p class="nota" style="margin:0 0 8px">Sube un GIF, una imagen o un vídeo corto (webm o mp4).</p>'}
     </div>
@@ -187,6 +187,7 @@ function pintarEditorAl() {
   $('alAcc').oninput = e => set('acento', e.target.value);
   $('alMedia').onchange = e => { c.media = e.target.value; if (c.media === 'propia' && !c.archivo && AL_MEDIOS[0]) c.archivo = AL_MEDIOS[0].nombre; cambioAl(true); };
   $('alEd').querySelectorAll('.al-gal .it[data-f]').forEach(b => b.onclick = () => set('archivo', b.dataset.f, true));
+  $('alEd').querySelectorAll('.al-gal .al-x').forEach(b => b.onclick = () => borrarImgAl(b.dataset.del));
   $('alMsg').oninput = e => set('mensaje', e.target.value);
   $('alSnd').onchange = e => { set('sonido', e.target.value); alSonar(); };
   $('alSubir').onchange = e => subirAl(e.target.files[0], 'imagen');
@@ -198,6 +199,13 @@ function pintarEditorAl() {
   $('alReset').onclick = () => { tiposAl()[k] = AD.tipoPorDefecto(k); cambioAl(true); toast('↺ ' + AD.TIPOS[k] + ' como venía'); };
 }
 
+// borrar una imagen subida (de la galería de todos): los avisos que la usaban vuelven a su icono
+async function borrarImgAl(n) {
+  if (!confirm(`¿Borrar la imagen «${n}»? Se quita de tus imágenes y de los avisos que la usan.`)) return;
+  try { await fetch('/api/recompensas/imagen/' + encodeURIComponent(n), { method: 'DELETE' }); } catch { return toast('⚠ No se pudo borrar'); }
+  for (const g of [AL.tipos, ...Object.values(AL.plat || {}).map(p => p.tipos)]) for (const t of Object.values(g || {})) if (t.archivo === n) { t.archivo = ''; t.media = 'auto'; }
+  AL_MEDIOS = AL_MEDIOS.filter(m => m.nombre !== n); cambioAl(true); toast('🗑 Borrada');
+}
 // subir una imagen / GIF / vídeo (a la misma carpeta que Recompensas) o un sonido (el mismo sitio que Overlays)
 async function subirAl(f, que) {
   if (!f) return;
@@ -252,6 +260,9 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .al-seg { flex-wrap: wrap; } .al-seg button { white-space: nowrap; }
 .al-gal { padding: 6px 0 10px; }
 .al-gal .it { cursor: pointer; padding: 0; overflow: hidden; }
+.al-it { position: relative; display: inline-flex; }
+.al-x { position: absolute; top: 4px; right: 4px; border: 0; background: rgba(0,0,0,.7); color: #fff; border-radius: 7px; cursor: pointer; font-size: 15px; line-height: 1; padding: 4px 5px; font-family: "Segoe UI Emoji", sans-serif; }
+.al-x:hover, .al-x:focus-visible { opacity: 1; background: #c0392b; }
 .al-gal .it.on { outline: 2px solid var(--acc, #8b5cf6); outline-offset: 1px; }
 .al-gal .it img, .al-gal .it video { max-width: 76px; max-height: 76px; object-fit: contain; }
 .al-subir { cursor: pointer; flex-direction: column; color: var(--mut); font-size: 22px; display: grid !important; place-items: center; }

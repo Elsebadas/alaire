@@ -108,9 +108,11 @@ module.exports = function lector({ app, wss, broadcast, DATA_DIR, esPremium, ins
     if (!cfg.plataformas[ev.platform]) return null;
     let texto = '', voz = null, donacion = false, regalo = false;
     if (ev.kind === 'chat' && ev.text) {
-      const cmd = (cfg.comando || '!tts').toLowerCase();
-      const t = ev.text.trim();
-      const conComando = t.toLowerCase() === cmd || t.toLowerCase().startsWith(cmd + ' ');
+      // varios comandos separados por espacios («!tts . *»): una palabra va seguida de espacio; un símbolo puede ir pegado («.hola»)
+      const t = ev.text.trim(), tl = t.toLowerCase();
+      const cmd = (cfg.comando || '!tts').toLowerCase().split(/\s+/).filter(Boolean).sort((a, b) => b.length - a.length)
+        .find(c => tl.startsWith(c) && (tl.length === c.length || tl[c.length] === ' ' || !/\w$/.test(c)));
+      const conComando = !!cmd;
       if (cfg.modo === 'donaciones') return null;
       if (!puedeLeer(ev)) return null;
       if (cfg.modo === 'comando' && !conComando) return null;
@@ -277,7 +279,7 @@ module.exports = function lector({ app, wss, broadcast, DATA_DIR, esPremium, ins
     for (const k of ['activo', 'donaciones', 'leerRegalos', 'leerNombre', 'saltarEnlaces', 'malasPalabras']) if (k in b) n[k] = !!b[k];
     if (['comando', 'todo', 'donaciones'].includes(b.modo)) n.modo = b.modo;
     if (['overlay', 'app'].includes(b.donde)) n.donde = b.donde;
-    if (typeof b.comando === 'string' && /^!?[\w-]{1,15}$/.test(b.comando.trim())) n.comando = b.comando.trim().startsWith('!') ? b.comando.trim() : '!' + b.comando.trim();
+    if (typeof b.comando === 'string') { const l = b.comando.trim().split(/\s+/).filter(Boolean); if (l.length && l.length <= 10 && l.every(c => /^[^\s<>"'`]{1,15}$/.test(c))) n.comando = l.join(' '); }
     if (b.plataformas) n.plataformas = { tiktok: !!b.plataformas.tiktok, kick: !!b.plataformas.kick, twitch: !!b.plataformas.twitch, youtube: !!b.plataformas.youtube };
     for (const [k, a, z] of [['maxLetras', 20, 400], ['espera', 0, 300], ['maxCola', 1, 30], ['volumen', 0, 1]])
       if (k in b && !isNaN(Number(b[k]))) n[k] = Math.max(a, Math.min(z, Number(b[k])));

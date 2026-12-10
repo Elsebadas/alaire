@@ -776,6 +776,7 @@
           <div class="pe"><span>Letra de los títulos</span><select id="pantFuentet"><option value="">Igual que la letra</option></select></div>
           <div class="pe pe-checks"><span>Qué sale</span><label><input type="checkbox" id="peChat" checked> Chat</label><label><input type="checkbox" id="peMeta" checked> Meta</label><label><input type="checkbox" id="peRedes" checked> Tus canales</label><label><input type="checkbox" id="peReloj" checked> Cuenta atrás</label></div>
         </div>
+        <p class="pant-nota"><button class="btn" type="button" id="peTema" title="Quita el fondo, los colores y la letra que elegiste: la pantalla vuelve a verse como tu tema o paquete">↺ Volver al tema</button></p>
         <p class="pant-nota">Para un fondo animado tuyo, sube un GIF o un vídeo (.webm o .mp4) en <b>Tus imágenes</b> y elígelo aquí. Se guarda solo y cambia al momento en OBS y TikTok LIVE Studio.</p>
       </details>
       <p class="pant-nota">Ya van dentro de tu enlace: no tienes que añadir nada en OBS. Se ponen y se quitan con un clic en <a onclick="try { parent.ir('directo') } catch { location.href = '/launcher/#directo' }">🎬 Directo</a> o desde el Deck del móvil, y allí cambias sus textos. Llevan el mismo estilo que tus overlays.</p>
@@ -1072,6 +1073,7 @@ function cambioPest() {
   clearTimeout(PEST_T); PEST_T = setTimeout(() => fetch('/api/pantalla/estilo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(PEST) }).catch(() => {}), 400);
 }
 $('pantEd').addEventListener('input', cambioPest);
+$('peTema').onclick = async () => { clearTimeout(PEST_T); try { await fetch('/api/pantalla/estilo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fondo: 'animado', archivo: '', colores: 'tema', fuente: '', fuentet: '' }) }); } catch {} cargarPest(); };
 $('peFondo').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; document.querySelectorAll('#peFondo button').forEach(x => x.classList.toggle('on', x === b)); cambioPest(); });
 $('pantFrame').addEventListener('load', () => setTimeout(verPest, 100));
 cargarPest();
