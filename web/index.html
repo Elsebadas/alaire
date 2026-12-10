@@ -124,7 +124,18 @@
   .rend div { background: var(--tarj); border-radius: 20px; padding: 24px; box-shadow: inset 0 0 0 1px var(--linea), 0 6px 0 #07050b; }
   .rend b { display: block; font: 900 clamp(34px, 3.6vw, 48px)/1 Rubik, sans-serif; letter-spacing: -.02em; }
   .rend span { color: var(--gris); font-weight: 600; }
-  @media (max-width: 760px) { .rend { grid-template-columns: 1fr; } }
+  .vs { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 18px; }
+  .vs > div { background: var(--tarj); border-radius: 20px; padding: 24px; box-shadow: inset 0 0 0 1px var(--linea), 0 6px 0 #07050b; }
+  .vs .yo { background: #2a1a40; }
+  .vs small { font-weight: 800; font-size: 15px; color: var(--gris); text-transform: uppercase; letter-spacing: .06em; }
+  .vs .yo small { color: #fff; }
+  .vs .barra { height: 14px; border-radius: 99px; background: rgba(255, 255, 255, .07); margin: 14px 0 12px; overflow: hidden; }
+  .vs .barra i { display: block; height: 100%; border-radius: inherit; background: #4a4058; }
+  .vs .yo .barra i { background: linear-gradient(90deg, #a855f7, #ff5fa2); }
+  .vs b { display: block; font: 900 30px/1 Rubik, sans-serif; margin-bottom: 10px; }
+  .vs p { color: var(--gris); margin: 0; } .vs strong { color: #fff; }
+  .rend-nota { color: var(--gris); font-size: 14px; margin-top: 16px; }
+  @media (max-width: 760px) { .rend, .vs { grid-template-columns: 1fr; } }
   .ademas { background: var(--fondo2); border-block: 1px solid var(--linea); }
   .pegs { display: flex; flex-wrap: wrap; gap: 14px; }
   .pegs div { display: flex; align-items: center; gap: 12px; padding: 14px 20px 14px 14px; border-radius: 16px; background: var(--tarj); box-shadow: inset 0 0 0 1px var(--linea), 0 5px 0 #07050b; font-weight: 700; font-size: 16px; }
@@ -200,7 +211,7 @@
 
 <nav id="nav"><div class="w">
   <a class="logo" href="#"><img src="img/logo.png" alt="">AlAire</a>
-  <div class="links"><a href="#funciones">Qué hace</a><a href="#empezar">Cómo empezar</a><a href="#preguntas">Preguntas</a><a href="https://github.com/Elsebadas/alaire" target="_blank" rel="noopener">GitHub</a></div>
+  <div class="links"><a href="#funciones">Qué hace</a><a href="#rendimiento">Rendimiento</a><a href="#empezar">Cómo empezar</a><a href="#preguntas">Preguntas</a><a href="https://github.com/Elsebadas/alaire" target="_blank" rel="noopener">GitHub</a></div>
   <a class="btn bla" href="#descargar">Descargar gratis</a>
 </div></nav>
 
@@ -286,6 +297,11 @@
       <div><b>1–5 %</b><span>de procesador, según lo que tengas encendido.</span></div>
       <div><b>~0 %</b><span>de gráfica: la deja libre para tu juego.</span></div>
     </div>
+    <div class="vs sube">
+      <div class="yo"><small>AlAire</small><div class="barra"><i style="width:53%"></i></div><b>200–800 MB</b><p>Alertas, overlays, multichat, bot, lector de chat, música, sorteos y Deck <strong>en una sola app. Gratis.</strong></p></div>
+      <div><small>Otras apps similares*</small><div class="barra"><i style="width:100%"></i></div><b>700 MB – 1,5 GB</b><p>Y muchas veces hay que sumar otra app para el bot, el multichat o el lector, o pagar para tenerlo todo.</p></div>
+    </div>
+    <p class="rend-nota">* Según pruebas publicadas de otras apps todo en uno para streamers. AlAire, medida por nosotros.</p>
   </div>
 </section>
 
