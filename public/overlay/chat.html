@@ -68,7 +68,7 @@
 // ?plataforma=tiktok, kick, twitch o youtube (o varias: kick,twitch) · ?escala=1.2 · ?icono=foto|logo|ambos|ninguno (qué sale antes del nombre)
 const MAX = numParam('max', 8), SECS = numParam('segundos', 40), GIFTS = param('regalos', '1') !== '0';
 const ONLY = param('plataforma', '').split(',').filter(Boolean);
-if (param('fondo', '0') === '1') document.documentElement.classList.add('fondo');
+if (param('fondo', '0') === '1' && !(Q.has('fondotar') && numParam('fondotar', 1) === 0)) document.documentElement.classList.add('fondo');
 if (param('colores', '0') === '1') document.documentElement.classList.add('colores');
 if (param('alinear', '') === 'derecha') document.documentElement.classList.add('derecha');
 document.documentElement.classList.add('a-' + param('animacion', 'suave'));

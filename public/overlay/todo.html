@@ -81,7 +81,7 @@ function aplicar(escena) {
     : { id: 'promo', on: true, src: '/overlay/anuncio.html?tipo=alaire', x: 16, y: 806, w: 520, h: 100 };
   const pr = todos.find(o => o.id === 'promo');
   if (!pr) todos.push(PROMO);
-  else { pr.on = true; const [ru, qs] = pr.src.split('?'), q = new URLSearchParams(qs || ''); q.delete('opacidad'); q.set('tipo', 'alaire'); pr.src = '/overlay/anuncio.html?' + q; }
+  else { pr.on = true; const [ru, qs] = pr.src.split('?'), q = new URLSearchParams(qs || ''); q.delete('opacidad'); q.delete('opa'); q.set('tipo', 'alaire'); pr.src = '/overlay/anuncio.html?' + q; }
   // los de serie, al tamaño de tu lienzo
   for (let i = 0; i < todos.length; i++) if (!propios.has(todos[i])) todos[i] = aLienzo(todos[i]);
   // pantallas de «Empezando pronto», «Vuelvo enseguida» y «Fin»: tapan todo menos los efectos, con el diseño que elegiste

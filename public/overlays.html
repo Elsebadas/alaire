@@ -319,6 +319,14 @@
   .tema-aj { margin-top: 12px; padding: 12px 14px; border: 1px solid #262932; border-radius: 14px; background: #14161c; display: grid; gap: 10px; }
   .tema-aj .tit { font-size: 13.5px; } .tema-aj .tit small { color: var(--mut); font-weight: 500; margin-left: 6px; }
   .tema-aj .fila { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .pal-zona { display: grid; gap: 6px; } .pal-zona small, .pal-et { color: var(--mut); font-size: 12px; }
+  .pal { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .pal button { position: relative; width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--line-2); padding: 0; cursor: pointer; overflow: hidden; display: grid; grid-template: 1fr 1fr / 1fr 1fr; }
+  .pal button i { display: block; } .pal button:hover { border-color: var(--c1l); }
+  .pal button .x { position: absolute; top: 1px; right: 1px; width: 14px; height: 14px; border-radius: 50%; background: rgba(0,0,0,.7); color: #fff; font: 9px/14px system-ui; text-align: center; opacity: 0; }
+  .pal button:hover .x { opacity: 1; }
+  .pal .nueva { width: auto; padding: 0 10px; display: block; background: var(--card-2); color: var(--txt); font: 500 12px inherit; }
+  #temaOp { width: 140px; }
   .colc { display: flex; align-items: center; gap: 6px; padding: 5px 10px 5px 8px; border: 1px solid #2c303a; border-radius: 99px; cursor: pointer; font-size: 12.5px; }
   .colc input[type=color] { width: 26px; height: 22px; padding: 0; border: 0; background: none; cursor: pointer; }
   .colc input[type=color]:disabled { opacity: .35; }
@@ -482,6 +490,7 @@
         <div class="f" id="selSoloAl" hidden><span class="mut" id="selSoloAlTx"></span></div>
         <div class="f"><span>Tamaño de este</span><div class="ctl"><input type="range" id="selTam" class="nolink" min="0.5" max="2" step="0.05" value="1"><output></output></div></div>
         <div class="f"><span>Opacidad</span><div class="ctl"><input type="range" id="selOp" class="nolink" min="0.1" max="1" step="0.05" value="1"><output></output></div></div>
+        <div class="f"><span>Fondo de la tarjeta</span><div class="ctl"><input type="range" id="selFondo" class="nolink" min="0" max="1" step="0.05" value="0.9"><output></output></div></div>
         <div class="f"><span>Sombra</span><div class="ctl"><input type="range" id="selSombra" class="nolink" min="0" max="30" step="1" value="0"><output></output></div></div>
         <div class="f"><span class="mut" id="selPos"></span><button class="btn" onclick="resetSel()">Volver a su sitio</button></div>
         <div class="f colocar" id="selColocar"><span>Colocar</span><div class="alin">
@@ -750,6 +759,10 @@
           <label class="colc" data-c="cfondo" title="El fondo de las tarjetas"><input type="checkbox"><input type="color"><span>Fondo</span><input type="hidden" data-k="cfondo"></label>
           <label class="colc" data-c="ctexto" title="El color de las letras"><input type="checkbox"><input type="color"><span>Texto</span><input type="hidden" data-k="ctexto"></label>
         </div>
+        <div class="pal-zona"><small>Paletas rápidas</small><div class="pal" id="palBase"></div>
+          <small>Tus paletas</small><div class="pal" id="palMias"></div></div>
+        <div class="fila"><span class="pal-et">Fondo de las tarjetas</span><div class="ctl"><input type="range" id="temaOp" class="nolink" min="0" max="1" step="0.05" value="0.9"><output></output></div>
+          <small class="mut">El color se elige arriba en «Fondo». En cada overlay puedes cambiarlo aparte.</small></div>
         <div class="fila">
           <label class="fsel">Letra <select data-k="fuente"></select></label>
           <label class="fsel">Títulos <select data-k="fuentet"></select></label>
@@ -986,7 +999,8 @@ function urlFor(o, forPreview, plat = PLATV) {
   const esc = Math.round((Number(new URLSearchParams(o.q || '').get('escala')) || 1) * tam() * (o.ind || 1) * (o.lk || 1) * 1000) / 1000;
   if (esc === 1) p.delete('escala'); else p.set('escala', esc);
   const fx = (EFX[layKey(o.fmt || fmtV)] || {})[o.f] || {};
-  if (fx.op && fx.op < 1 && o.f !== FIJO) p.set('opacidad', fx.op); if (fx.sombra) p.set('sombra', fx.sombra);
+  if (fx.op && fx.op < 1 && o.f !== FIJO) p.set('opa', fx.op); if (fx.sombra) p.set('sombra', fx.sombra);
+  if (fx.fondo !== undefined && o.f !== FIJO) p.set('fondotar', fx.fondo);
   if (!captura) {
     // plataforma: la de la pestaña (o, en el enlace viejo sin plataforma, lo de «Plataformas»). Lo marcado «en los 4 directos» no se filtra
     // «Todo en uno»: sin filtro, todo junto
@@ -1143,9 +1157,11 @@ function pintarSel() {
   $('selTam').min = libre ? 0.2 : o.f === FIJO ? 0.9 : 0.5; $('selTam').max = libre ? 5 : 2;
   $('selOn').checked = visible(fmtV, o.f); $('selOn').closest('.f').hidden = o.f === FIJO;
   $('selOp').closest('.f').hidden = o.f === FIJO;
+  $('selFondo').closest('.f').hidden = o.f === FIJO || o.f === 'alertas' || o.file === 'imagen'; // las alertas tienen su propio fondo en Alertas
   $('selTam').value = o.ind; $('selTam').nextElementSibling.textContent = Math.round(o.ind * 100) + '%';
   const fx = (EFX[layKey(fmtV)] || {})[o.f] || {};
   $('selOp').value = fx.op || 1; $('selOp').nextElementSibling.textContent = Math.round((fx.op || 1) * 100) + '%';
+  $('selFondo').value = fx.fondo ?? .9; $('selFondo').nextElementSibling.textContent = fx.fondo === undefined ? 'De serie' : fx.fondo ? Math.round(fx.fondo * 100) + '%' : 'Sin fondo';
   $('selSombra').value = fx.sombra || 0; $('selSombra').nextElementSibling.textContent = fx.sombra ? fx.sombra : 'No';
   $('selPos').textContent = (POS[layKey(fmtV)] || {})[o.f] || o.ind !== 1 ? 'Movido o cambiado por ti' : 'En su sitio de serie';
   $('selAlerta').hidden = o.f !== 'alertas';
@@ -1185,6 +1201,7 @@ function cambiarFx(q, v) {
   later();
 }
 $('selOp').addEventListener('input', e => { const v = Number(e.target.value); e.target.nextElementSibling.textContent = Math.round(v * 100) + '%'; cambiarFx('op', v); });
+$('selFondo').addEventListener('input', e => { const v = Number(e.target.value); e.target.nextElementSibling.textContent = v ? Math.round(v * 100) + '%' : 'Sin fondo'; cambiarFx('fondo', v); });
 $('selSombra').addEventListener('input', e => { const v = Number(e.target.value); e.target.nextElementSibling.textContent = v || 'No'; cambiarFx('sombra', v); });
 $('selOn').addEventListener('change', e => { (SHOW[fmtV] ||= {})[SEL] = e.target.checked; render(); guardar(); });
 $('selJunto').addEventListener('change', e => { JUNTO[SEL] = e.target.checked; render(); guardar(); });
@@ -1200,7 +1217,7 @@ function snapshotUI() {
   document.querySelectorAll('[data-k]').forEach(el => {
     controls[uiKey(el)] = el.classList.contains('seg') ? el.querySelector('.on')?.dataset.v : el.type === 'checkbox' ? el.checked : el.value;
   });
-  return { controls, useAcc: $('useAcc').checked, acc: $('acc').value, show: SHOW, solo: SOLO, soloTw: 2, junto: JUNTO, pos: POS, tams: TAMS, imagenes: IMAGENES, orden: ORDEN, lienzo: LIENZO, efx: EFX, porTema: { ...PORTEMA, [temaElegido()]: leerTemaAj() } };
+  return { controls, useAcc: $('useAcc').checked, acc: $('acc').value, show: SHOW, solo: SOLO, soloTw: 2, junto: JUNTO, pos: POS, tams: TAMS, imagenes: IMAGENES, orden: ORDEN, lienzo: LIENZO, efx: EFX, paletas: MIS_PAL, porTema: { ...PORTEMA, [temaElegido()]: leerTemaAj() } };
 }
 function restoreUI(ui) {
   const c = ui.controls || {};
@@ -1213,7 +1230,7 @@ function restoreUI(ui) {
     if (el.type === 'range') el.nextElementSibling.textContent = el.value;
   });
   // colores y letra: los del tema elegido (las letras tuyas pueden no estar aún en la lista)
-  PORTEMA = ui.porTema || {}; temaAj = temaElegido();
+  PORTEMA = ui.porTema || {}; temaAj = temaElegido(); MIS_PAL = Array.isArray(ui.paletas) ? ui.paletas : []; pintarPaletas();
   ponerTemaAj(PORTEMA[temaAj] || Object.fromEntries(AJ.map(k => [k, c[':' + k]])));
   pintarEspCol();
   if (ui.useAcc !== undefined) $('useAcc').checked = ui.useAcc;
@@ -1831,6 +1848,7 @@ function pintarColores() {
     cb.checked = !!h.value; col.value = h.value ? '#' + h.value : base[c.dataset.c]; col.disabled = !h.value;
   });
   const b = segDiseno()?.querySelector('.on'); $('temaNom').textContent = b ? b.textContent : 'este tema';
+  if ($('temaOp')) pintarOp();
 }
 document.querySelectorAll('#temaAj .colc').forEach(c => {
   const h = c.querySelector('[data-k]'), cb = c.querySelector('[type=checkbox]'), col = c.querySelector('[type=color]');
@@ -1842,6 +1860,37 @@ document.querySelectorAll('#temaAj select').forEach(s => s.addEventListener('inp
 function pintarEspCol() { const h = document.querySelector('[data-k=color][data-o=espectadores]'); $('espColOn').checked = !!h.value; if (h.value) $('espCol').value = '#' + h.value; }
 $('espColOn').addEventListener('change', () => { document.querySelector('[data-k=color][data-o=espectadores]').value = $('espColOn').checked ? $('espCol').value.slice(1) : ''; later(); });
 $('espCol').addEventListener('input', () => { $('espColOn').checked = true; document.querySelector('[data-k=color][data-o=espectadores]').value = $('espCol').value.slice(1); later(); });
+// paletas rápidas: [principal, segundo, fondo, texto] · las tuyas se guardan con lo demás
+const PALETAS = [['Oro', 'd4a74a', 'f3e2b5', '151210', 'f3e2b5'], ['Chicle', 'ff4fa3', '8b6cff', '1a0f1f', 'ffe3f1'], ['TikTok', '25f4ee', 'fe2c55', '0b1418', 'e6fffe'],
+  ['Lima', '53fc18', 'b6ff8f', '0b0d0a', 'eaffdf'], ['Uva', '9146ff', 'ff8af0', '120c1f', 'efe6ff'], ['Atardecer', 'ff6b35', 'ffd166', '1c0f08', 'ffe8dc'],
+  ['Océano', '4cc9f0', '4361ee', '0b1220', 'e8f4ff'], ['Grafito', 'ffffff', '9aa0b4', '0d0e11', 'f3f4f6'], ['AlAire', '8b5cf6', 'ff4d4f', '0b0d14', 'eef0f5'],
+  ['Menta', '2dd4bf', 'a7f3d0', '0a1614', 'e6fffa'], ['Sangre', 'ef4444', 'f97316', '160a0a', 'fff1f1'], ['Sakura', 'f9a8d4', 'c4b5fd', '1c1218', 'fff0f7'],
+  ['Retro', 'facc15', 'f472b6', '1a1033', 'fff7d6'], ['Bosque', '84cc16', 'd9a35b', '10140c', 'f2f5e9'], ['Hielo', 'e0f2fe', '38bdf8', '0f1a24', 'ffffff']];
+let MIS_PAL = [];
+const muestra = p => `<i style="background:#${p[1]}"></i><i style="background:#${p[2]}"></i><i style="background:#${p[3]}"></i><i style="background:#${p[4]}"></i>`;
+function pintarPaletas() {
+  $('palBase').innerHTML = PALETAS.map((p, i) => `<button data-p="${i}" title="${p[0]}">${muestra(p)}</button>`).join('');
+  $('palMias').innerHTML = MIS_PAL.map((p, i) => `<button data-m="${i}" title="${p[0]}">${muestra(p)}<span class="x" data-borrar="${i}" title="Borrar">✕</span></button>`).join('')
+    + '<button class="nueva" id="palGuardar" title="Guarda los 4 colores de arriba como una paleta tuya">+ Guardar la mía</button>';
+}
+function ponerPaleta(p) {
+  ['c1', 'c2', 'cfondo', 'ctexto'].forEach((k, i) => ajEl(k).value = p[i + 1]);
+  pintarColores(); later(); pintarTemas();
+}
+$('palBase').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) ponerPaleta(PALETAS[b.dataset.p]); });
+$('palMias').addEventListener('click', e => {
+  const x = e.target.closest('[data-borrar]'); if (x) { MIS_PAL.splice(x.dataset.borrar, 1); pintarPaletas(); later(); return; }
+  const b = e.target.closest('[data-m]'); if (b) return ponerPaleta(MIS_PAL[b.dataset.m]);
+  if (e.target.closest('#palGuardar')) { // los colores que no has tocado se guardan como se ven ahora
+    const v = [...document.querySelectorAll('#temaAj .colc [type=color]')].map(c => c.value.slice(1));
+    MIS_PAL.push(['Mía ' + (MIS_PAL.length + 1), ...v]); pintarPaletas(); later();
+  }
+});
+// «Fondo de las tarjetas» aquí mueve el mismo ajuste que en Estilo general
+function opGen() { return document.querySelector('[data-k="opacidad"]'); }
+function pintarOp() { const v = Number(opGen().value); $('temaOp').value = v; $('temaOp').nextElementSibling.textContent = v ? Math.round(v * 100) + '%' : 'Sin fondo'; }
+$('temaOp').addEventListener('input', e => { opGen().value = e.target.value; opGen().dispatchEvent(new Event('input', { bubbles: true })); pintarOp(); });
+pintarPaletas();
 function resetTemaAj() { ponerTemaAj({}); later(); pintarTemas(); }
 // al cambiar de tema: se guarda lo del anterior y se pone lo del nuevo
 new MutationObserver(() => {

@@ -75,6 +75,12 @@ const Marca = (() => {
   Marca.colores({ c1: param('c1', ''), c2: param('c2', ''), cfondo: param('cfondo', ''), ctexto: param('ctexto', '') });
   // meta y tops sin tarjeta detrás (como el chat); las alertas siempre llevan su tarjeta
   if (param('tarjetas', '0') !== '1' && !/alertas|chat|musica|redes|lector|encuesta|sorteo|pantalla|cola|camara/.test(location.pathname)) H.classList.add('transparente');
+  // ?fondotar=0..1: fondo de la tarjeta de este overlay (0 = sin fondo), elegido en Overlays para cada uno
+  if (Q.has('fondotar')) {
+    const v = Math.max(0, Math.min(1, numParam('fondotar', .9)));
+    H.classList.toggle('transparente', v === 0); H.classList.toggle('fondo', v > 0);
+    if (v > 0) st.setProperty('--op', v);
+  }
 })();
 
 const MARK_SVG = {

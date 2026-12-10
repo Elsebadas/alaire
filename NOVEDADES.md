@@ -15,6 +15,9 @@
 - **Cambiar el tamaño del lienzo ya no desordena los overlays**: cada uno se pasa al lienzo nuevo pegado a su lado y sin salirse de la pantalla, y si vuelves al lienzo de antes todo queda exactamente donde estaba. Además, la cámara, la encuesta y el patrocinador tienen un sitio de serie que ya no se pisa con otros.
 - **Los overlays ya no se cortan al hacerlos pequeños**: si lo de dentro no cabe, el overlay entero se encoge para caber en su recuadro.
 - **Web nueva**: diseño más limpio y propio, con el piloto «AL AIRE», las funciones principales con su captura y las descargas de siempre.
+- **Paletas de colores**: en Overlays → Cambiar estilo hay 15 paletas rápidas y puedes guardar las tuyas. Al lado, el fondo de las tarjetas de todos los overlays (de quitarlo a 100 %).
+- **Arreglo**: «Fondo de tarjetas» ya no vuelve transparentes también las letras.
+- **Fondo de la tarjeta en cada overlay**: en Overlays, al tocar uno, puedes quitarle el fondo o elegir cuánto se ve (de 0 a 100 %). Sale igual en OBS.
 - **La app con el estilo de la web nueva**: colores de tinta, letra Inter, botones planos y el piloto «AL AIRE» junto a la versión. También en el Multichat y el editor de Overlays, en modo oscuro y claro, con todas las paletas.
 - **Alertas por plataforma**: TikTok, Kick, Twitch y YouTube pueden tener cada una su propio diseño, sonido y textos (o usar el mismo para todas). «Probar alerta» en Overlays prueba la de la plataforma que estás mirando.
 

@@ -5,11 +5,11 @@ const numParam = (name, def) => { const v = Number(param(name, def)); return isN
 // ?escala=1.3 agranda todo el overlay
 // «Hecho con AlAire» (anuncio.html sin tipo=marca): siempre visible, ni transparente ni diminuto
 const ES_ALAIRE = /\/anuncio\.html$/.test(location.pathname) && param('tipo', 'alaire') !== 'marca';
-if (ES_ALAIRE) { Q.set('escala', String(Math.max(0.9, numParam('escala', 1)))); Q.delete('opacidad'); }
+if (ES_ALAIRE) { Q.set('escala', String(Math.max(0.9, numParam('escala', 1)))); Q.delete('opacidad'); Q.delete('opa'); }
 document.documentElement.style.fontSize = (16 * numParam('escala', 1)) + 'px';
-// ?opacidad=0.8 (más transparente) · ?sombra=12 (sombra detrás de lo que se ve): se eligen en 🎨 Overlays para cada uno
+// ?opa=0.8 (todo el overlay más transparente; ?opacidad= es solo el fondo de las tarjetas) · ?sombra=12 (sombra detrás de lo que se ve): se eligen en 🎨 Overlays para cada uno
 (() => {
-  const op = ES_ALAIRE ? 1 : Math.max(0.05, Math.min(1, numParam('opacidad', 1))), so = Math.max(0, Math.min(40, numParam('sombra', 0)));
+  const op = ES_ALAIRE ? 1 : Math.max(0.05, Math.min(1, numParam('opa', 1))), so = Math.max(0, Math.min(40, numParam('sombra', 0)));
   if (op >= 1 && !so) return;
   const st = document.createElement('style');
   st.textContent = (op < 1 ? `html { opacity: ${op}; }` : '')
