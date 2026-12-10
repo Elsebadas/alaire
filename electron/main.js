@@ -110,15 +110,16 @@ function crearVentana() {
   win.once('ready-to-show', () => win.show());
   // enlaces externos (Kick, TikTok, tu web…) en el navegador normal
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/.test(url) && !url.startsWith(BASE)) shell.openExternal(url); return { action: 'deny' }; });
-  // cerrar = esconder en la bandeja (los overlays siguen en OBS)
-  win.on('close', e => { if (!saliendo) { e.preventDefault(); win.hide(); avisoBandeja(); } });
+  // cerrar = se va a la bandeja y la ventana se cierra de verdad: libera unos 300-400 MB; los overlays, chats, bots y el Deck los mueve el servidor
+  win.on('close', () => { if (!saliendo) avisoBandeja(); });
+  win.on('closed', () => { win = null; });
 }
 let avisado = false;
 function avisoBandeja() {
   if (avisado || !tray) return; avisado = true;
   tray.displayBalloon?.({ title: 'AlAire sigue abierto', content: 'Los overlays siguen funcionando. Para cerrarlo del todo: clic derecho en el icono → Salir.' });
 }
-function mostrar() { if (!win) return; if (win.isMinimized()) win.restore(); win.show(); win.focus(); }
+function mostrar() { if (!win) return crearVentana(); if (win.isMinimized()) win.restore(); win.show(); win.focus(); }
 
 function crearBandeja() {
   // Windows usa el .ico; Mac y Linux, el .png (en la barra de menús de Mac va pequeño)

@@ -15,8 +15,11 @@
 - **Cambiar el tamaño del lienzo ya no desordena los overlays**: cada uno se pasa al lienzo nuevo pegado a su lado y sin salirse de la pantalla, y si vuelves al lienzo de antes todo queda exactamente donde estaba. Además, la cámara, la encuesta y el patrocinador tienen un sitio de serie que ya no se pisa con otros.
 - **Los overlays ya no se cortan al hacerlos pequeños**: si lo de dentro no cabe, el overlay entero se encoge para caber en su recuadro.
 - **Web nueva**: el morado y rosa de siempre, cada función con su captura grande, una cinta con el chat en directo y las descargas de siempre.
+- **Borde y sombra de la letra**: en Overlays → Cambiar estilo, junto a la letra, eliges un borde (fino, medio o grueso) con su color y una sombra suave o fuerte para todos los overlays.
 - **Paletas de colores**: en Overlays → Cambiar estilo hay 15 paletas rápidas y puedes guardar las tuyas. Al lado, el fondo de las tarjetas de todos los overlays (de quitarlo a 100 %).
 - **Arreglo**: «Fondo de tarjetas» ya no vuelve transparentes también las letras.
+- **Arreglo**: las pantallas del directo («Empezamos pronto», «Vuelvo enseguida» y «Fin») ya cogen en OBS los colores, el fondo y la letra de tu tema y tus paletas, igual que en la vista previa.
+- **Gasta menos al cerrarla**: al cerrar la ventana, AlAire se queda en la bandeja y libera la memoria de la ventana (hasta unos 350 MB si venías de Overlays o el Multichat). Los overlays, chats, bots y el Deck siguen funcionando.
 - **Fondo de la tarjeta en cada overlay**: en Overlays, al tocar uno, puedes quitarle el fondo o elegir cuánto se ve (de 0 a 100 %). Sale igual en OBS.
 - **Alertas por plataforma**: TikTok, Kick, Twitch y YouTube pueden tener cada una su propio diseño, sonido y textos (o usar el mismo para todas). «Probar alerta» en Overlays prueba la de la plataforma que estás mirando.
 

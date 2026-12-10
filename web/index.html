@@ -120,6 +120,11 @@
   .tel img { border-radius: 26px; }
 
   /* y además: pegatinas */
+  .rend { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 40px; }
+  .rend div { background: var(--tarj); border-radius: 20px; padding: 24px; box-shadow: inset 0 0 0 1px var(--linea), 0 6px 0 #07050b; }
+  .rend b { display: block; font: 900 clamp(34px, 3.6vw, 48px)/1 Rubik, sans-serif; letter-spacing: -.02em; }
+  .rend span { color: var(--gris); font-weight: 600; }
+  @media (max-width: 760px) { .rend { grid-template-columns: 1fr; } }
   .ademas { background: var(--fondo2); border-block: 1px solid var(--linea); }
   .pegs { display: flex; flex-wrap: wrap; gap: 14px; }
   .pegs div { display: flex; align-items: center; gap: 12px; padding: 14px 20px 14px 14px; border-radius: 16px; background: var(--tarj); box-shadow: inset 0 0 0 1px var(--linea), 0 5px 0 #07050b; font-weight: 700; font-size: 16px; }
@@ -269,6 +274,17 @@
       <div><span class="ic" style="background:#3a1428;color:var(--ros)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h3l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg></span><span>Lector de chat<small>Con otra voz para donaciones</small></span></div>
       <div><span class="ic" style="background:#3b2a12;color:var(--amar)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 8l9 5 9-5z"/><path d="m3 13 9 5 9-5"/></svg></span><span>Módulos<small>Estilos y sonidos con un clic</small></span></div>
       <div><span class="ic" style="background:#14301a;color:var(--kick)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 0 1-14 5.3M4 12a8 8 0 0 1 14-5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></span><span>Se actualiza sola<small>Con un clic</small></span></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="rendimiento">
+  <div class="w">
+    <div class="cab sube"><h2>Ligera, aunque lo trae <span class="marca-r">casi todo.</span></h2><p>Medido con el Administrador de tareas en un directo con alertas, multichat y el Deck en el móvil.</p></div>
+    <div class="rend sube">
+      <div><b>200–800 MB</b><span>de RAM. Con 8 GB en el PC funciona sin problema.</span></div>
+      <div><b>1–5 %</b><span>de procesador, según lo que tengas encendido.</span></div>
+      <div><b>~0 %</b><span>de gráfica: la deja libre para tu juego.</span></div>
     </div>
   </div>
 </section>

@@ -739,6 +739,11 @@
           <button class="btn" onclick="resetTemaAj()" title="Quita tus colores y tu letra de este tema">↺ Como venía</button>
           <span id="fuenteMsg" class="fmsg"></span>
         </div>
+        <div class="fila">
+          <label class="fsel">Borde de la letra <select data-k="tborde"><option value="0">Sin borde</option><option value="1">Fino</option><option value="2">Medio</option><option value="3">Grueso</option></select></label>
+          <label class="colc" data-c="tbcolor" title="El color del borde de las letras"><input type="checkbox"><input type="color"><span>Color del borde</span><input type="hidden" data-k="tbcolor"></label>
+          <label class="fsel">Sombra de la letra <select data-k="tsombra"><option value="0">Sin sombra</option><option value="1">Suave</option><option value="2">Fuerte</option></select></label>
+        </div>
       </div>
       </div>
     </section>
@@ -1797,7 +1802,7 @@ plegarTemas((() => { try { return localStorage.getItem('ov-temas') === '1'; } ca
 new MutationObserver(pintarTemas).observe(segDiseno(), { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
 
 // ---------- tu versión de cada tema: colores y letra (cada tema recuerda los suyos) ----------
-const AJ = ['c1', 'c2', 'cfondo', 'ctexto', 'fuente', 'fuentet'];
+const AJ = ['c1', 'c2', 'cfondo', 'ctexto', 'fuente', 'fuentet', 'tborde', 'tbcolor', 'tsombra'];
 let PORTEMA = {}, temaAj = null;
 const ajEl = k => document.querySelector(`#temaAj [data-k="${k}"]`);
 const temaElegido = () => segDiseno()?.querySelector('.on')?.dataset.v || 'clasico';
@@ -1806,12 +1811,12 @@ function opcionFuente(sel, v) { // una letra tuya que aún no está en la lista
 }
 function leerTemaAj() { const o = {}; AJ.forEach(k => o[k] = ajEl(k).value); return o; }
 function ponerTemaAj(o = {}) {
-  AJ.forEach(k => { const el = ajEl(k), v = o[k] ?? ''; if (el.tagName === 'SELECT') opcionFuente(el, v); el.value = k === 'fuente' ? (v || 'moderna') : v; });
+  AJ.forEach(k => { const el = ajEl(k), v = o[k] ?? ''; if (el.tagName === 'SELECT') opcionFuente(el, v); el.value = k === 'fuente' ? (v || 'moderna') : k === 'tborde' || k === 'tsombra' ? (v || '0') : v; });
   pintarColores();
 }
 function pintarColores() {
   const t = TEMAS[temaElegido()] || {};
-  const base = { c1: t.c1 || '#7c5cff', c2: t.c2 || '#22d3ee', cfondo: '#16181f', ctexto: t.tinta || '#ffffff' };
+  const base = { c1: t.c1 || '#7c5cff', c2: t.c2 || '#22d3ee', cfondo: '#16181f', ctexto: t.tinta || '#ffffff', tbcolor: '#000000' };
   document.querySelectorAll('#temaAj .colc').forEach(c => {
     const h = c.querySelector('[data-k]'), cb = c.querySelector('[type=checkbox]'), col = c.querySelector('[type=color]');
     cb.checked = !!h.value; col.value = h.value ? '#' + h.value : base[c.dataset.c]; col.disabled = !h.value;

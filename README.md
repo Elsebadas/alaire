@@ -60,6 +60,16 @@
   </tr>
 </table>
 
+## Rendimiento
+
+AlAire es ligera. Medida con el Administrador de tareas en un directo con alertas, multichat y el Deck en el móvil:
+
+| RAM | Procesador | Gráfica |
+|---|---|---|
+| 200–800 MB | 1–5 % | casi 0 % |
+
+Con 8 GB de RAM en el PC funciona sin problema.
+
 ## Descargar e instalar
 
 <table>

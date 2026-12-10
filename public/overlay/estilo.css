@@ -282,3 +282,4 @@ html.d-pop { --pan-bg: #2a0b4d; --pan-a: var(--pop-2); --pan-b: var(--pop-3); }
 html.d-tactico { --pan-bg: #0f1923; --pan-a: var(--vr); --pan-b: #ece8e1; }
 html.d-heroe { --pan-bg: #141e32; --pan-a: var(--ow); --pan-b: var(--ow-2); }
 html.d-noir { --pan-bg: #18130e; --pan-a: var(--oro); --pan-b: var(--alma); }
+html.pbg { --pan-bg: var(--tema-bg); } /* el «Fondo» de Tu versión del tema */

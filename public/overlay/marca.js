@@ -31,12 +31,14 @@ const Marca = (() => {
   const hex = v => /^#?[0-9a-f]{6}$/i.test(String(v || '')) ? '#' + String(v).replace('#', '') : '';
   function colores(c) {
     ultimos = c || {};
-    for (const v of ['--c1', '--c2', '--bg', '--ink', '--ink-2', '--ink-3', ...Object.values(VARS).flat()]) st.removeProperty(v);
+    H.classList.remove('pbg');
+    for (const v of ['--c1', '--c2', '--tema-bg', '--bg', '--ink', '--ink-2', '--ink-3', ...Object.values(VARS).flat()]) st.removeProperty(v);
     if (H.classList.contains('c1')) { H.classList.remove('c1', 'acento'); st.removeProperty('--accent'); } // el color principal del tema Clásico iba como acento
     const c1 = hex(ultimos.c1), c2 = hex(ultimos.c2), fo = hex(ultimos.cfondo), tx = hex(ultimos.ctexto);
     const [v1, v2] = VARS[actual] || [];
     if (c1) { st.setProperty('--c1', c1); if (v1) st.setProperty(v1, c1); else if (!H.classList.contains('acento')) { st.setProperty('--accent', c1); H.classList.add('acento', 'c1'); } }
     if (c2) { st.setProperty('--c2', c2); if (v2) st.setProperty(v2, c2); }
+    if (fo) { st.setProperty('--tema-bg', fo); H.classList.add('pbg'); } // el fondo de las pantallas (empezando, pausa, fin) también
     if (fo) st.setProperty('--bg', [1, 3, 5].map(i => parseInt(fo.slice(i, i + 2), 16)).join(' '));
     if (tx) { st.setProperty('--ink', tx); st.setProperty('--ink-2', `color-mix(in srgb, ${tx} 68%, transparent)`); st.setProperty('--ink-3', `color-mix(in srgb, ${tx} 45%, transparent)`); }
   }
@@ -73,6 +75,17 @@ const Marca = (() => {
   Marca.tema(param('diseno', 'clasico'));
   Marca.fuente(param('fuente', ''), param('fuentet', ''));
   Marca.colores({ c1: param('c1', ''), c2: param('c2', ''), cfondo: param('cfondo', ''), ctexto: param('ctexto', '') });
+  // ?tborde=1..3 (borde de la letra, en px) · ?tbcolor=hex (su color, negro si no) · ?tsombra=1|2 (sombra suave o fuerte)
+  const tb = Math.max(0, Math.min(3, numParam('tborde', 0))), ts = Math.max(0, Math.min(2, numParam('tsombra', 0)));
+  if (tb || ts) {
+    const c = /^[0-9a-f]{3,8}$/i.test(param('tbcolor', '')) ? '#' + param('tbcolor', '') : '#000';
+    const sh = []; // el borde con sombras en 16 direcciones: funciona también en el OBS más antiguo
+    for (let a = 0; tb && a < 16; a++) sh.push(`${(Math.cos(a * Math.PI / 8) * tb).toFixed(2)}px ${(Math.sin(a * Math.PI / 8) * tb).toFixed(2)}px 0 ${c}`);
+    if (ts === 1) sh.push('0 2px 6px rgba(0, 0, 0, .65)');
+    if (ts === 2) sh.push('0 0 3px rgba(0, 0, 0, .9)', '0 3px 12px rgba(0, 0, 0, .95)');
+    const e = document.createElement('style'); e.textContent = `body, body * { text-shadow: ${sh.join(', ')} !important; }`;
+    (document.head || H).append(e);
+  }
   // meta y tops sin tarjeta detrás (como el chat); las alertas siempre llevan su tarjeta
   if (param('tarjetas', '0') !== '1' && !/alertas|chat|musica|redes|lector|encuesta|sorteo|pantalla|cola|camara/.test(location.pathname)) H.classList.add('transparente');
   // ?fondotar=0..1: fondo de la tarjeta de este overlay (0 = sin fondo), elegido en Overlays para cada uno
