@@ -469,6 +469,8 @@ function ponerMusica(a) {
   if (musica && !musica.by) { const q = PEDIDOS.quien(musica.title); if (q) Object.assign(musica, { by: q.by, byPlatform: q.platform }); }
   if (musica) musica.pedir = PEDIDOS.sePuedePedir(); // «Pide la tuya: !play» solo si de verdad se puede pedir
   broadcast({ type: 'musica', musica });
+  // la ventana que escucha el audio del PC (onda de la música) solo se abre cuando hay música: ahorra ~90 MB
+  if (musica?.playing) { try { process.parentPort?.postMessage({ tipo: 'oido', on: true }); } catch {} }
 }
 if (EDICION === 'mio') conectarMusica(); // la de clientes la recibe de Spotify (spotify.js)
 
@@ -495,6 +497,15 @@ app.post('/api/escenas/poner', async (req, res) => {
   if (!e) return res.status(404).json({ error: 'Esa escena ya no existe' });
   if (e.listas) config.escena = { ...(config.escena || {}), h: limpiarEscena(e.listas.h), v: limpiarEscena(e.listas.v) };
   for (const k of ['show', 'pos', 'tams', 'orden']) if (e[k]) ui[k] = e[k];
+  // la cámara de la escena también pasa a ser la de ahora (así el panel la recuerda al abrirse)
+  if (e.cam && typeof e.cam === 'object') {
+    ui.controls = { ...(ui.controls || {}) };
+    for (const [k, v] of Object.entries(e.cam)) {
+      if (!/^[a-z0-9]{1,20}$/i.test(k)) continue;
+      if (typeof v === 'string') ui.controls['camara:' + k] = v.slice(0, 200);
+      else if (typeof v === 'number' || typeof v === 'boolean') ui.controls['camara:' + k] = v;
+    }
+  }
   ui.escAct = e.id; config.overlayUI = ui; saveConfig();
   broadcast({ type: 'escena', escena: config.escena, trans: ui.trans ?? 'suave' });
   broadcast({ type: 'escena-puesta', id: e.id }); // la página Overlays, si está abierta, se pone igual

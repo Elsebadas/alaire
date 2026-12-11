@@ -1017,7 +1017,12 @@ function ir(p) {
   if (p === 'lector') { p = 'bots'; window.abrirBot?.('lector'); } // la página Lector ahora está dentro de Bots
   if (p === 'patrocinios') window.cargarPatrocinios?.();
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.p === p));
-  document.querySelectorAll('.page').forEach(s => s.classList.toggle('on', s.id === 'p-' + p));
+  document.querySelectorAll('.page').forEach(s => {
+    const on = s.id === 'p-' + p;
+    s.classList.toggle('on', on);
+    const pf = s.querySelector('iframe[data-src]'); // avisa al panel de que se ve o se oculta (para soltar sus previews)
+    if (pf && pf.contentWindow) { try { pf.contentWindow.postMessage({ tipo: 'pagina', on, id: s.id.slice(2) }, '*'); } catch {} }
+  });
   const f = document.querySelector(`#p-${p} iframe[data-src]`); // solo los paneles (Multichat, Overlays), no las vistas previas de otras páginas
   if (f && !f.src) f.src = f.dataset.src; // los paneles se cargan la primera vez que se abren
   else if (f) { try { if (f.contentWindow.location.pathname !== new URL(f.dataset.src, location.href).pathname) f.src = f.dataset.src; } catch { f.src = f.dataset.src; } } // si se fue a otra página, vuelve

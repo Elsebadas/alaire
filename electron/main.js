@@ -41,6 +41,7 @@ function arrancarServidor() {
   server.on('message', m => {
     if (m?.tipo === 'actualizar') pedirActualizar(m.archivo, m.cuando);
     if (m?.tipo === 'vozApp') { if (m.on) crearVozApp(); else vozApp?.destroy(); } // el reproductor del lector solo existe si se usa
+    if (m?.tipo === 'oido') crearOido(); // la onda de la música: su ventana solo existe cuando hay música
   });
   server.on('exit', code => {
     log.write(`\n[servidor terminó: ${code}]\n`);
@@ -176,7 +177,7 @@ app.whenReady().then(async () => {
   crearBandeja();
   crearVentana();
   atajos();
-  crearOido();
+  // el «oído» de la música no se abre aquí: se abre solo cuando suena algo (ver crearOido)
   PROGRAMAS.arrancar();
 });
 // la onda del overlay de música: una ventana invisible escucha el audio del PC y manda cuánto suena cada nota.

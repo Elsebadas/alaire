@@ -127,9 +127,8 @@
   /* «Overlays a tu medida»: tarjeta grande con borde animado, qué incluye, cómo funciona y un ejemplo */
   #medida { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; margin: 0 0 14px; padding: 24px 26px; border-radius: 18px; border: 2px solid transparent;
     background: linear-gradient(135deg, #17132a, #1a1022 60%, #101425) padding-box, linear-gradient(120deg, #8b6cff, #e0459b, #5865f2, #8b6cff) border-box;
-    background-size: 100% 100%, 300% 300%; animation: mdBorde 7s linear infinite; box-shadow: 0 10px 40px rgba(139, 108, 255, .18); position: relative; overflow: hidden; }
+    background-size: 100% 100%, 300% 300%; box-shadow: 0 10px 40px rgba(139, 108, 255, .18); position: relative; overflow: hidden; }
   #medida[hidden] { display: none; }
-  @keyframes mdBorde { to { background-position: 0 0, 300% 50%; } }
   #medida::before { content: ''; position: absolute; right: -80px; top: -120px; width: 360px; height: 360px; border-radius: 50%; background: radial-gradient(circle, rgba(224, 69, 155, .22), transparent 65%); pointer-events: none; }
   #medida .md-tx { flex: 1 1 420px; min-width: 0; position: relative; }
   #medida .md-tag { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #fff; padding: 4px 10px; border-radius: 99px; background: linear-gradient(135deg, #8b6cff, #e0459b); }
@@ -150,8 +149,7 @@
   #medida .mo small { display: block; font-size: 9.5px; font-weight: 800; letter-spacing: .12em; color: #ff6fb5; }
   #medida .mo b { font-size: 14px; }
   #medida .mo.meta i { display: block; height: 7px; margin-top: 6px; border-radius: 99px; background: rgba(255, 255, 255, .1); overflow: hidden; }
-  #medida .mo.meta i u { display: block; width: 68%; height: 100%; background: linear-gradient(90deg, #8b6cff, #e0459b); animation: mdBarra 3s ease-in-out infinite alternate; }
-  @keyframes mdBarra { from { width: 35%; } to { width: 82%; } }
+  #medida .mo.meta i u { display: block; width: 100%; height: 100%; background: linear-gradient(90deg, #8b6cff, #e0459b); transform-origin: 0 50%; transform: scaleX(.68); }
   #medida .mo.alerta { display: flex; align-items: center; gap: 10px; margin-left: 26px; border-color: rgba(255, 111, 181, .55); }
   #medida .mo.alerta > span { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; font-weight: 800; background: linear-gradient(135deg, #8b6cff, #e0459b); }
   #medida .btn.pri { background: #5865f2; border: 0; color: #fff; font-weight: 700; font-size: 15px; padding: 12px 18px; border-radius: 12px; white-space: nowrap; box-shadow: 0 6px 22px rgba(88, 101, 242, .45); transition: transform .15s; }
@@ -837,6 +835,14 @@
 <script src="/overlay/fuentes-lista.js"></script>
 <script>
 const $ = id => document.getElementById(id);
+// la tarjeta «Overlays a tu medida»: su borde y su barra se mueven a 30 pasos por segundo.
+// Con animaciones CSS sin fin, toda esta página se redibujaba a la frecuencia del monitor (144 Hz) y gastaba más de un núcleo
+setInterval(() => {
+  const m = $('medida'); if (!m || m.hidden || document.hidden || !m.offsetParent) return;
+  const t = performance.now() / 1000, b = t / 7 % 1, p = t / 3 % 2, x = p < 1 ? p : 2 - p, e = x < .5 ? 2 * x * x : 1 - (2 - 2 * x) ** 2 / 2;
+  m.style.backgroundPosition = `0 0, ${b * 300}% ${b * 50}%`;
+  const u = m.querySelector('.mo.meta i u'); if (u) u.style.transform = `scaleX(${.35 + .47 * e})`;
+}, 33);
 const LAYOUTS = {
   // lienzo 1920 x 1080 (Kick / OBS)
   h: { W: 1920, H: 1080, ovs: [
@@ -1050,15 +1056,78 @@ let SHOW = { h: {}, v: {} }; // qué sale en «Todo en uno», por formato: { h |
 const OCULTOS = new Set(['camara', 'espectadores', 'patrocinador']); // estos empiezan escondidos: se encienden en su casilla
 const visible = (f, id) => { if (id === FIJO) return true; const v = (SHOW[f] || {})[id]; return v === undefined ? !(OCULTOS.has(id) || (id === 'likes' && layKey(f) === 'h')) : v !== false; };
 const host = () => `http://localhost:${location.port || 80}`;
+// ---- las previews que no estás tocando se congelan: mismo dibujo, sin gastar animaciones ni bucles ----
+const PAUSA_CSS = '*,*::before,*::after{animation-play-state:paused!important;transition:none!important}';
+function pausarPreview(f) {
+  let d, w;
+  try { d = f.contentDocument; w = f.contentWindow; } catch { return; }
+  if (!d || !w || !d.head) return;
+  try {
+    if (f.__docPausa !== d) {
+      let s = d.querySelector('style[data-sl-pausa]');
+      if (!s) { s = d.createElement('style'); s.dataset.slPausa = '1'; s.textContent = PAUSA_CSS; d.head.appendChild(s); }
+      f.__docPausa = d; f.__estiloPausa = s;
+      if (!w.__slRaf) { // los efectos de canvas (música, partículas…) bajan a 3 por segundo
+        const raf = w.requestAnimationFrame.bind(w);
+        w.__slRaf = true;
+        w.requestAnimationFrame = cb => w.__slCongelado ? w.setTimeout(() => cb(w.performance.now()), 330) : raf(cb);
+      }
+    }
+    const congelar = f.dataset.id !== SEL;
+    if (f.__estiloPausa) f.__estiloPausa.disabled = !congelar;
+    w.__slCongelado = congelar;
+  } catch {}
+}
+// si la escena no se está viendo (otra página del launcher, minimizado…), sus previews se descargan
+const ioPreview = new IntersectionObserver(entradas => {
+  for (const en of entradas) {
+    const f = en.target;
+    if (en.isIntersecting) { if (!f.getAttribute('src') && f.dataset.src) f.src = f.dataset.src; }
+    else if (f.getAttribute('src')) { f.dataset.src = f.getAttribute('src'); f.removeAttribute('src'); }
+  }
+}, { rootMargin: '300px' });
+function cargarPreviews() {
+  ioPreview.disconnect();
+  scene.querySelectorAll('iframe').forEach(f => {
+    if (!f.__prep) { f.__prep = true; f.addEventListener('load', () => pausarPreview(f)); }
+    pausarPreview(f); ioPreview.observe(f);
+  });
+}
+// al cambiar de página en el launcher se sueltan las previews; al volver, solo se cargan las que se ven
+function soltarPreviews() {
+  scene.querySelectorAll('iframe').forEach(f => {
+    if (f.getAttribute('src')) { f.dataset.src = f.getAttribute('src'); f.removeAttribute('src'); }
+  });
+}
+addEventListener('message', e => {
+  if (e.origin !== location.origin || !e.data || e.data.tipo !== 'pagina') return;
+  if (e.data.on) cargarPreviews(); else soltarPreviews();
+});
 function render() {
   document.body.classList.toggle('fmt-v', fmtV === 'v');
   const L = lay(fmtV); OVS = L.ovs;
   scene.classList.toggle('vert', fmtV === 'v');
   scene.style.aspectRatio = captura ? '' : `${L.W} / ${L.H}`; pintarLienzo();
-  scene.innerHTML = guiasFijas(L) + L.zones.map(z => `<div class="zone" data-x="${z.x}" data-y="${z.y}" style="width:${z.w}px;height:${z.h}px">${z.t}</div>`).join('')
-    + OVS.filter(o => visible(fmtV, o.f)).map(o => `<iframe src="${urlFor(o, true)}" class="${AVECES.includes(o.f) ? 'aveces' : ''}" width="${o.w}" height="${o.h}" data-id="${o.f}" data-x="${o.x}" data-y="${o.y}"></iframe>`).join('')
+  // el marco de edición va en su propia capa: así las previews no se recargan al mover o ajustar algo
+  let capaEd = scene.querySelector(':scope > .capa-ed');
+  if (!capaEd) { capaEd = document.createElement('div'); capaEd.className = 'capa-ed'; scene.appendChild(capaEd); }
+  capaEd.innerHTML = guiasFijas(L) + L.zones.map(z => `<div class="zone" data-x="${z.x}" data-y="${z.y}" style="width:${z.w}px;height:${z.h}px">${z.t}</div>`).join('')
     + (captura ? '' : OVS.filter(o => visible(fmtV, o.f)).map(o => `<div class="drag${o.f === SEL ? ' sel' : ''}${AVECES.includes(o.f) ? ' aveces' : ''}${o.y < 46 ? ' arriba' : ''}" data-id="${o.f}" data-x="${o.x}" data-y="${o.y}" style="width:${o.w}px;height:${o.h}px"><span>${corto(o)}${o.ind !== 1 ? ' · ' + Math.round(o.ind * 100) + '%' : ''}${AVECES.includes(o.f) ? '<i> · solo a veces</i>' : ''}${JUNTABLE.includes(o.f) && JUNTO[o.f] ? '<i> · 🌐 los 4</i>' : ''}</span>${o.f === 'alertas' ? '<div class="aqui">🔔 Aquí salen las alertas (solo un momento)</div>' : ''}${o.f === 'camara' ? '<i class="asa" title="Arrastra para cambiar el ancho y el alto"></i>' : ''}</div>`).join(''));
+  // las previews se reaprovechan: solo se recarga la que de verdad cambió (tamaño, estilo, dirección…)
+  const quiero = OVS.filter(o => visible(fmtV, o.f));
+  const previas = new Map([...scene.querySelectorAll('iframe')].map(f => [f.dataset.id, f]));
+  for (const o of quiero) {
+    let f = previas.get(o.f); previas.delete(o.f);
+    const src = urlFor(o, true);
+    if (!f) { f = document.createElement('iframe'); f.dataset.id = o.f; f.className = AVECES.includes(o.f) ? 'aveces' : ''; scene.appendChild(f); }
+    if (f.dataset.src !== src) { f.dataset.src = src; if (f.hasAttribute('src')) f.src = src; }
+    if (f.width !== String(o.w)) f.width = o.w;
+    if (f.height !== String(o.h)) f.height = o.h;
+    f.dataset.x = o.x; f.dataset.y = o.y;
+  }
+  previas.forEach(f => f.remove()); // los que ya no salen en esta escena
   fit();
+  cargarPreviews();
   scene.querySelectorAll('.drag').forEach(d => d.addEventListener('pointerdown', startDrag));
   // al pasar por encima de uno «a veces», se ve entero
   scene.querySelectorAll('.drag.aveces').forEach(d => {
@@ -1119,6 +1188,21 @@ $('peDiseno').addEventListener('change', async e => { e.stopPropagation(); try {
 $('peTema').onclick = async () => { clearTimeout(PEST_T); try { await fetch('/api/pantalla/estilo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fondo: 'animado', archivo: '', colores: 'tema', fuente: '', fuentet: '' }) }); } catch {} cargarPest(); };
 $('peFondo').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; document.querySelectorAll('#peFondo button').forEach(x => x.classList.toggle('on', x === b)); cambioPest(); });
 $('pantFrame').addEventListener('load', () => setTimeout(verPest, 100));
+// la vista previa de la pantalla («Empezando pronto»…) va con vídeo y animaciones a 1920×1080: solo se mueve mientras la ves.
+// Fuera de la vista (más abajo en la página, otra página de la app…) se congela tal cual, y vuelve al verla (gastaba ~65 % de CPU)
+function congelarDoc(d, si) {
+  try {
+    let st = d.querySelector('style[data-sl-pausa]');
+    if (!st && si) { st = d.createElement('style'); st.dataset.slPausa = '1'; st.textContent = PAUSA_CSS; d.head.appendChild(st); }
+    if (st) st.disabled = !si;
+    d.querySelectorAll('video').forEach(v => { if (si) { if (!v.paused) { v.dataset.slSonaba = '1'; v.pause(); } } else if (v.dataset.slSonaba) { delete v.dataset.slSonaba; v.play().catch(() => {}); } });
+    d.querySelectorAll('iframe').forEach(f => { try { if (f.contentDocument) congelarDoc(f.contentDocument, si); } catch {} });
+  } catch {}
+}
+let PANT_VISTA = true;
+const congelarPant = () => { try { const d = $('pantFrame').contentDocument; if (d) congelarDoc(d, !PANT_VISTA); } catch {} };
+new IntersectionObserver(es => { PANT_VISTA = es.some(e => e.isIntersecting); congelarPant(); }).observe($('pantMarco'));
+$('pantFrame').addEventListener('load', () => setTimeout(congelarPant, 1500)); // su escena interior tarda un poco en cargar
 // tus redes: los mismos campos que Overlays → Redes sociales (se guardan allí)
 const RED_PE = [['tiktok', 'TikTok'], ['instagram', 'Instagram'], ['kick', 'Kick'], ['youtube', 'YouTube'], ['x', 'X (Twitter)'], ['discord', 'Discord'], ['twitch', 'Twitch'], ['facebook', 'Facebook']];
 const redOrig = k => document.querySelector(`[data-o="redes"][data-k="${k}"]`);
@@ -1161,6 +1245,7 @@ function pintarSel() {
   if (SEL && !o) SEL = null;
   scene.querySelectorAll('.drag').forEach(d => d.classList.toggle('sel', d.dataset.id === SEL));
   scene.querySelectorAll('iframe.aveces').forEach(f => f.classList.toggle('vivo', f.dataset.id === SEL));
+  scene.querySelectorAll('iframe').forEach(pausarPreview); // solo la que eliges sigue moviéndose
   document.querySelectorAll('aside fieldset[data-ov]').forEach(f => f.classList.toggle('abierto', f.dataset.ov === SEL));
   // tus imágenes llevan una ✕ para eliminarlas de la lista (el archivo sigue en la galería)
   document.body.classList.toggle('editando', !!o);
@@ -1251,6 +1336,22 @@ $('marcos').addEventListener('change', e => { document.body.classList.toggle('si
 scene.addEventListener('pointerdown', e => { if (e.target === scene) elegir(null); });
 // ---- ajustes guardados en el panel (así el «Todo en uno» y esta página recuerdan todo) ----
 const uiKey = el => (el.dataset.o || '') + ':' + el.dataset.k;
+// ---- el marco de la cámara va con cada escena (forma, tamaño, estilo, colores, nombre…) ----
+const camEls = () => [...document.querySelectorAll('[data-o="camara"][data-k]')];
+const leerCam = () => Object.fromEntries(camEls().map(el => [el.dataset.k,
+  el.classList.contains('seg') ? el.querySelector('.on')?.dataset.v : el.type === 'checkbox' ? el.checked : el.value]));
+function aplicarCam(cam) {
+  if (!cam || typeof cam !== 'object') return;
+  for (const el of camEls()) {
+    const v = cam[el.dataset.k]; if (v === undefined || v === null) continue;
+    if (el.classList.contains('seg')) el.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+    else if (el.type === 'checkbox') el.checked = !!v;
+    else if (el.tagName !== 'SELECT' || [...el.options].some(o => o.value === v)) el.value = v;
+    if (el.type === 'range' && el.nextElementSibling) el.nextElementSibling.textContent = el.value;
+  }
+}
+// usa la cámara de una escena solo mientras hace falta (para calcular su enlace), y luego devuelve la de ahora
+const conCam = (cam, fn) => { const antes = leerCam(); if (cam) aplicarCam(cam); try { return fn(); } finally { aplicarCam(antes); } };
 // ---- escenas: cuáles salen, dónde y de qué tamaño (los dos formatos), para cambiar en el directo con una transición ----
 let ESCENAS = [], ESC_ACT = '', TRANS_YA = '';
 const copia = o => JSON.parse(JSON.stringify(o || {}));
@@ -1260,9 +1361,16 @@ function pintarEscenas() {
   if (typeof pintarObs === 'function' && OBS) pintarObs();
   $('escTrans').value = $('escTrans').dataset.v ?? 'suave';
 }
+// lo que cambias con una escena puesta se queda en esa escena (sin tener que volver a pulsar Guardar)
+function anotarEscena() {
+  const a = ESCENAS.find(x => x.id === ESC_ACT);
+  if (a) Object.assign(a, { show: copia(SHOW), pos: copia(POS), tams: copia(TAMS), orden: copia(ORDEN), cam: leerCam() });
+}
 function ponerEscena(id) {
   const e = ESCENAS.find(x => x.id === id); if (!e) return;
+  anotarEscena(); // antes de cambiar: lo último que tocaste en la escena de ahora no se pierde
   if (e.obs || e.obsV) fetch('/api/obs/escena', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nombre: e.obs, vertical: e.obsV }) }).then(r => r.json()).then(r => r.error && avisoObs('⚠ OBS: ' + r.error)).catch(() => {});
+  aplicarCam(e.cam); // cada escena tiene su marco de cámara
   POS = copia(e.pos); TAMS = copia(e.tams); SHOW = { h: { ...e.show?.h }, v: { ...e.show?.v } }; ORDEN = { h: [...(e.orden?.h || [])], v: [...(e.orden?.v || [])] };
   ESC_ACT = id; TRANS_YA = $('escTrans').value;
   sincronizarMedidas(); OVS = lay(fmtV).ovs; render(); pintarSel(); pintarEscenas(); guardar();
@@ -1275,7 +1383,7 @@ $('escLista').addEventListener('click', e => {
 $('escGuardar').onclick = () => {
   const nombre = $('escNombre').value.trim(); if (!nombre) { $('escNombre').focus(); return; }
   const ya = ESCENAS.find(x => x.nombre.toLowerCase() === nombre.toLowerCase()); // mismo nombre: se actualiza
-  const e = { id: ya?.id || Math.random().toString(36).slice(2, 9), nombre, show: copia(SHOW), pos: copia(POS), tams: copia(TAMS), orden: copia(ORDEN) };
+  const e = { id: ya?.id || Math.random().toString(36).slice(2, 9), nombre, show: copia(SHOW), pos: copia(POS), tams: copia(TAMS), orden: copia(ORDEN), cam: leerCam() };
   if (ya) Object.assign(ya, e); else ESCENAS.push(e);
   ESC_ACT = e.id; $('escNombre').value = ''; pintarEscenas(); guardar();
   if (!ya) setTimeout(async () => { // su botón en el Deck (sección «Escenas»), para cambiar desde el móvil
@@ -1292,7 +1400,7 @@ $('escTrans').addEventListener('change', e => { e.target.dataset.v = e.target.va
 function listasDe(e) {
   const antes = [POS, TAMS, SHOW, ORDEN];
   POS = e.pos || {}; TAMS = e.tams || {}; SHOW = { h: { ...e.show?.h }, v: { ...e.show?.v } }; ORDEN = { h: [...(e.orden?.h || [])], v: [...(e.orden?.v || [])] };
-  try { return { h: escenaFor('h'), v: escenaFor('v') }; } finally { [POS, TAMS, SHOW, ORDEN] = antes; }
+  try { return conCam(e.cam, () => ({ h: escenaFor('h'), v: escenaFor('v') })); } finally { [POS, TAMS, SHOW, ORDEN] = antes; }
 }
 // ---- OBS ----
 var OBS = {}; // var: pintarEscenas la mira antes de llegar aquí
@@ -1335,7 +1443,13 @@ function restoreUI(ui) {
   });
   // colores y letra: los del tema elegido (las letras tuyas pueden no estar aún en la lista)
   PORTEMA = ui.porTema || {}; temaAj = temaElegido(); MIS_PAL = Array.isArray(ui.paletas) ? ui.paletas : []; pintarPaletas();
-  if (Array.isArray(ui.escenas)) ESCENAS = ui.escenas; ESC_ACT = ui.escAct || ''; if (ui.trans !== undefined) $('escTrans').dataset.v = ui.trans; pintarEscenas();
+  if (Array.isArray(ui.escenas)) {
+    ESCENAS = ui.escenas;
+    // escenas guardadas antes de que la cámara fuese parte de la escena: parten de la cámara de ahora
+    const cam = leerCam();
+    for (const e of ESCENAS) if (!e.cam) e.cam = { ...cam };
+  }
+  ESC_ACT = ui.escAct || ''; if (ui.trans !== undefined) $('escTrans').dataset.v = ui.trans; pintarEscenas();
   ponerTemaAj(PORTEMA[temaAj] || Object.fromEntries(AJ.map(k => [k, c[':' + k]])));
   pintarEspCol();
   if (ui.useAcc !== undefined) $('useAcc').checked = ui.useAcc;
@@ -1449,6 +1563,7 @@ function guardar() {
   if (captura) return;
   clearTimeout(gt);
   gt = setTimeout(async () => {
+    anotarEscena();
     anotarPaso();
     try {
       const trans = TRANS_YA; TRANS_YA = '';
@@ -1687,10 +1802,11 @@ async function saveGoal() {
 if (!captura) { const ws = new WebSocket(`ws://${location.host}`); ws.onmessage = m => { const d = JSON.parse(m.data);
   if (d.type === 'obs') pintarObs(d.obs);
   if (d.type === 'escena-puesta' && d.id !== ESC_ACT) fetch('/api/escena').then(r => r.json()).then(({ ui }) => { // la pusieron desde el Deck
-    if (!ui) return; POS = ui.pos || {}; TAMS = ui.tams || {}; SHOW = { h: { ...ui.show?.h }, v: { ...ui.show?.v } }; ORDEN = { h: [...(ui.orden?.h || [])], v: [...(ui.orden?.v || [])] };
+    if (!ui) return; const e = (ui.escenas || []).find(x => x.id === d.id); aplicarCam(e?.cam);
+    POS = ui.pos || {}; TAMS = ui.tams || {}; SHOW = { h: { ...ui.show?.h }, v: { ...ui.show?.v } }; ORDEN = { h: [...(ui.orden?.h || [])], v: [...(ui.orden?.v || [])] };
     ESC_ACT = d.id; sincronizarMedidas(); OVS = lay(fmtV).ovs; render(); pintarSel(); pintarEscenas();
   }).catch(() => {});
-  if (d.type === 'init') { const g = d.config.goal || {}; $('gTitle').value = g.title || ''; $('gTarget').value = g.target || 5000; $('gSub').value = g.subValue || 500; $('gKeep').checked = g.keep !== false; ws.close(); } }; }
+  if (d.type === 'init') { const g = d.config.goal || {}; $('gTitle').value = g.title || ''; $('gTarget').value = g.target || 5000; $('gSub').value = g.subValue || 500; $('gKeep').checked = g.keep !== false; } }; }
 document.querySelectorAll('.seg').forEach(s => s.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   s.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));

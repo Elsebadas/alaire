@@ -106,7 +106,8 @@ function dibujar(t) {
   let quieto = true;
   for (let i = 0; i < NB; i++) { const obj = sonando ? Math.pow(real[i], .75) : 0; ver[i] += (obj - ver[i]) * (obj > ver[i] ? .55 : .16); if (ver[i] > .004) quieto = false; }
   cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, w, h);
-  const color = getComputedStyle(document.querySelector('.label')).color;
+  const elCol = document.querySelector('.label');
+  const color = (elCol && getComputedStyle(elCol).color) || '#fff';
   const gr = cx.createLinearGradient(0, h, 0, 0); gr.addColorStop(0, color); gr.addColorStop(1, 'transparent');
   if (ONDA === 'linea') {
     // una línea suave que pasa por todas las notas, con el relleno debajo

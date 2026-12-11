@@ -1,3 +1,9 @@
+## Novedades de la versión 0.3.3
+
+- **La página Overlays gasta mucha menos CPU** (unas 3 veces menos): la tarjeta «Overlays a tu medida» ya no redibuja la página a la velocidad del monitor, y la vista previa de las pantallas se congela mientras no la ves. Se ve igual que antes.
+- **Arreglo: lo que cambias en una escena se queda en esa escena**. Antes, al mover u ocultar overlays con una escena puesta, había que volver a pulsar Guardar; si no, al cambiar de escena se perdía. Ahora se guarda solo en la escena que tienes puesta.
+- **Arreglo: cada escena guarda su propio marco de cámara**. Al cambiar de escena, la cámara cambia con ella (forma, tamaño, estilo, colores, nombre y opciones del marco) en lugar de quedarse con la de la otra escena. También se actualiza al cambiar de escena desde el Deck.
+
 ## Novedades de la versión 0.3.2
 
 - **Arreglo: la conexión con OBS se quedaba en «Conectando…»**. Sí se conectaba, pero la pantalla no se enteraba. Ahora, al pulsar Guardar, sale enseguida «✓ Conectado» con tus escenas de OBS, o el motivo si algo falla.

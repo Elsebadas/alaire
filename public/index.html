@@ -469,6 +469,7 @@ function startPlayer(id, st, mode) {
     h.loadSource(url); h.attachMedia(v);
   } else { v.src = url; v.onerror = fail; } // HLS nativo
   v.play().catch(() => {});
+  v.addEventListener('play', startMeter); // si vuelve el directo, el medidor se enciende solo
   if (actx) connectAudio(id); // si el audio ya está activado, el nuevo vídeo entra en el medidor
   // medición en vivo de lo que realmente se está viendo
   p.timer = setInterval(() => {
@@ -517,7 +518,7 @@ function enableAudio() {
       p.meter = { peak: [-90, -90], hold: [-90, -90], clipT: 0, lowT: 0, silentT: 0, imbT: 0, rms: -90, recent: -90 };
       connectAudio(id);
     }
-    requestAnimationFrame(meterLoop);
+    requestAnimationFrame(() => startMeter());
   }
   if (actx.state === 'suspended') actx.resume();
 }
@@ -531,6 +532,8 @@ function connectAudio(id) {
   } catch (e) { console.warn('audio', e); }
 }
 document.addEventListener('pointerdown', enableAudio);
+// al volver a la página, si sigue habiendo un directo, el medidor se reanuda
+document.addEventListener('visibilitychange', () => { if (!document.hidden) startMeter(); });
 
 function toggleListen(id) {
   enableAudio();
@@ -556,6 +559,13 @@ function chanLevel(a) {
   return { peak: db(peak), rms: db(Math.sqrt(sum / buf.length)) };
 }
 let lastT = performance.now();
+// el medidor solo corre mientras hay algo que medir: así no gasta un bucle por segundo de fondo
+let meterOn = false;
+const meterActivo = () => ['TT', 'KK'].some(id => { const p = players[id]; return p.src && p.video && !p.video.paused; });
+function startMeter() {
+  if (meterOn || document.hidden || !actx || !meterVisible) return;
+  meterOn = true; lastT = performance.now(); requestAnimationFrame(meterLoop);
+}
 function meterLoop(t) {
   const dt = (t - lastT) / 1000; lastT = t;
   for (const id of ['TT', 'KK']) {
@@ -584,8 +594,16 @@ function meterLoop(t) {
     else { msg = '✅ Nivel correcto'; cls = 'ok'; }
     const t = el.querySelector('.mtxt'); t.textContent = `${top.toFixed(0)} dB · ${msg}`; t.className = 'mtxt ' + cls;
   }
+  if (!meterActivo() || document.hidden || !meterVisible) { meterOn = false; return; } // sin directo o en segundo plano, se para y ya vuelve solo
   requestAnimationFrame(meterLoop);
 }
+// si la página no se está viendo (por ejemplo, estás en otra pestaña del launcher), el medidor no gasta nada
+let meterVisible = true;
+const ioMeter = new IntersectionObserver(es => {
+  meterVisible = es.some(e => e.isIntersecting);
+  if (meterVisible) startMeter(); else meterOn = false;
+});
+['mtTT', 'mtKK'].forEach(id => { const el = document.getElementById(id); if (el) ioMeter.observe(el); });
 
 // ================= EMOJIS DE TIKTOK =================
 // TikTok manda sus emojis "secretos" como [nombre]; los pasamos a su emoji equivalente
