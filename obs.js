@@ -6,9 +6,9 @@ const WebSocket = require('ws');
 
 module.exports = function obs({ app, config, saveConfig, broadcast, log }) {
   const cfg = () => (config.obs ||= { on: false, puerto: 4455, clave: '' });
-  let ws = null, conectado = false, escenas = [], actual = '', error = '', reintento = null, n = 0;
-  const pendientes = new Map();
-  const estado = () => ({ on: !!cfg().on, puerto: cfg().puerto, hayClave: !!cfg().clave, conectado, escenas, actual, error });
+  let ws = null, conectado = false, escenas = [], escenasV = [], actual = '', error = '', reintento = null, n = 0;
+  const pendientes = new Map(), VERTICAL = 'aitum-vertical-canvas'; // el plugin Aitum Vertical (lienzo vertical para TikTok) recibe órdenes por el WebSocket de OBS
+  const estado = () => ({ on: !!cfg().on, puerto: cfg().puerto, hayClave: !!cfg().clave, conectado, escenas, escenasV, actual, error });
   const avisar = () => broadcast({ type: 'obs', obs: estado() });
   const sha = s => crypto.createHash('sha256').update(s).digest('base64');
 
@@ -27,11 +27,15 @@ module.exports = function obs({ app, config, saveConfig, broadcast, log }) {
       escenas = (r.scenes || []).map(s => s.sceneName).reverse(); // OBS las da al revés de como salen en su lista
       actual = r.currentProgramSceneName || '';
     } catch {}
+    try { // las del lienzo vertical de Aitum Vertical (si lo tienes): así se eligen de una lista en vez de escribirlas
+      const r = (await pedir('CallVendorRequest', { vendorName: VERTICAL, requestType: 'get_scenes', requestData: {} })).responseData || {};
+      escenasV = (r.scenes || []).map(x => typeof x === 'string' ? x : x?.name || x?.sceneName).filter(Boolean);
+    } catch { escenasV = []; }
     avisar();
   }
   function desconectar() {
     clearTimeout(reintento); reintento = null;
-    if (ws) { ws.removeAllListeners(); try { ws.close(); } catch {} ws = null; }
+    if (ws) { ws.removeAllListeners(); ws.on('error', () => {}); try { ws.close(); } catch {} ws = null; } // sin escuchar 'error', cerrar a medio conectar tumbaría la app
     conectado = false;
   }
   function conectar() {
@@ -65,14 +69,20 @@ module.exports = function obs({ app, config, saveConfig, broadcast, log }) {
     if (b.on !== undefined) c.on = !!b.on;
     if (b.puerto !== undefined) c.puerto = Math.max(1, Math.min(65535, Math.round(Number(b.puerto)) || 4455));
     if (typeof b.clave === 'string') c.clave = b.clave.slice(0, 200);
-    error = ''; saveConfig(); conectar(); res.json({ ok: true, ...estado() });
+    error = ''; saveConfig(); conectar();
+    // se contesta cuando ya se sabe cómo fue: si no, esta respuesta («conectando») llegaba después del aviso de «conectado» y lo tapaba
+    const t0 = Date.now(), i = setInterval(() => {
+      if (!c.on || conectado || error || Date.now() - t0 > 4000) { clearInterval(i); res.json({ ok: true, ...estado() }); }
+    }, 100);
   });
   app.post('/api/obs/escena', async (req, res) => {
-    try { await ponerEscena(String(req.body?.nombre || '')); res.json({ ok: true }); } catch (e) { res.json({ error: e.message }); }
+    try { await ponerEscena(String(req.body?.nombre || ''), String(req.body?.vertical || '')); res.json({ ok: true }); } catch (e) { res.json({ error: e.message }); }
   });
-  async function ponerEscena(nombre) {
-    if (!nombre) return;
-    await pedir('SetCurrentProgramScene', { sceneName: nombre });
+  // nombre: escena normal (horizontal) · vertical: escena del lienzo de Aitum Vertical. Cada una solo si la elegiste
+  async function ponerEscena(nombre, vertical) {
+    if (nombre) await pedir('SetCurrentProgramScene', { sceneName: nombre });
+    if (vertical) await pedir('CallVendorRequest', { vendorName: VERTICAL, requestType: 'switch_scene', requestData: { scene: vertical } })
+      .catch(e => { throw new Error('vertical: ' + (/vendor/i.test(e.message) ? 'no encuentro el plugin Aitum Vertical en OBS' : e.message)); });
   }
 
   setTimeout(conectar, 1500);

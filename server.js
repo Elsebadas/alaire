@@ -499,7 +499,7 @@ app.post('/api/escenas/poner', async (req, res) => {
   broadcast({ type: 'escena', escena: config.escena, trans: ui.trans ?? 'suave' });
   broadcast({ type: 'escena-puesta', id: e.id }); // la página Overlays, si está abierta, se pone igual
   let obs = '';
-  if (e.obs) try { await OBS.ponerEscena(e.obs); } catch (err) { obs = err.message; }
+  if (e.obs || e.obsV) try { await OBS.ponerEscena(e.obs, e.obsV); } catch (err) { obs = err.message; }
   res.json(obs ? { ok: true, aviso: 'Overlays cambiados, pero OBS: ' + obs } : { ok: true });
 });
 app.post('/api/escena', (req, res) => {

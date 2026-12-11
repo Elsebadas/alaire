@@ -126,8 +126,8 @@ function aplicar(escena, animar = false) {
     // solo se recarga si cambió su enlace (así el chat no se vacía al mover otra cosa)
     if (f.dataset.src !== src) { f.dataset.src = src; f.src = src; }
     // capas: en el orden de la lista (lo eliges en Overlays → Capa); efectos y pantallas siempre encima
-    f.style.zIndex = o.id === 'efectos' ? 1000 : o.id === 'pantalla' ? 999 : String(todos.indexOf(o) + 1);
-    let { x, y } = o; if (o.id === 'promo') { x = Math.max(0, Math.min(W - o.w, x)); y = Math.max(0, Math.min(H - o.h, y)); } // no se saca de la pantalla
+    f.style.zIndex = o.id === 'promo' ? 1001 : o.id === 'efectos' ? 1000 : o.id === 'pantalla' ? 999 : String(todos.indexOf(o) + 1); // «Hecho con AlAire»: encima de todo, siempre
+    let { x, y } = o; if (o.id === 'promo') { x = Math.max(0, Math.min(W - o.w, x)); y = Math.max(0, Math.min(H * (FMT === 'v' ? .6 : .9) - o.h, y)); } // no se saca de la pantalla ni baja a donde TikTok pone chat, regalos y likes
     Object.assign(f.style, { left: x + 'px', top: y + 'px', width: o.w + 'px', height: o.h + 'px' });
   }
   for (const [id, f] of frames) if (!keep.has(id)) { frames.delete(id); if (animar) { f.classList.add('sale'); setTimeout(() => f.remove(), 800); } else f.remove(); }

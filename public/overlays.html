@@ -771,7 +771,8 @@
     <div class="esc-bar" id="escBar"><b title="Guarda cómo tienes los overlays ahora (cuáles salen, dónde y de qué tamaño) y cambia entre ellos en el directo">🎬 Tus escenas</b>
       <span id="escLista"></span>
       <span class="esc-nueva"><input id="escNombre" class="nolink" maxlength="24" placeholder="Para jugar, Para hablar…"><button class="btn" id="escGuardar">＋ Guardar la de ahora</button></span>
-      <label class="esc-trans" id="escObsF" hidden>Con la escena de OBS <select id="escObs" class="nolink"></select></label>
+      <label class="esc-trans" id="escObsF" hidden>Con la escena de OBS <select id="escObs" class="nolink"></select>
+        <span title="Si usas el plugin Aitum Vertical para TikTok: la escena de su lienzo vertical que va con esta">· vertical <input id="escObsV" class="nolink" list="escObsVL" placeholder="Aitum Vertical" style="width:130px"><datalist id="escObsVL"></datalist></span></label>
       <button class="btn" id="obsBtn" type="button" title="Conecta AlAire con OBS para que tus escenas cambien también la de OBS (tu cámara, tu juego…)">🔌 OBS</button>
       <label class="esc-trans">Transición <select id="escTrans" class="nolink"><option value="suave">Se mueven suave</option><option value="fundido">Fundido</option><option value="zoom">Zoom</option><option value="deslizar">Entran por los lados</option><option value="rebote">Rebote</option><option value="giro">Giro</option><option value="desenfoque">Desenfoque</option><option value="cortina">Cortina</option><option value="">Sin transición</option></select></label>
       <div class="obs-panel" id="obsPanel" hidden>
@@ -898,6 +899,8 @@ let TAMS = {};                             // tamaño propio de cada overlay: { 
 let SOLO = { h: 'kick,twitch,youtube', v: 'tiktok' };     // qué plataforma cuentan meta, top, espectadores, alertas y chat en cada formato ('' = juntas)
 const layKey = f => (f === 'v' ? 'v' : 'h');
 const FIJO = 'promo'; // «Hecho con AlAire»: siempre puesto, no se quita ni se saca de la pantalla
+// y no baja hasta donde la app de TikTok (o el reproductor en las demás) pone el chat, los regalos y los likes: ahí no se vería
+const BAJO_MAX = { v: .6, h: .9 };
 // tamaño del lienzo (la resolución de tu OBS / TikTok LIVE Studio). Los sitios de serie están pensados para 1920 x 1080 y se pasan a tu lienzo
 let LIENZO = { h: { W: 1920, H: 1080 }, v: { W: 1080, H: 1920 } };
 let VUELTA = {}; // al cambiar de lienzo, cómo estaba todo en el de antes (para volver sin que nada se descoloque)
@@ -958,7 +961,8 @@ function cajaCam(o, k) {
 }
 // capas: el orden de abajo (primero) a arriba (último), por formato. Lo nuevo (tus imágenes) entra arriba.
 let ORDEN = { h: [], v: [] };
-const ordenDe = k => { const ids = LAYOUTS[k].ovs.map(o => o.f), mio = (ORDEN[k] || []).filter(id => ids.includes(id)); return [...mio, ...ids.filter(id => !mio.includes(id))]; };
+const ordenDe = k => { const ids = LAYOUTS[k].ovs.map(o => o.f), mio = (ORDEN[k] || []).filter(id => ids.includes(id)), o = [...mio, ...ids.filter(id => !mio.includes(id))];
+  return ids.includes(FIJO) ? [...o.filter(id => id !== FIJO), FIJO] : o; }; // «Hecho con AlAire» siempre en la capa de más arriba
 const lay = f => {
   const k = layKey(f), b0 = LAYOUTS[k], P = POS[k] || {}, S = TAMS[k] || {}, t = tam(), ord = ordenDe(k);
   const m = new URLSearchParams(location.search).get('captura') === '1' ? b0 : LIENZO[k] || b0, b = { ...b0, W: m.W, H: m.H, zones: b0.zones.map(z => aLienzo(z, b0.W, b0.H, m.W, m.H)) };
@@ -968,7 +972,7 @@ const lay = f => {
     const s = S[o.f] || 1;
     const e = crecer(escalar(o, b.W, b.H, t), b.W, b.H, s);
     const r = { ...e, fmt: f, ind: s, ...(P[o.f] || {}) }; // si lo moviste a mano, se queda donde lo dejaste
-    if (o.f === FIJO) { r.x = Math.max(0, Math.min(b.W - r.w, r.x)); r.y = Math.max(0, Math.min(b.H - r.h, r.y)); } // «Hecho con AlAire» no se saca de la pantalla
+    if (o.f === FIJO) { r.x = Math.max(0, Math.min(b.W - r.w, r.x)); r.y = Math.max(0, Math.min(b.H * BAJO_MAX[k] - r.h, r.y)); } // «Hecho con AlAire» no se saca de la pantalla
     return r;
   }) };
 };
@@ -1185,7 +1189,7 @@ function pintarSel() {
   const libre = o.f === 'camara' || o.file === 'imagen';
   $('selTam').min = libre ? 0.2 : o.f === FIJO ? 0.9 : 0.5; $('selTam').max = libre ? 5 : 2;
   $('selOn').checked = visible(fmtV, o.f); $('selOn').closest('.f').hidden = o.f === FIJO;
-  $('selOp').closest('.f').hidden = o.f === FIJO;
+  $('selOp').closest('.f').hidden = o.f === FIJO; $('selCapa').closest('.f').hidden = o.f === FIJO;
   $('selFondo').closest('.f').hidden = o.f === FIJO || o.f === 'alertas' || o.file === 'imagen'; // las alertas tienen su propio fondo en Alertas
   $('selTam').value = o.ind; $('selTam').nextElementSibling.textContent = Math.round(o.ind * 100) + '%';
   const fx = (EFX[layKey(fmtV)] || {})[o.f] || {};
@@ -1258,7 +1262,7 @@ function pintarEscenas() {
 }
 function ponerEscena(id) {
   const e = ESCENAS.find(x => x.id === id); if (!e) return;
-  if (e.obs) fetch('/api/obs/escena', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nombre: e.obs }) }).then(r => r.json()).then(r => r.error && avisoObs('⚠ OBS: ' + r.error)).catch(() => {});
+  if (e.obs || e.obsV) fetch('/api/obs/escena', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nombre: e.obs, vertical: e.obsV }) }).then(r => r.json()).then(r => r.error && avisoObs('⚠ OBS: ' + r.error)).catch(() => {});
   POS = copia(e.pos); TAMS = copia(e.tams); SHOW = { h: { ...e.show?.h }, v: { ...e.show?.v } }; ORDEN = { h: [...(e.orden?.h || [])], v: [...(e.orden?.v || [])] };
   ESC_ACT = id; TRANS_YA = $('escTrans').value;
   sincronizarMedidas(); OVS = lay(fmtV).ovs; render(); pintarSel(); pintarEscenas(); guardar();
@@ -1299,6 +1303,8 @@ function pintarObs(o = OBS) {
   avisoObs(!o.on ? 'Sin conectar' : o.conectado ? `✓ Conectado · ${o.escenas.length} escenas` : (o.error || 'Conectando…'));
   const e = ESCENAS.find(x => x.id === ESC_ACT);
   $('escObsF').hidden = !o.on || !e;
+  if (e && document.activeElement !== $('escObsV')) $('escObsV').value = e.obsV || '';
+  $('escObsVL').innerHTML = (o.escenasV || []).map(n => `<option value="${String(n).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')}">`).join('');
   if (e) $('escObs').innerHTML = '<option value="">No cambiar OBS</option>' + [...new Set([...(o.escenas || []), ...(e.obs ? [e.obs] : [])])].map(n => `<option>${String(n).replace(/&/g, '&amp;').replace(/</g, '&lt;')}</option>`).join(''), $('escObs').value = e.obs || '';
 }
 $('obsBtn').onclick = () => { $('obsPanel').hidden = !$('obsPanel').hidden; };
@@ -1308,6 +1314,7 @@ $('obsGuardar').onclick = async () => {
   try { pintarObs(await (await fetch('/api/obs', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) })).json()); } catch {}
 };
 $('escObs').addEventListener('change', e => { const x = ESCENAS.find(y => y.id === ESC_ACT); if (x) { x.obs = e.target.value; guardar(); } });
+$('escObsV').addEventListener('change', e => { const x = ESCENAS.find(y => y.id === ESC_ACT); if (x) { x.obsV = e.target.value.trim().slice(0, 100); guardar(); } });
 fetch('/api/obs').then(r => r.json()).then(pintarObs).catch(() => {});
 function snapshotUI() {
   const controls = {};
@@ -1477,7 +1484,7 @@ function startDrag(e) {
       const px = pega(nx, o.w, g.x), py = pega(ny, o.h, g.y);
       if (px) { nx = px.v; gx = px.t; } if (py) { ny = py.v; gy = py.t; }
     }
-    if (id === FIJO) { nx = clamp(nx, 0, L.W - o.w); ny = clamp(ny, 0, L.H - o.h); }
+    if (id === FIJO) { nx = clamp(nx, 0, L.W - o.w); ny = clamp(ny, 0, L.H * BAJO_MAX[layKey(fmtV)] - o.h); }
     else { nx = clamp(nx, -o.w + 60, L.W - 60); ny = clamp(ny, -o.h + 60, L.H - 60); }
     for (const el of [d, fr]) if (el) { el.dataset.x = nx; el.dataset.y = ny; el.style.left = nx * k + 'px'; el.style.top = ny * k + 'px'; }
     d.classList.toggle('arriba', ny < 46); // pegado arriba: el nombre pasa debajo
@@ -1540,7 +1547,7 @@ addEventListener('keydown', e => {
   e.preventDefault();
   const paso = e.shiftKey ? 10 : 1, k = scene.clientWidth / L.W;
   let nx = +d.dataset.x + (e.key === 'ArrowLeft' ? -paso : e.key === 'ArrowRight' ? paso : 0), ny = +d.dataset.y + (e.key === 'ArrowUp' ? -paso : e.key === 'ArrowDown' ? paso : 0);
-  if (SEL === FIJO) { nx = Math.max(0, Math.min(L.W - o.w, nx)); ny = Math.max(0, Math.min(L.H - o.h, ny)); }
+  if (SEL === FIJO) { nx = Math.max(0, Math.min(L.W - o.w, nx)); ny = Math.max(0, Math.min(L.H * BAJO_MAX[layKey(fmtV)] - o.h, ny)); }
   for (const el of [d, scene.querySelector(`iframe[data-id="${SEL}"]`)]) if (el) { el.dataset.x = nx; el.dataset.y = ny; el.style.left = nx * k + 'px'; el.style.top = ny * k + 'px'; }
   const key = layKey(fmtV), id = SEL;
   clearTimeout(tFlecha); tFlecha = setTimeout(() => { POS[key] = { ...(POS[key] || {}), [id]: { x: nx, y: ny } }; OVS = lay(fmtV).ovs; pintarSel(); guardar(); }, 300);
@@ -1592,6 +1599,7 @@ function estirarCam(e) {
 }
 // subir / bajar de capa (salta los que no se ven, para que siempre se note el cambio)
 function moverCapa(d) {
+  if (SEL === FIJO) return;
   const k = layKey(fmtV), ids = ordenDe(k), i = ids.indexOf(SEL); if (i < 0) return;
   ids.splice(i, 1);
   let j;

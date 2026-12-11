@@ -1,3 +1,9 @@
+## Novedades de la versión 0.3.2
+
+- **Arreglo: la conexión con OBS se quedaba en «Conectando…»**. Sí se conectaba, pero la pantalla no se enteraba. Ahora, al pulsar Guardar, sale enseguida «✓ Conectado» con tus escenas de OBS, o el motivo si algo falla.
+- **«Hecho con AlAire» siempre a la vista**: va siempre en la capa de más arriba y no se puede bajar hasta la zona donde TikTok pone el chat, los regalos y los likes (ni, en horizontal, hasta la barra del reproductor).
+- **Escenas verticales de Aitum Vertical**: si haces multistream con el plugin Aitum Vertical, cada escena de AlAire puede cambiar a la vez la escena normal de OBS (Kick) y la del lienzo vertical (TikTok).
+
 ## Novedades de la versión 0.3.1
 
 - **Escenas de overlays con transición**: en Overlays → «🎬 Tus escenas», coloca tus overlays como quieras y guárdalo con un nombre («Para jugar», «Para hablar»…). Pulsa una escena y tus overlays cambian en OBS y TikTok LIVE Studio con una transición: se mueven suave, fundido o zoom. Vale para todas tus plataformas y guarda horizontal y vertical.
