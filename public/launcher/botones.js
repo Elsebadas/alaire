@@ -11,6 +11,7 @@ const ACC = {
   encuesta: ['Encuesta', { '': 'Nada', cerrar: 'Cerrar la votación', quitar: 'Quitarla de pantalla' }],
   sorteo: ['Sorteo', { '': 'Nada', cerrar: 'Cerrar inscripción', sortear: '🎲 Sortear', quitar: 'Quitarlo de pantalla' }],
   lector: ['Lector de chat', { '': 'Nada', saltar: 'Saltar el mensaje', silenciar: 'Silenciar / activar' }],
+  escena: ['Escena de overlays (y de OBS)', { '': 'No cambiar' }], // tus escenas de Overlays → Tus escenas
 };
 
 async function cargarBotones() {
@@ -18,6 +19,8 @@ async function cargarBotones() {
     BOT = (await (await fetch('/api/botonera')).json()).botones;
     BOT_IMGS = (await (await fetch('/api/recompensas')).json()).imagenes || [];
     BOT_SND = (await (await fetch('/api/sonidos')).json()).files || [];
+    const ui = (await (await fetch('/api/escena')).json()).ui || {};
+    ACC.escena[1] = { '': 'No cambiar', ...Object.fromEntries((ui.escenas || []).map(e => [e.id, '🎬 ' + e.nombre])) };
   } catch { return toast('⚠ No se pudo cargar el Deck'); }
   BOT_CAMBIOS = false; pintarBotonesEd();
 }
@@ -27,7 +30,7 @@ function resumenBoton(b) {
   if (b.efecto) p.push((ACC.efecto[1][b.efecto] || b.efecto).replace(/ \(.*\)/, ''));
   if (b.sonido) p.push('🔊 ' + (b.sonido.startsWith('f:') ? b.sonido.slice(2).replace(/\.[^.]+$/, '') : (Sonidos.nombres[b.sonido] || b.sonido)));
   if (b.imagen) p.push('🖼 imagen'); if (b.texto) p.push('🔤 «' + b.texto + '»');
-  for (const k of ['pantalla', 'cola', 'encuesta', 'sorteo', 'lector']) if (b[k]) p.push(ACC[k][1][b[k]]);
+  for (const k of ['pantalla', 'cola', 'encuesta', 'sorteo', 'lector', 'escena']) if (b[k]) p.push(ACC[k][1][b[k]] || '🎬 escena borrada');
   return p.join(' + ') || 'No hace nada todavía';
 }
 function pintarBotonesEd() { pintarLista(); pintarEditor(); }
@@ -82,7 +85,7 @@ function pintarEditor() {
       <div class="ancho" id="botFx"></div>
     </div>
     <h3>Además, en la app</h3>
-    <div class="bed-grid">${['pantalla', 'cola', 'encuesta', 'sorteo', 'lector'].map(k => `<label>${ACC[k][0]}${sel(k)}</label>`).join('')}
+    <div class="bed-grid">${['escena', 'pantalla', 'cola', 'encuesta', 'sorteo', 'lector'].map(k => `<label>${ACC[k][0]}${sel(k)}</label>`).join('')}
       <label class="chk ancho"><input type="checkbox" data-k="oculto" ${b.oculto ? 'checked' : ''}> Esconder este botón en el móvil (sin borrarlo)</label></div>`;
   ed.querySelectorAll('[data-k]').forEach(el => el.oninput = el.onchange = () => {
     const k = el.dataset.k;

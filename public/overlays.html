@@ -421,6 +421,14 @@
   html .tcard.on::after { background: var(--c1); }
   html .temas .tt #temaAct { color: var(--c1xl); }
   html .colc { border-color: var(--line-2); }
+  .esc-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 10px 12px; margin-bottom: 10px; border: 1px solid var(--line-2, rgba(255,255,255,.12)); border-radius: 12px; }
+  .esc-bar small { color: var(--mut); } #escLista { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; }
+  .esc-chip { display: inline-flex; border-radius: 10px; overflow: hidden; border: 1px solid var(--line-2, rgba(255,255,255,.15)); }
+  .esc-chip button { border: 0; background: var(--card-2, transparent); color: inherit; padding: 6px 12px; font-weight: 700; cursor: pointer; }
+  .esc-chip button + button { padding: 6px 8px; opacity: .6; } .esc-chip.on button:first-child { background: var(--grad, var(--acc)); color: #fff; }
+  .obs-panel { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding-top: 10px; border-top: 1px solid var(--line-2, rgba(255,255,255,.12)); font-size: 13px; }
+  .obs-panel p { flex-basis: 100%; margin: 0; color: var(--mut); } .obs-panel label { display: inline-flex; align-items: center; gap: 6px; }
+  .esc-nueva { display: inline-flex; gap: 6px; } .esc-nueva input { width: 170px; } .esc-trans { display: inline-flex; align-items: center; gap: 6px; color: var(--mut); font-size: 13px; }
   .pe-redes { margin-top: 14px; padding: 12px; border: 1px solid var(--line-2, rgba(255,255,255,.12)); border-radius: 12px; }
   .pe-redes > b { display: block; } .pe-redes > small { display: block; color: var(--mut); margin: 2px 0 10px; }
   .pe-redes-l { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px 12px; }
@@ -760,6 +768,19 @@
       <span id="saved">✓ Guardado</span>
       <button class="btn" onclick="testAlert()" title="Sale aquí y en OBS / TikTok LIVE Studio (no cuenta para la meta)">Probar alerta</button>
     </div>
+    <div class="esc-bar" id="escBar"><b title="Guarda cómo tienes los overlays ahora (cuáles salen, dónde y de qué tamaño) y cambia entre ellos en el directo">🎬 Tus escenas</b>
+      <span id="escLista"></span>
+      <span class="esc-nueva"><input id="escNombre" class="nolink" maxlength="24" placeholder="Para jugar, Para hablar…"><button class="btn" id="escGuardar">＋ Guardar la de ahora</button></span>
+      <label class="esc-trans" id="escObsF" hidden>Con la escena de OBS <select id="escObs" class="nolink"></select></label>
+      <button class="btn" id="obsBtn" type="button" title="Conecta AlAire con OBS para que tus escenas cambien también la de OBS (tu cámara, tu juego…)">🔌 OBS</button>
+      <label class="esc-trans">Transición <select id="escTrans" class="nolink"><option value="suave">Se mueven suave</option><option value="fundido">Fundido</option><option value="zoom">Zoom</option><option value="deslizar">Entran por los lados</option><option value="rebote">Rebote</option><option value="giro">Giro</option><option value="desenfoque">Desenfoque</option><option value="cortina">Cortina</option><option value="">Sin transición</option></select></label>
+      <div class="obs-panel" id="obsPanel" hidden>
+        <p><b>Conectar con OBS</b> · así, al cambiar de escena aquí o desde el Deck, OBS cambia también a la suya (con tu cámara, tu juego…). En OBS: <b>Herramientas → Ajustes del servidor WebSocket</b> → marca «Activar servidor WebSocket» y copia la contraseña.</p>
+        <label><input type="checkbox" id="obsOn" class="nolink"> Conectar</label>
+        <label>Puerto <input type="number" id="obsPuerto" class="nolink" min="1" max="65535" value="4455" style="width:80px"></label>
+        <label>Contraseña <input type="password" id="obsClave" class="nolink" autocomplete="off" placeholder="la de OBS" style="width:160px"></label>
+        <button class="btn pri" id="obsGuardar" type="button">Guardar</button> <span id="obsEstado"></span>
+      </div></div>
     <div class="bar vp"><span class="lbvp">👁 Vista previa</span><div class="seg" id="data"><button data-v="demo" class="on">Datos de ejemplo</button><button data-v="vivo">En vivo</button></div><div class="seg" id="bg"><button data-v="oscuro" class="on">Fondo oscuro</button><button data-v="claro">Fondo claro</button></div><label class="chk" title="Enseña el recuadro y el nombre de cada overlay en la vista previa"><input type="checkbox" id="marcos" class="nolink" checked> Ver marcos</label>
       <label class="chk" title="Guías en la vista previa, se pega solo a márgenes, centro y a los demás, y botones para centrar y alinear"><input type="checkbox" id="ayudaCol" class="nolink" checked> Ayuda para colocar</label>
       <label class="lienzo" title="La resolución de tu OBS o TikTok LIVE Studio (Ajustes → Vídeo → Resolución base)">Lienzo <select id="lienzoSel" class="nolink"></select>
@@ -1226,12 +1247,74 @@ $('marcos').addEventListener('change', e => { document.body.classList.toggle('si
 scene.addEventListener('pointerdown', e => { if (e.target === scene) elegir(null); });
 // ---- ajustes guardados en el panel (así el «Todo en uno» y esta página recuerdan todo) ----
 const uiKey = el => (el.dataset.o || '') + ':' + el.dataset.k;
+// ---- escenas: cuáles salen, dónde y de qué tamaño (los dos formatos), para cambiar en el directo con una transición ----
+let ESCENAS = [], ESC_ACT = '', TRANS_YA = '';
+const copia = o => JSON.parse(JSON.stringify(o || {}));
+function pintarEscenas() {
+  $('escLista').innerHTML = ESCENAS.map(e => `<span class="esc-chip${e.id === ESC_ACT ? ' on' : ''}"><button data-poner="${e.id}" title="Poner esta escena">${String(e.nombre).replace(/&/g, '&amp;').replace(/</g, '&lt;')}</button><button data-borrar="${e.id}" title="Borrar esta escena">✕</button></span>`).join('')
+    || '<small>Coloca los overlays como quieras y guárdalo con un nombre.</small>';
+  if (typeof pintarObs === 'function' && OBS) pintarObs();
+  $('escTrans').value = $('escTrans').dataset.v ?? 'suave';
+}
+function ponerEscena(id) {
+  const e = ESCENAS.find(x => x.id === id); if (!e) return;
+  if (e.obs) fetch('/api/obs/escena', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nombre: e.obs }) }).then(r => r.json()).then(r => r.error && avisoObs('⚠ OBS: ' + r.error)).catch(() => {});
+  POS = copia(e.pos); TAMS = copia(e.tams); SHOW = { h: { ...e.show?.h }, v: { ...e.show?.v } }; ORDEN = { h: [...(e.orden?.h || [])], v: [...(e.orden?.v || [])] };
+  ESC_ACT = id; TRANS_YA = $('escTrans').value;
+  sincronizarMedidas(); OVS = lay(fmtV).ovs; render(); pintarSel(); pintarEscenas(); guardar();
+}
+$('escLista').addEventListener('click', e => {
+  const p = e.target.closest('[data-poner]'), b = e.target.closest('[data-borrar]');
+  if (p) ponerEscena(p.dataset.poner);
+  if (b && confirm('¿Borrar esta escena? Tus overlays se quedan como están.')) { ESCENAS = ESCENAS.filter(x => x.id !== b.dataset.borrar); if (ESC_ACT === b.dataset.borrar) ESC_ACT = ''; pintarEscenas(); guardar(); }
+});
+$('escGuardar').onclick = () => {
+  const nombre = $('escNombre').value.trim(); if (!nombre) { $('escNombre').focus(); return; }
+  const ya = ESCENAS.find(x => x.nombre.toLowerCase() === nombre.toLowerCase()); // mismo nombre: se actualiza
+  const e = { id: ya?.id || Math.random().toString(36).slice(2, 9), nombre, show: copia(SHOW), pos: copia(POS), tams: copia(TAMS), orden: copia(ORDEN) };
+  if (ya) Object.assign(ya, e); else ESCENAS.push(e);
+  ESC_ACT = e.id; $('escNombre').value = ''; pintarEscenas(); guardar();
+  if (!ya) setTimeout(async () => { // su botón en el Deck (sección «Escenas»), para cambiar desde el móvil
+    try {
+      const { botones } = await (await fetch('/api/botonera')).json();
+      if (botones.some(b => b.escena === e.id)) return;
+      botones.push({ emoji: '🎬', nombre: nombre.slice(0, 30), grupo: 'Escenas', escena: e.id, volumen: .7, segundos: 6 });
+      await fetch('/api/botonera', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ botones }) });
+    } catch {}
+  }, 800); // después de guardarla, para que el Deck ya la conozca
+};
+$('escTrans').addEventListener('change', e => { e.target.dataset.v = e.target.value; guardar(); });
+// la lista que va a OBS de cada escena (con tu estilo de ahora): así el Deck la puede poner aunque esta página esté cerrada
+function listasDe(e) {
+  const antes = [POS, TAMS, SHOW, ORDEN];
+  POS = e.pos || {}; TAMS = e.tams || {}; SHOW = { h: { ...e.show?.h }, v: { ...e.show?.v } }; ORDEN = { h: [...(e.orden?.h || [])], v: [...(e.orden?.v || [])] };
+  try { return { h: escenaFor('h'), v: escenaFor('v') }; } finally { [POS, TAMS, SHOW, ORDEN] = antes; }
+}
+// ---- OBS ----
+var OBS = {}; // var: pintarEscenas la mira antes de llegar aquí
+const avisoObs = t => { $('obsEstado').textContent = t; };
+function pintarObs(o = OBS) {
+  OBS = o; $('obsOn').checked = !!o.on; $('obsPuerto').value = o.puerto || 4455; $('obsClave').placeholder = o.hayClave ? '•••••• (guardada)' : 'la de OBS';
+  $('obsBtn').textContent = o.conectado ? '🟢 OBS' : '🔌 OBS';
+  avisoObs(!o.on ? 'Sin conectar' : o.conectado ? `✓ Conectado · ${o.escenas.length} escenas` : (o.error || 'Conectando…'));
+  const e = ESCENAS.find(x => x.id === ESC_ACT);
+  $('escObsF').hidden = !o.on || !e;
+  if (e) $('escObs').innerHTML = '<option value="">No cambiar OBS</option>' + [...new Set([...(o.escenas || []), ...(e.obs ? [e.obs] : [])])].map(n => `<option>${String(n).replace(/&/g, '&amp;').replace(/</g, '&lt;')}</option>`).join(''), $('escObs').value = e.obs || '';
+}
+$('obsBtn').onclick = () => { $('obsPanel').hidden = !$('obsPanel').hidden; };
+$('obsGuardar').onclick = async () => {
+  const b = { on: $('obsOn').checked, puerto: Number($('obsPuerto').value) }; if ($('obsClave').value) b.clave = $('obsClave').value;
+  $('obsClave').value = ''; avisoObs('Conectando…');
+  try { pintarObs(await (await fetch('/api/obs', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) })).json()); } catch {}
+};
+$('escObs').addEventListener('change', e => { const x = ESCENAS.find(y => y.id === ESC_ACT); if (x) { x.obs = e.target.value; guardar(); } });
+fetch('/api/obs').then(r => r.json()).then(pintarObs).catch(() => {});
 function snapshotUI() {
   const controls = {};
   document.querySelectorAll('[data-k]').forEach(el => {
     controls[uiKey(el)] = el.classList.contains('seg') ? el.querySelector('.on')?.dataset.v : el.type === 'checkbox' ? el.checked : el.value;
   });
-  return { controls, useAcc: $('useAcc').checked, acc: $('acc').value, show: SHOW, solo: SOLO, soloTw: 2, junto: JUNTO, pos: POS, tams: TAMS, imagenes: IMAGENES, orden: ORDEN, lienzo: LIENZO, efx: EFX, paletas: MIS_PAL, porTema: { ...PORTEMA, [temaElegido()]: leerTemaAj() } };
+  return { controls, escenas: ESCENAS.map(e => ({ ...e, listas: listasDe(e) })), escAct: ESC_ACT, trans: $('escTrans').dataset.v ?? 'suave', useAcc: $('useAcc').checked, acc: $('acc').value, show: SHOW, solo: SOLO, soloTw: 2, junto: JUNTO, pos: POS, tams: TAMS, imagenes: IMAGENES, orden: ORDEN, lienzo: LIENZO, efx: EFX, paletas: MIS_PAL, porTema: { ...PORTEMA, [temaElegido()]: leerTemaAj() } };
 }
 function restoreUI(ui) {
   const c = ui.controls || {};
@@ -1245,6 +1328,7 @@ function restoreUI(ui) {
   });
   // colores y letra: los del tema elegido (las letras tuyas pueden no estar aún en la lista)
   PORTEMA = ui.porTema || {}; temaAj = temaElegido(); MIS_PAL = Array.isArray(ui.paletas) ? ui.paletas : []; pintarPaletas();
+  if (Array.isArray(ui.escenas)) ESCENAS = ui.escenas; ESC_ACT = ui.escAct || ''; if (ui.trans !== undefined) $('escTrans').dataset.v = ui.trans; pintarEscenas();
   ponerTemaAj(PORTEMA[temaAj] || Object.fromEntries(AJ.map(k => [k, c[':' + k]])));
   pintarEspCol();
   if (ui.useAcc !== undefined) $('useAcc').checked = ui.useAcc;
@@ -1360,8 +1444,9 @@ function guardar() {
   gt = setTimeout(async () => {
     anotarPaso();
     try {
+      const trans = TRANS_YA; TRANS_YA = '';
       await fetch('/api/escena', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ui: snapshotUI(), escena: { h: escenaFor('h'), v: escenaFor('v'), lienzo: LIENZO } }) });
+        body: JSON.stringify({ ui: snapshotUI(), escena: { h: escenaFor('h'), v: escenaFor('v'), lienzo: LIENZO }, trans }) });
       const el = $('saved'); el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 1800);
     } catch {}
   }, 350);
@@ -1592,6 +1677,11 @@ async function saveGoal() {
 }
 // cargamos la meta actual
 if (!captura) { const ws = new WebSocket(`ws://${location.host}`); ws.onmessage = m => { const d = JSON.parse(m.data);
+  if (d.type === 'obs') pintarObs(d.obs);
+  if (d.type === 'escena-puesta' && d.id !== ESC_ACT) fetch('/api/escena').then(r => r.json()).then(({ ui }) => { // la pusieron desde el Deck
+    if (!ui) return; POS = ui.pos || {}; TAMS = ui.tams || {}; SHOW = { h: { ...ui.show?.h }, v: { ...ui.show?.v } }; ORDEN = { h: [...(ui.orden?.h || [])], v: [...(ui.orden?.v || [])] };
+    ESC_ACT = d.id; sincronizarMedidas(); OVS = lay(fmtV).ovs; render(); pintarSel(); pintarEscenas();
+  }).catch(() => {});
   if (d.type === 'init') { const g = d.config.goal || {}; $('gTitle').value = g.title || ''; $('gTarget').value = g.target || 5000; $('gSub').value = g.subValue || 500; $('gKeep').checked = g.keep !== false; ws.close(); } }; }
 document.querySelectorAll('.seg').forEach(s => s.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;

@@ -11,6 +11,16 @@
   html, body { margin: 0; background: transparent; overflow: hidden; }
   #scene { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
   #scene iframe { position: absolute; border: 0; background: transparent; }
+  /* transición al cambiar de escena (Overlays → Tus escenas) */
+  #scene.anim iframe { transition: left .7s cubic-bezier(.2,.8,.2,1), top .7s cubic-bezier(.2,.8,.2,1), width .7s, height .7s, opacity .5s, transform .6s cubic-bezier(.2,.8,.2,1), filter .5s; }
+  #scene.t-rebote iframe { transition-timing-function: cubic-bezier(.34,1.56,.64,1); transition-duration: .8s; }
+  #scene { transition: opacity .3s, clip-path .45s cubic-bezier(.7,0,.3,1); clip-path: inset(0 0 0 0); } #scene.fuera { opacity: 0; } #scene.tapa { clip-path: inset(0 100% 0 0); }
+  #scene iframe.entra, #scene iframe.sale { opacity: 0; pointer-events: none; }
+  #scene.t-zoom iframe.entra, #scene.t-zoom iframe.sale { transform: scale(.6); }
+  #scene.t-rebote iframe.entra, #scene.t-rebote iframe.sale { transform: scale(.2); }
+  #scene.t-giro iframe.entra, #scene.t-giro iframe.sale { transform: rotate(-120deg) scale(.3); }
+  #scene.t-desenfoque iframe.entra, #scene.t-desenfoque iframe.sale { filter: blur(24px); transform: scale(1.08); }
+  #scene.t-deslizar iframe.entra, #scene.t-deslizar iframe.sale { opacity: 1; transform: translateX(var(--dx, -150%)); }
   #aviso { position: absolute; left: 24px; top: 24px; font: 600 22px "Segoe UI", sans-serif; color: #fff;
     text-shadow: 0 1px 3px #000; display: none; }
 </style>
@@ -61,7 +71,18 @@ function estilo(list) {
   ESTILO.forEach(k => p.has(k) && q.set(k, p.get(k)));
   return q.toString();
 }
-function aplicar(escena) {
+// al cambiar de escena: fundido (se va todo y vuelve) o los overlays se mueven a su sitio nuevo
+let tT;
+function cambiar(escena, trans) {
+  clearTimeout(tT);
+  scene.className = '';
+  // todo de golpe: se va (fundido) o se tapa (cortina), se cambia y vuelve
+  if (trans === 'fundido' || trans === 'cortina') { const c = trans === 'fundido' ? 'fuera' : 'tapa'; scene.classList.add(c); tT = setTimeout(() => { aplicar(escena); scene.classList.remove(c); }, trans === 'fundido' ? 320 : 470); return; }
+  // cada overlay: los que siguen se mueven a su sitio, los nuevos entran y los que sobran salen
+  if (['suave', 'zoom', 'deslizar', 'rebote', 'giro', 'desenfoque'].includes(trans)) { scene.classList.add('anim', 't-' + trans); aplicar(escena, true); tT = setTimeout(() => { scene.className = ''; }, 1000); return; }
+  aplicar(escena);
+}
+function aplicar(escena, animar = false) {
   const m = escena && escena.lienzo && escena.lienzo[FMT];
   if (m && (m.W !== W || m.H !== H)) { W = m.W; H = m.H; scene.style.width = W + 'px'; scene.style.height = H + 'px'; fit(); }
   const list = ((escena && escena[FMT]) || []).map(dePlataforma), propios = new Set(list);
@@ -97,7 +118,11 @@ function aplicar(escena) {
     let src = o.src;
     if (DEMO) src += (src.includes('?') ? '&' : '?') + 'demo=1&mudo=1';
     let f = frames.get(o.id);
-    if (!f) { f = document.createElement('iframe'); f.allow = 'autoplay'; f.setAttribute('allowtransparency', 'true'); scene.appendChild(f); frames.set(o.id, f); }
+    if (!f) {
+      f = document.createElement('iframe'); f.allow = 'autoplay'; f.setAttribute('allowtransparency', 'true'); scene.appendChild(f); frames.set(o.id, f);
+      if (animar) { f.classList.add('entra'); requestAnimationFrame(() => requestAnimationFrame(() => f.classList.remove('entra'))); }
+      f.style.setProperty('--dx', o.x + o.w / 2 < W / 2 ? '-150%' : '150%'); // «entran por los lados»: por el lado más cerca
+    }
     // solo se recarga si cambió su enlace (así el chat no se vacía al mover otra cosa)
     if (f.dataset.src !== src) { f.dataset.src = src; f.src = src; }
     // capas: en el orden de la lista (lo eliges en Overlays → Capa); efectos y pantallas siempre encima
@@ -105,7 +130,7 @@ function aplicar(escena) {
     let { x, y } = o; if (o.id === 'promo') { x = Math.max(0, Math.min(W - o.w, x)); y = Math.max(0, Math.min(H - o.h, y)); } // no se saca de la pantalla
     Object.assign(f.style, { left: x + 'px', top: y + 'px', width: o.w + 'px', height: o.h + 'px' });
   }
-  for (const [id, f] of frames) if (!keep.has(id)) { f.remove(); frames.delete(id); }
+  for (const [id, f] of frames) if (!keep.has(id)) { frames.delete(id); if (animar) { f.classList.add('sale'); setTimeout(() => f.remove(), 800); } else f.remove(); }
 }
 
 let version = null;
@@ -116,7 +141,7 @@ function conectar() {
     // la app se reinició con cambios: se recarga todo (OBS no lo hace solo)
     if (d.type === 'init' && d.version) { if (version && version !== d.version) return location.reload(); version = d.version; }
     if (d.type === 'init') aplicar(d.config && d.config.escena);
-    if (d.type === 'escena') aplicar(d.escena);
+    if (d.type === 'escena') cambiar(d.escena, d.trans);
   };
   ws.onclose = () => setTimeout(conectar, 2000);
 }

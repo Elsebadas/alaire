@@ -4,7 +4,7 @@ App de escritorio para streamers: multichat, alertas, meta, tops y overlays para
 (Twitch y YouTube en camino), con una **tienda de módulos** que se descargan aparte.
 
 ## Abrir
-Doble clic en **«Abrir AlAire.bat»**.
+Descarga el instalador en **Releases**. Desde el código: `npm install` y `npm start`.
 - Usa el puerto **3000**: cierra antes el panel antiguo (su ventana de consola).
 - Cerrar la ventana no apaga los overlays: la app sigue en la bandeja (junto al reloj). Para cerrarla: clic derecho → **Salir**.
 - En OBS: una fuente de navegador con `http://localhost:3000/overlay/todo.html` (1920×1080);

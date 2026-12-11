@@ -170,7 +170,9 @@ module.exports = function lector({ app, wss, broadcast, DATA_DIR, esPremium, ins
       broadcast({ type: 'lector', id: m.id, url: '/lector/audio/' + path.basename(archivo), efecto: m.voz.efecto,
         volumen: cfg.volumen, user: m.user, platform: m.platform, texto: m.texto, donacion: m.donacion, donde: cfg.donde || 'overlay' });
       // si no hay ningún overlay abierto que avise de que acabó, pasamos al siguiente igualmente
-      const estimado = Math.min(45000, 4000 + m.habla.length * 85 / (Number(m.voz.velocidad) || 1));
+      // de sobra: si se corta antes de tiempo, el siguiente mensaje pisa al que aún suena (sonaba entrecortado). Ardilla y gigante cambian la duración
+      const ritmo = { ardilla: 1.45, gigante: 0.72 }[m.voz.efecto] || 1;
+      const estimado = Math.min(90000, (6000 + m.habla.length * 110 / (Number(m.voz.velocidad) || 1)) / ritmo);
       m.timer = setTimeout(() => terminar(m.id), estimado);
       setTimeout(() => fs.rm(archivo, { force: true }, () => {}), 5 * 60000);
     } catch (e) {

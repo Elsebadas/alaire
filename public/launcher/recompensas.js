@@ -5,6 +5,15 @@ const TIPO_REC = {
   regalo: '🎁 Regalo de TikTok', kicks: '🟩 Kicks de Kick', bits: '💜 Bits de Twitch', superchat: '💲 Super Chat de YouTube', sub: '⭐ Suscripción / miembro', subsregaladas: '🎉 Subs regaladas',
   canje: '🏆 Canje de puntos', follow: '➕ Seguidor nuevo', host: '📢 Host / raid',
 };
+// separadas por plataforma, como en Alertas: los regalos, Kicks, bits y Super Chats son de una sola; el resto se elige
+const PLAT_REC = { tiktok: 'TikTok', kick: 'Kick', twitch: 'Twitch', youtube: 'YouTube' };
+const SOLO_DE = { regalo: 'tiktok', kicks: 'kick', bits: 'twitch', superchat: 'youtube' };
+const NO_EN = { canje: ['tiktok', 'youtube'], host: ['tiktok'], subsregaladas: ['tiktok'] }; // donde no existen
+const PRIMERO = { tiktok: 'regalo', kick: 'kicks', twitch: 'bits', youtube: 'superchat' };
+const tipoEn = (t, p) => SOLO_DE[t] ? SOLO_DE[t] === p : !(NO_EN[t] || []).includes(p);
+const reglaEn = (r, p) => !p || tipoEn(r.tipo, p) && (SOLO_DE[r.tipo] || !r.plataforma || r.plataforma === 'ambas' || r.plataforma === p);
+let REC_PLAT = PLAT_REC[localStorage.getItem('recPlat')] ? localStorage.getItem('recPlat') : '';
+const REC_ABIERTA = new Set(); // reglas con un regalo elegido en las que pulsaste «Cambiar»
 const EFECTO_REC = { ninguno: 'Sin efecto', ...Object.fromEntries(Object.entries(Efectos.lista).map(([k, v]) => [k, v.n])) };
 
 // ideas para empezar cada especial (se pueden cambiar después)
@@ -62,9 +71,11 @@ function pintarRec() {
   const f = $('recFiltro'), fv = f.value;
   f.innerHTML = `<option value="">Todas</option><option value="-">Siempre (sin temporada)</option>` + Object.entries(temps).map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join('');
   f.value = fv;
-  const lista = REC.reglas.map((r, i) => ({ r, i })).filter(({ r }) => !fv || (fv === '-' ? !r.temporada : r.temporada === fv));
+  $('recPlats').innerHTML = [['', 'Todas'], ...Object.entries(PLAT_REC)].map(([p, n]) => `<button data-p="${p}" class="${p === REC_PLAT ? 'on' : ''}">${p ? `<i class="pt" style="--pc:var(--${{ tiktok: 'tt', kick: 'kick', twitch: 'twitch', youtube: 'yt' }[p]})"></i>` : ''}${n} <small>${REC.reglas.filter(r => reglaEn(r, p)).length}</small></button>`).join('');
+  $('recPlats').querySelectorAll('button').forEach(b => b.onclick = () => { REC_PLAT = b.dataset.p; localStorage.setItem('recPlat', REC_PLAT); pintarRec(); });
+  const lista = REC.reglas.map((r, i) => ({ r, i })).filter(({ r }) => reglaEn(r, REC_PLAT) && (!fv || (fv === '-' ? !r.temporada : r.temporada === fv)));
   $('recVacio').hidden = REC.reglas.length > 0;
-  $('recLista').innerHTML = lista.map(({ r, i }) => reglaHTML(r, i)).join('');
+  $('recLista').innerHTML = lista.map(({ r, i }) => reglaHTML(r, i)).join('') || (REC.reglas.length ? `<p class="vacio">No tienes recompensas de ${PLAT_REC[REC_PLAT] || 'este filtro'}. Pulsa <b>＋ Nueva recompensa</b>.</p>` : '');
 
   // galería
   $('recGaleria').innerHTML = REC.imagenes.length ? REC.imagenes.map(n => `<div class="it" title="${esc(n)}"><img src="/recompensas/img/${encodeURIComponent(n)}" alt=""><button onclick="borrarImg('${esc(n)}')">✕</button></div>`).join('')
@@ -118,7 +129,13 @@ function cintaHTML(r, i) {
     <b>${g ? esc(g.es || g.nombre) : 'Cualquiera'}</b><small>${g ? g.monedas.toLocaleString('es') + ' ' + (g.monedas === 1 ? ud.replace(/s$/, '') : ud) : 'con mínimo'}</small></button>`;
   const buscar = r.tipo === 'regalo' ? `<div class="buscar-reg"><input type="text" placeholder="¿Otro regalo? Escribe su nombre en inglés (Perfume, Hearts…)" onkeydown="if(event.key==='Enter')buscarRegalo(${i}, this)">
     <button class="btn" onclick="buscarRegalo(${i}, this.previousElementSibling)">🔍 Buscar</button><span class="nota-cinta">Los que te manden en directo también aparecen solos.</span></div>` : '';
-  return `<div class="cinta-reg">${tile(null, !r.nombre)}${lista.map(g => tile(g, g.nombre === r.nombre)).join('')}</div>${buscar}`;
+  if (r.nombre && !REC_ABIERTA.has(r.id)) { // ya elegido: solo ese, y un botón para cambiarlo
+    const g = lista.find(x => x.nombre === r.nombre) || { nombre: r.nombre, monedas: 0 };
+    return `<div class="cinta-reg">${tile(g, true)}<button class="btn" style="align-self:center" onclick="REC_ABIERTA.add('${esc(r.id)}');pintarRec()">↺ Cambiar regalo</button></div>`;
+  }
+  // los regalos que ya tienen su recompensa (del mismo tipo y temporada) no se repiten
+  const usados = new Set(REC.reglas.filter(x => x !== r && x.tipo === r.tipo && x.nombre && (x.temporada || '') === (r.temporada || '')).map(x => x.nombre));
+  return `<div class="cinta-reg">${tile(null, !r.nombre)}${lista.filter(g => !usados.has(g.nombre) || g.nombre === r.nombre).map(g => tile(g, g.nombre === r.nombre)).join('')}</div>${buscar}`;
 }
 async function buscarRegalo(i, input) {
   const n = input.value.trim(); if (!n) return input.focus();
@@ -134,7 +151,7 @@ async function buscarRegalo(i, input) {
 function elegirRegalo(i, nombre) {
   const r = REC.reglas[i], g = nombre && (r.tipo === 'kicks' ? REGALOS.kick : REGALOS.tiktok).find(x => x.nombre === nombre);
   r.nombre = nombre || ''; r.alias = g && g.es && g.es !== g.nombre ? [g.es] : []; r.min = 0;
-  pintarRec(); guardarRec();
+  REC_ABIERTA.delete(r.id); pintarRec(); guardarRec();
 }
 function reglaHTML(r, i) {
   const temps = REC.temporadas;
@@ -142,7 +159,7 @@ function reglaHTML(r, i) {
   return `<div class="regla${r.on ? '' : ' off'}" data-i="${i}">
     <div class="fila">
       <input type="checkbox" data-c="on" ${r.on ? 'checked' : ''} title="Encendida">
-      <select data-c="tipo" class="cuando">${Object.entries(TIPO_REC).map(([k, t]) => opt(k, t, r.tipo)).join('')}</select>
+      <select data-c="tipo" class="cuando">${Object.entries(TIPO_REC).filter(([k]) => k === r.tipo || !REC_PLAT || tipoEn(k, REC_PLAT)).map(([k, t]) => opt(k, t, r.tipo)).join('')}</select>
       ${detalle(r, i)}
       <select data-c="temporada" class="temp">${opt('', 'Siempre', r.temporada)}${Object.entries(temps).map(([k, t]) => opt(k, 'Solo en ' + t, r.temporada)).join('')}</select>
       <button class="btn" onclick="probarRegla(${i})" title="Sale en OBS / TikTok LIVE Studio como prueba (no cuenta para la meta)">📡 Probar</button>
@@ -186,7 +203,7 @@ function cambio(e) {
   else if (e.target.type === 'number' || e.target.type === 'range') r[c] = Number(e.target.value) || 0;
   else r[c] = e.target.value;
   if (c === 'efecto') r.fx = null;
-  if (c === 'tipo') { r.nombre = ''; r.alias = []; r.min = 0; r.plataforma = 'ambas'; }
+  if (c === 'tipo') { r.nombre = ''; r.alias = []; r.min = 0; r.plataforma = REC_PLAT && !SOLO_DE[r.tipo] ? REC_PLAT : 'ambas'; } // en la pestaña de una plataforma, solo para esa
   if (c === 'plataforma' && r.tipo === 'canje' && r.plataforma === 'twitch') r.nombre = '';
   if (['tipo', 'on', 'imagen', 'temporada', 'plataforma', 'tarjeta', 'efecto'].includes(c) || (c === 'efecto' && r.efecto === 'susto' && r.tarjeta)) {
     if (c === 'efecto' && r.efecto === 'susto') r.tarjeta = false; // el susto va solo, a pantalla completa
@@ -213,7 +230,7 @@ $('recLista').addEventListener('input', e => { if (e.target.type === 'range' && 
 $('recFiltro').onchange = pintarRec;
 
 function nuevaRegla(base = {}) {
-  REC.reglas.unshift({ id: Math.random().toString(36).slice(2, 10), on: true, tipo: 'regalo', plataforma: 'ambas', nombre: '', min: 0,
+  REC.reglas.unshift({ id: Math.random().toString(36).slice(2, 10), on: true, tipo: PRIMERO[REC_PLAT] || 'regalo', plataforma: 'ambas', nombre: '', min: 0,
     temporada: REC.especial || '', sonido: '', volumen: 0.7, imagen: '', efecto: 'ninguno', texto: '', tarjeta: true, segundos: 0, ...base });
   $('recFiltro').value = ''; pintarRec(); guardarRec();
 }

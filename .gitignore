@@ -6,3 +6,6 @@ perfil-ventana/
 config.json
 *.log
 public/fondos/deadlock.jpg
+
+# lanzadores de tu PC (abrir la app desde esta carpeta): no se suben
+*.bat

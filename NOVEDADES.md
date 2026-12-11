@@ -1,3 +1,14 @@
+## Novedades de la versión 0.3.1
+
+- **Escenas de overlays con transición**: en Overlays → «🎬 Tus escenas», coloca tus overlays como quieras y guárdalo con un nombre («Para jugar», «Para hablar»…). Pulsa una escena y tus overlays cambian en OBS y TikTok LIVE Studio con una transición: se mueven suave, fundido o zoom. Vale para todas tus plataformas y guarda horizontal y vertical.
+- **El Multichat en el móvil, como en el PC**: arriba los espectadores, cada plataforma y las donaciones. Si estás en directo, tu directo sale arriba a la izquierda y los regalos a su lado. El chat unificado va abajo. Ya no hay que cambiar de pestaña.
+- **Conexión con OBS**: en Overlays → Tus escenas, pulsa «🔌 OBS», activa el servidor WebSocket de OBS y pon su contraseña. Cada escena de AlAire puede cambiar también una escena de OBS (tu cámara, tu juego…).
+- **Tus escenas en el Deck**: cada escena nueva crea su botón en la sección «Escenas» del Deck. Al pulsarlo cambian los overlays y, si la conectaste, la escena de OBS.
+- **Más transiciones para las escenas**: además de suave, fundido y zoom, ahora hay «Entran por los lados», rebote, giro, desenfoque y cortina.
+- **Arreglo: el lector de chat ya no se entrecorta cuando hay muchos mensajes**. Antes, a veces empezaba el siguiente mensaje antes de que acabara el que sonaba (sobre todo con las voces Gigante y Ardilla), y en directos largos el audio se iba cargando.
+- **Recompensas por plataforma**: pestañas TikTok, Kick, Twitch y YouTube, como en Alertas. Cada una enseña solo sus recompensas y, al crear una, ya sale con lo de esa plataforma.
+- **Regalos más claros en Recompensas**: al elegir un regalo, solo queda ese (con «↺ Cambiar regalo»). Los regalos que ya tienen su recompensa no se repiten en las demás.
+
 ## Novedades de la versión 0.3.0
 
 - **Colores propios sobre el fondo animado**: en Personalizar pantallas, con un paquete y el fondo «Animado», «Colores → Elegir los míos» tiñe el fondo animado con tus dos colores.

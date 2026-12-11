@@ -45,14 +45,15 @@ window.LectorAudio = (() => {
       // ardilla / gigante: cambiar la velocidad SIN conservar el tono
       const ritmo = efecto === 'ardilla' ? 1.45 : efecto === 'gigante' ? 0.72 : 1;
       a.playbackRate = ritmo; a.preservesPitch = a.mozPreservesPitch = a.webkitPreservesPitch = ritmo === 1;
-      let fx = null, fin = false;
-      const acabar = () => { if (fin) return; fin = true; fx?.parar?.(); if (sonando?.a === a) sonando = null; resolve(); };
+      let fx = null, fin = false, nodos = [];
+      // al acabar se desconecta todo: si no, en un directo largo se acumulan cientos y el audio empieza a cortarse
+      const acabar = () => { if (fin) return; fin = true; fx?.parar?.(); nodos.forEach(n => { try { n.disconnect(); } catch {} }); if (sonando?.a === a) sonando = null; resolve(); };
       try {
         const c = contexto(); c.resume?.();
         const src = c.createMediaElementSource(a);
         fx = cadena(c, src, efecto);
         const vol = c.createGain(); vol.gain.value = mudo ? 0 : Math.max(0, Math.min(1, volumen));
-        fx.salida.connect(vol).connect(c.destination);
+        fx.salida.connect(vol).connect(c.destination); nodos = [src, fx.salida, vol];
       } catch { a.volume = mudo ? 0 : volumen; } // sin Web Audio: suena sin efecto
       a.onended = acabar; a.onerror = acabar;
       sonando = { a, acabar };

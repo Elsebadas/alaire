@@ -156,28 +156,31 @@
     .campos { grid-template-columns:1fr 1fr; }
     .acciones button { flex:1 1 auto; }
     .cfg button.main { flex:1 1 100%; padding:11px; }
-    .stats { grid-template-columns:1fr 1fr; gap:6px; padding:8px 10px; }
-    .stat { padding:8px 10px; border-radius:12px; }
-    .stat .val { font-size:22px; }
+    /* como el panel del PC: espectadores, plataformas y donaciones arriba; directo a la izquierda, regalos a la derecha y el chat abajo */
+    .stats { grid-auto-flow:column; grid-template-columns:none; grid-auto-columns:minmax(92px, max-content); overflow-x:auto; gap:6px; padding:8px 10px; scrollbar-width:none; } /* una sola fila: se desliza si no cabe */
+    .stat { padding:7px 9px; border-radius:12px; }
+    .stat .lbl { font-size:11px; }
+    .stat .val { font-size:20px; margin:2px 0 0; }
+    .stat .sub { display:none; }
     #sTT, #sKK, #sTW, #sYT { display:none; } /* en el móvil el estado ya lo indica el punto verde */
-    .stat.total { grid-column:1 / -1; display:flex; align-items:baseline; gap:10px; }
-    .stat.total .val { font-size:30px; }
-    .stat.don { display:none; }
-    .tabs { display:flex; gap:6px; padding:0 10px 8px; }
-    .tabs button { flex:1; white-space:nowrap; padding:9px 4px; background:var(--card); border:1px solid var(--line); color:var(--mut); border-radius:10px; }
-    .tabs button.on { color:var(--txt); border-color:var(--acc); background:rgba(139,108,255,.14); }
-    .badge { background:var(--gold); color:#000; border-radius:9px; padding:0 6px; font-size:11px; font-weight:700; margin-left:4px; }
-    main { grid-template-columns:1fr; padding:0 10px calc(10px + env(safe-area-inset-bottom)); gap:0; }
-    main section, main.withStreams #secStreams { display:none; }
-    main section.on, main #secStreams.on { display:flex; }
-    main.withStreams { grid-template-rows:none; grid-template-columns:1fr; }
-    main.withStreams #secStreams, main.withStreams #secChat, main.withStreams #secGifts { grid-column:auto; grid-row:auto; }
+    .stat.total { min-width:142px; } .stat.total .val { font-size:22px; }
+    section h2 > :first-child { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    main { grid-template-columns:minmax(0,1.6fr) minmax(0,1fr); grid-template-rows:minmax(0,1fr); padding:0 10px calc(10px + env(safe-area-inset-bottom)); gap:8px; }
+    main.withStreams { grid-template-columns:minmax(0,1.6fr) minmax(0,1fr); grid-template-rows:minmax(0,1fr); }
+    main.withStreams #secChat, main.withStreams #secGifts { grid-column:auto; grid-row:auto; }
+    main #secStreams, main.withStreams #secStreams { display:none; }
+    /* en directo: el vídeo arriba a la izquierda, los regalos a su lado y el chat abajo a lo ancho */
+    main.vivoMovil { grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); grid-template-rows:minmax(150px,38%) minmax(0,1fr); }
+    main.vivoMovil #secStreams { display:flex; grid-column:1; grid-row:1; overflow-y:auto; }
+    main.vivoMovil #secGifts { grid-column:2; grid-row:1; } main.vivoMovil #secChat { grid-column:1 / -1; grid-row:2; }
     #btnStreams { display:none; }
-    .streams { grid-template-columns:1fr; padding:8px; overflow-y:auto; }
-    .player { max-height:none; }
-    .player.portrait { height:62vh; }
-    section h2 { display:none; }
-    .msg { font-size:15px; padding:4px 0; }
+    .streams, main.withStreams .streams[data-n] { grid-template-columns:1fr; padding:6px; gap:6px; }
+    .streams .shead, .streams .audio, .streams .qual, .streams .verdict, .streams .livestats { display:none; }
+    .player, main.withStreams .streams[data-n="1"] .player { max-height:none; }
+    .player.portrait { height:auto; width:100%; aspect-ratio:16 / 9 !important; } /* vertical: cabe entero en el recuadro */
+    section h2 { padding:7px 10px; font-size:12px; }
+    .msg { font-size:14px; padding:3px 0; }
+    .gift { padding:6px 8px; font-size:13px; }
   }
   html.en-app #btnOverlays, html.en-app #navBotonera { display:none; }
 </style>
@@ -402,7 +405,7 @@ function toggleStreams() {
   updatePlayers();
 }
 // los vídeos solo se cargan cuando se ven, para no gastar datos
-const streamsVisible = () => isMobile() ? currentTab === 'streams' : streamsOpenDesktop;
+const streamsVisible = () => isMobile() || streamsOpenDesktop; // en el móvil se ve solo cuando estás en directo
 
 function verdict(q, platform) {
   if (!q) return '';
@@ -493,6 +496,7 @@ function updatePlayers() {
   const vivos = ['TT', 'KK'].filter(id => !$('p' + id).closest('.scard').hidden).length;
   document.querySelector('.streams').dataset.n = vivos;
   $('sinDirecto').hidden = !!vivos;
+  $('main').classList.toggle('vivoMovil', isMobile() && !!vivos);
 }
 addEventListener('resize', () => updatePlayers());
 ['TT','KK'].forEach(id => $('av' + id).value = (localStorage.getItem('vol' + id) ?? 0.8));

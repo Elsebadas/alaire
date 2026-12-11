@@ -216,6 +216,7 @@ const TWITCH = require('./twitch')({ state, pushState, pushEvent, log, subValue 
 // encuestas y sorteos: el chat de todas las plataformas vota o se apunta
 const DINAMICAS = require('./dinamicas')({ app, broadcast: (...a) => broadcast(...a), log: (...a) => log(...a) });
 // pantallas de pausa, cola de partidas con viewers, resumen del directo y botonera del móvil
+const OBS = require('./obs')({ app, config, saveConfig, broadcast: (...a) => broadcast(...a), log: (...a) => log(...a) });
 const DIRECTO = require('./directo')({ app, state, config, saveConfig, broadcast: (...a) => broadcast(...a), log: (...a) => log(...a), DATA_DIR, PORT });
 const YOUTUBE = require('./youtube')({ state, pushState, pushEvent, log, subValue, DATA_DIR });
 // tus letras (fuentes) subidas desde la app
@@ -300,7 +301,7 @@ app.post('/api/proyecto', (req, res) => {
 require('./paquete-aplicar')({ app, config, saveConfig, broadcast: (...a) => broadcast(...a), ALERTAS, DIRECTO, DATA_DIR });
 const VERSION = String(Date.now());
 const OCULTA = '••••••••';
-const configPublica = () => ({ ...config, youtubeKey: config.youtubeKey ? OCULTA : '', pin: undefined, pinToken: undefined }); // la clave de YouTube y el PIN nunca salen del PC
+const configPublica = () => ({ ...config, youtubeKey: config.youtubeKey ? OCULTA : '', pin: undefined, pinToken: undefined, obs: config.obs && { ...config.obs, clave: undefined } }); // la clave de YouTube y el PIN nunca salen del PC
 
 wss.on('connection', (ws, req) => {
   ws.send(JSON.stringify({
@@ -482,19 +483,34 @@ app.post('/api/goal', (req, res) => {
 });
 // overlay «todo en uno»: la página de Overlays guarda sus ajustes y qué se muestra; el overlay se actualiza en vivo
 app.get('/api/escena', (req, res) => res.json({ ui: config.overlayUI || null, escena: config.escena || null }));
+// la lista de overlays de «Todo en uno» (la manda la página Overlays, o una escena guardada al ponerla desde el Deck)
+const limpiarEscena = list => (Array.isArray(list) ? list : []).slice(0, 40).map(o => ({ // hasta 40: los de serie + cámara + tus imágenes
+  id: String(o.id || '').slice(0, 20), on: o.on !== false, src: String(o.src || '').slice(0, 2000),
+  x: Number(o.x) || 0, y: Number(o.y) || 0, w: Number(o.w) || 100, h: Number(o.h) || 100,
+  filtro: ['solo', 'plataforma'].includes(o.filtro) ? o.filtro : '', // el enlace de cada plataforma cambia este parámetro
+})).filter(o => o.src.startsWith('/overlay/'));
+// poner una de tus escenas (Overlays → Tus escenas) sin tener abierta la página: desde el Deck. También cambia la escena de OBS si la elegiste
+app.post('/api/escenas/poner', async (req, res) => {
+  const ui = config.overlayUI || {}, e = (ui.escenas || []).find(x => x.id === req.body?.id);
+  if (!e) return res.status(404).json({ error: 'Esa escena ya no existe' });
+  if (e.listas) config.escena = { ...(config.escena || {}), h: limpiarEscena(e.listas.h), v: limpiarEscena(e.listas.v) };
+  for (const k of ['show', 'pos', 'tams', 'orden']) if (e[k]) ui[k] = e[k];
+  ui.escAct = e.id; config.overlayUI = ui; saveConfig();
+  broadcast({ type: 'escena', escena: config.escena, trans: ui.trans ?? 'suave' });
+  broadcast({ type: 'escena-puesta', id: e.id }); // la página Overlays, si está abierta, se pone igual
+  let obs = '';
+  if (e.obs) try { await OBS.ponerEscena(e.obs); } catch (err) { obs = err.message; }
+  res.json(obs ? { ok: true, aviso: 'Overlays cambiados, pero OBS: ' + obs } : { ok: true });
+});
 app.post('/api/escena', (req, res) => {
-  const { ui, escena } = req.body || {};
-  const clean = list => (Array.isArray(list) ? list : []).slice(0, 40).map(o => ({ // hasta 40: los de serie + cámara + tus imágenes
-    id: String(o.id || '').slice(0, 20), on: o.on !== false, src: String(o.src || '').slice(0, 2000),
-    x: Number(o.x) || 0, y: Number(o.y) || 0, w: Number(o.w) || 100, h: Number(o.h) || 100,
-    filtro: ['solo', 'plataforma'].includes(o.filtro) ? o.filtro : '', // el enlace de cada plataforma cambia este parámetro
-  })).filter(o => o.src.startsWith('/overlay/'));
+  const { ui, escena } = req.body || {}, trans = ['suave', 'fundido', 'zoom', 'deslizar', 'rebote', 'giro', 'desenfoque', 'cortina'].includes(req.body?.trans) ? req.body.trans : '';
+  const clean = limpiarEscena;
   // tamaño del lienzo de cada formato (1920 x 1080 y 1080 x 1920 de serie; se cambia en Overlays)
   const med = (m, W, H) => ({ W: Math.max(320, Math.min(7680, Math.round(Number(m?.W) || W))), H: Math.max(320, Math.min(7680, Math.round(Number(m?.H) || H))) });
   if (escena) config.escena = { h: clean(escena.h), v: clean(escena.v), lienzo: { h: med(escena.lienzo?.h, 1920, 1080), v: med(escena.lienzo?.v, 1080, 1920) } };
   if (ui && typeof ui === 'object') config.overlayUI = ui;
   saveConfig();
-  if (escena) broadcast({ type: 'escena', escena: config.escena });
+  if (escena) broadcast({ type: 'escena', escena: config.escena, trans }); // trans: al cambiar de escena (Para jugar, Para hablar…), con animación
   res.json({ ok: true });
 });
 

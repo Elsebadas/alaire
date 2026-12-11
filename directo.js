@@ -239,6 +239,7 @@ module.exports = function directo({ app, state, config, saveConfig, broadcast, l
       caja: cajaOK(b.caja), fx: LISTA_EF.limpiarFx(b.fx),
       posicion: ['centro','arriba','abajo','izquierda','derecha','arriba-izq','arriba-der','abajo-izq','abajo-der'].includes(b.posicion) ? b.posicion : 'centro' };
     for (const [k, v] of Object.entries(OPC)) o[k] = v.includes(b[k]) ? b[k] : '';
+    o.escena = /^[\w-]{3,20}$/.test(b.escena || '') ? b.escena : ''; // una de tus escenas de Overlays (y su escena de OBS)
     return o;
   };
   const BOT_FILE = path.join(DATA_DIR, 'botonera.json');
@@ -261,6 +262,7 @@ module.exports = function directo({ app, state, config, saveConfig, broadcast, l
         imagen: b.imagen ? '/recompensas/img/' + encodeURIComponent(b.imagen) : '' });
       hechos.push('efecto');
     }
+    if (b.escena) hechos.push(await yo('/api/escenas/poner', { id: b.escena }));
     if (b.pantalla === 'quitar') hechos.push(await yo('/api/pantalla/quitar'));
     else if (b.pantalla === '+1' || b.pantalla === '+5') hechos.push(await yo('/api/pantalla/tiempo', { minutos: Number(b.pantalla.slice(1)) }));
     else if (b.pantalla) hechos.push(await yo('/api/pantalla', { modo: b.pantalla }));
