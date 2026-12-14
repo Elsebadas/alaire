@@ -31,6 +31,7 @@
   .name { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .pts { font-weight: 600; }
   .pts small { color: var(--ink-3); font-weight: 400; font-size: .75em; margin-left: 3px; }
+  .pts small.cz { margin: 0 4px 0 0; font-size: .85em; }
   .empty { color: var(--ink-3); font-size: .9rem; padding: 6px 0 0; }
   .last { display: flex; align-items: baseline; gap: 10px; font-size: .88rem; white-space: nowrap; overflow: hidden; }
   .last .txt { overflow: hidden; text-overflow: ellipsis; color: var(--ink-2); }
@@ -96,6 +97,8 @@
 <script>
 // Parámetros: ?n=5 (cuántos en el top) · ?espectadores=0 · ?top=0 · ?ultimo=0 · ?likes=1 (top de likes de TikTok)
 // ?nlikes=5 · ?fotos=0 · ?escala=1.2
+// ?formato=corazon (❤️ 1.234) · texto (1.234 likes) · numero
+const LIKES = { corazon: d => `<small class="cz">❤️</small>${fmt(d.likes)}`, texto: d => `${fmt(d.likes)}<small>likes</small>`, numero: d => fmt(d.likes) };
 const N = numParam('n', 5), NL = numParam('nlikes', 5);
 if (param('likes', '0') !== '1') document.getElementById('likesWrap').remove();
 if (param('espectadores', '1') === '0') document.getElementById('views').remove();
@@ -175,7 +178,7 @@ conectar({
       }
     }
     if ($('top')) rank('top', (SOLO.length ? (s.top || []).filter(d => SOLO.includes(d.platform)) : (s.top || [])).slice(0, N), d => `${fmt(d.points)}<small>pts</small>`, 'Todavía no hay donaciones');
-    if ($('likes')) rank('likes', (s.topLikes || []).slice(0, NL), d => `${fmt(d.likes)}<small>likes</small>`, 'Todavía no hay likes');
+    if ($('likes')) rank('likes', (s.topLikes || []).slice(0, NL), LIKES[param('formato', 'corazon')] || LIKES.corazon, 'Todavía no hay likes');
     if ($('last')) {
       const l = SOLO.length ? (s.lastBy ? SOLO.map(p => s.lastBy[p]).filter(Boolean).sort((a, b) => (b.time || 0) - (a.time || 0))[0] : (SOLO.includes(s.last?.platform) ? s.last : null)) : s.last;
       if (!l) { $('last').style.display = 'none'; }

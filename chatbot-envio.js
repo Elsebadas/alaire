@@ -210,5 +210,11 @@ module.exports = ({ app, DATA_DIR, PORT, config, twitchClientIdApp, kickAppAlair
   const login = p => String(C[p]?.login || '').toLowerCase();
   const enviar = (p, texto) => (p === 'kick' ? kickEnviar(texto) : p === 'twitch' ? twitchEnviar(texto) : Promise.resolve(false))
     .catch(() => { errores[p] = 'Sin conexión con ' + (p === 'kick' ? 'Kick' : 'Twitch'); return false; });
-  return { enviar, conectado, login, estado };
+  // el canal por la API oficial (kick.com/api/v2 a veces responde 403): para saber si está en directo y cuántos lo ven
+  async function kickCanal(slug) {
+    const tok = await kickToken(); if (!tok) return null;
+    const r = await pedir('https://api.kick.com/public/v1/channels?slug=' + encodeURIComponent(slug), { headers: { Authorization: 'Bearer ' + tok } });
+    return r.ok ? (await r.json().catch(() => ({})))?.data?.[0] || null : null;
+  }
+  return { enviar, conectado, login, estado, kickCanal };
 };

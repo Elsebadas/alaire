@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overlay · Metas de subs y seguidores</title>
+<link rel="stylesheet" href="estilo.css">
+<style>
+  /* Tamaño recomendado de la fuente de navegador: 400 x 230 (las dos) o 400 x 115 (una) */
+  body { padding: 14px; }
+  #metas { display: flex; flex-direction: column; gap: 10px; }
+  #metas.lado { flex-direction: row; } #metas.lado .goal { flex: 1; min-width: 0; padding: 10px 12px 12px; }
+  /* una al lado: hay la mitad de ancho, así que el título baja de línea en vez de cortarse */
+  #metas.lado .goal { display: flex; flex-direction: column; }
+  #metas.lado .row.datos { flex-direction: column; align-items: flex-start; gap: 2px; flex: 1; justify-content: flex-end; }
+  #metas.lado .title { white-space: normal; font-size: 1rem; line-height: 1.15; }
+  /* ?juntas=alternar: sale una, a los X segundos se va y entra la otra (?anim=deslizar | subir | fundido | zoom | girar) */
+  #metas.alternar { display: grid; perspective: 600px; } #metas.alternar .goal { grid-area: 1 / 1; transition: opacity .6s, transform .7s var(--ease); }
+  #metas.alternar .goal:not(.on) { opacity: 0; }
+  .a-deslizar .goal:not(.on) { transform: translateX(70px); } .a-deslizar .goal.sale { transform: translateX(-70px); }
+  .a-subir .goal:not(.on) { transform: translateY(40px); } .a-subir .goal.sale { transform: translateY(-40px); }
+  .a-zoom .goal:not(.on) { transform: scale(.8); } .a-zoom .goal.sale { transform: scale(1.15); }
+  .a-girar .goal:not(.on) { transform: rotateX(-90deg); } .a-girar .goal.sale { transform: rotateX(90deg); }
+  .goal { padding: 12px 18px 14px; }
+  .row { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; }
+  .title { font-size: 1.15rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .nums { white-space: nowrap; color: var(--ink-3); font-size: .95rem; }
+  .nums b { color: var(--ink); font-size: 1.25rem; font-weight: 700; }
+  .bar { height: 8px; margin-top: 10px; border-radius: 4px; background: var(--track); overflow: hidden; }
+  /* las mismas piezas que la Meta (label, title, nums, bar .seg): así cada tema las pinta igual (letra, etiqueta, brillo, esquinas…) */
+  .seg { height: 100%; width: 0; border-radius: 4px; transition: width 1s var(--ease); }
+  .seg.m { --pc2: var(--barra, var(--pc, var(--accent))); background: var(--pc2); }
+  /* con un tema puesto, la barra toma el color principal del tema (salvo que elijas «Color de la barra») */
+  html.d-digital { --tema1: var(--digital); } html.d-neon { --tema1: var(--n1); } html.d-pop { --tema1: var(--pop-1); }
+  html.d-tactico { --tema1: var(--vr); } html.d-heroe { --tema1: var(--ow); } html.d-noir { --tema1: var(--oro); }
+  html[class^="d-"] .seg.m, html[class*=" d-"] .seg.m { --pc: var(--barra, var(--tema1, var(--accent))); background: var(--pc); }
+  .row.sin-titulo { justify-content: flex-start; } .row.sin-titulo .nums b { font-size: 1.45rem; }
+  .done .label { color: var(--ink); }
+  /* si el enlace cuenta varias plataformas: cuántos de cada una, debajo de la barra (como el reparto de la Meta) */
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 7px; font-size: .75rem; color: var(--ink-2); }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; } .legend b { color: var(--ink); font-weight: 600; }
+</style>
+</head>
+<body>
+<div id="metas"></div>
+<script src="comun.js"></script>
+<script src="fuentes-lista.js"></script>
+<script src="marca.js"></script>
+<script>
+// Parámetros: ?ver=ambas | subs | seguidores · ?juntas=lado (una al lado de la otra) | alternar (una cada vez, ?cada=10 s, ?anim=) · de serie, una encima de otra
+// ?osubs=10 · ?oseg=50 (objetivos) · ?tsubs= · ?tseg= (títulos) · ?solo=tiktok | kick (solo cuenta esa plataforma)
+const SOLO = param('solo', '').split(',').filter(p => ['tiktok', 'kick', 'twitch', 'youtube'].includes(p));
+// ?msubs=0 · ?mseg=0 · ?mlikes=1 (cuáles salen) · ?ver=subs | seguidores (el enlace viejo)
+// ?color=ff8800: la barra de ese color en vez del de la plataforma
+if (/^[0-9a-f]{3,8}$/i.test(param('color', ''))) document.documentElement.style.setProperty('--barra', '#' + param('color', ''));
+const VER = param('ver', 'ambas');
+const METAS = [
+  { k: 'subs', on: param('msubs', '1') !== '0', label: 'Meta de subs', titulo: param('tsubs', ''), obj: Math.max(1, numParam('osubs', 10)) },
+  { k: 'seguidores', on: param('mseg', '1') !== '0', label: 'Meta de seguidores', titulo: param('tseg', ''), obj: Math.max(1, numParam('oseg', 50)) },
+  { k: 'likes', on: param('mlikes', '0') === '1', label: 'Meta de likes', titulo: param('tlikes', ''), obj: Math.max(1, numParam('olikes', 10000)) },
+].filter(m => m.on && (VER === 'ambas' || VER === m.k));
+const caja = document.getElementById('metas');
+const JUNTAS = param('juntas', ''), ALTERNA = JUNTAS === 'alternar' && METAS.length > 1;
+if (JUNTAS === 'lado' && METAS.length > 1) caja.classList.add('lado');
+if (ALTERNA) caja.classList.add('alternar', 'a-' + (['deslizar', 'subir', 'fundido', 'zoom', 'girar'].includes(param('anim', '')) ? param('anim', '') : 'deslizar'));
+// arriba la etiqueta («Meta de subs»), debajo tu título (si pusiste uno) y los números, y la barra
+caja.innerHTML = METAS.map(m => `<div class="goal surface" id="g-${m.k}"><div class="row"><span class="label" id="l-${m.k}">${m.label}</span></div>
+  <div class="row datos${m.titulo ? '' : ' sin-titulo'}">${m.titulo ? `<div class="title display">${esc(m.titulo)}</div>` : ''}<div class="nums num"><b id="c-${m.k}">0</b> / ${fmt(m.obj)}</div></div>
+  <div class="bar"><div class="seg m ${m.k === 'likes' ? 'tiktok' : SOLO.length === 1 ? SOLO[0] : ''}" id="b-${m.k}"></div></div><div class="legend num" id="r-${m.k}"></div></div>`).join('');
+// ?leyenda=0: sin el reparto. Solo sale si este enlace junta varias plataformas (en el de TikTok solo cuentan los de TikTok)
+const REPARTO = param('leyenda', '1') !== '0' && SOLO.length !== 1;
+const antes = {};
+if (ALTERNA) { // una cada vez: la que está se va y entra la siguiente
+  const gs = [...caja.querySelectorAll('.goal')]; let i = 0; gs[0].classList.add('on');
+  setInterval(() => {
+    const vieja = gs[i]; i = (i + 1) % gs.length;
+    vieja.classList.replace('on', 'sale'); gs[i].classList.remove('sale'); gs[i].classList.add('on');
+    setTimeout(() => vieja.classList.remove('sale'), 750);
+  }, Math.max(3, numParam('cada', 10)) * 1000);
+}
+conectar({
+  onState: s => {
+    if (!s.metas) return;
+    for (const m of METAS) {
+      const por = m.k === 'likes' ? { tiktok: s.tiktok?.likes } : s.metas[m.k] || {}; // los likes: el total del directo de TikTok
+      const n = Object.entries(por).reduce((t, [p, v]) => t + (m.k === 'likes' || !SOLO.length || SOLO.includes(p) ? Number(v) || 0 : 0), 0);
+      if (antes[m.k] !== n) countUp(document.getElementById('c-' + m.k), n, 800, antes[m.k] || 0);
+      antes[m.k] = n;
+      if (REPARTO && m.k !== 'likes') document.getElementById('r-' + m.k).innerHTML = Object.entries(por).filter(([p, v]) => (!SOLO.length || SOLO.includes(p)) && v > 0)
+        .map(([p, v]) => `<span>${mark(p)} ${platName(p)} <b>${fmt(v)}</b></span>`).join('');
+      document.getElementById('b-' + m.k).style.width = Math.min(100, n / m.obj * 100) + '%';
+      document.getElementById('g-' + m.k).classList.toggle('done', n >= m.obj);
+      document.getElementById('l-' + m.k).textContent = n >= m.obj ? 'Meta cumplida' : m.label;
+    }
+  },
+});
+</script>
+</body>
+</html>

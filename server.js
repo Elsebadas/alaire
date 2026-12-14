@@ -31,6 +31,16 @@ const saveConfig = () => fs.writeFileSync(CONFIG_FILE, JSON.stringify(config, nu
 config.goal = { title: 'Meta del directo', target: 5000, subValue: 500, ...(config.goal || {}) };
 const subValue = () => Number(config.goal.subValue) || 500;
 state.goal = { title: config.goal.title, target: Number(config.goal.target) || 5000, current: 0, tiktok: 0, kick: 0, twitch: 0, youtube: 0 };
+// metas de subs y seguidores (overlay «Metas de subs y seguidores»): cuántos llevas, por plataforma
+const cerosPlat = () => ({ tiktok: 0, kick: 0, twitch: 0, youtube: 0 });
+state.metas = { subs: cerosPlat(), seguidores: cerosPlat() };
+function contarMeta(ev) {
+  if (ev.test || !(ev.platform in state.metas.subs)) return false;
+  if (ev.kind === 'gift' && ev.sub) state.metas.subs[ev.platform] += Number(ev.sub) || 1;
+  else if (ev.kind === 'follow' && ev.type === 'follow') state.metas.seguidores[ev.platform] += 1;
+  else return false;
+  return true;
+}
 state.top = []; state.last = null;
 // también por plataforma, para los overlays que solo cuentan TikTok o solo Kick (?solo=tiktok|kick)
 state.topBy = { tiktok: [], kick: [], twitch: [], youtube: [] }; state.lastBy = { tiktok: null, kick: null, twitch: null, youtube: null };
@@ -49,7 +59,7 @@ function saveProgress(now) {
   clearTimeout(progressTimer);
   const write = () => {
     if (demoTimer) return;
-    const data = keepGoal() ? { goal: { current: state.goal.current, tiktok: state.goal.tiktok, kick: state.goal.kick, twitch: state.goal.twitch, youtube: state.goal.youtube }, donors: [...donors.values()], last: state.last, lastBy: state.lastBy, savedAt: new Date().toISOString() } : {};
+    const data = keepGoal() ? { goal: { current: state.goal.current, tiktok: state.goal.tiktok, kick: state.goal.kick, twitch: state.goal.twitch, youtube: state.goal.youtube }, metas: state.metas, donors: [...donors.values()], last: state.last, lastBy: state.lastBy, savedAt: new Date().toISOString() } : {};
     try { fs.writeFileSync(PROGRESS_FILE, JSON.stringify(data, null, 2)); } catch (e) { console.error('No pude guardar progreso.json:', e.message); }
   };
   if (now) write(); else progressTimer = setTimeout(write, 1500);
@@ -59,6 +69,7 @@ function loadProgress() {
   if (!keepGoal()) return;
   let p; try { p = JSON.parse(fs.readFileSync(PROGRESS_FILE, 'utf8').replace(/^﻿/, '')); } catch { return; }
   if (p.goal) Object.assign(state.goal, { current: +p.goal.current || 0, tiktok: +p.goal.tiktok || 0, kick: +p.goal.kick || 0, twitch: +p.goal.twitch || 0, youtube: +p.goal.youtube || 0 });
+  for (const k of ['subs', 'seguidores']) for (const pl in state.metas[k]) state.metas[k][pl] = +p.metas?.[k]?.[pl] || 0;
   for (const d of p.donors || []) if (d && d.user && d.platform) donors.set(d.platform + ':' + d.user, d);
   refreshTop();
   state.last = p.last || null;
@@ -114,7 +125,7 @@ function kickAvatar(user) {
 }
 const withTimeout = (p, ms) => Promise.race([p, new Promise(r => setTimeout(() => r(''), ms))]);
 
-function resetDonations() { donors.clear(); refreshTop(); state.last = null; state.lastBy = { tiktok: null, kick: null, twitch: null, youtube: null }; state.goal.current = 0; state.goal.tiktok = 0; state.goal.kick = 0; state.goal.twitch = 0; state.goal.youtube = 0; }
+function resetDonations() { donors.clear(); refreshTop(); state.last = null; state.lastBy = { tiktok: null, kick: null, twitch: null, youtube: null }; state.metas = { subs: cerosPlat(), seguidores: cerosPlat() }; state.goal.current = 0; state.goal.tiktok = 0; state.goal.kick = 0; state.goal.twitch = 0; state.goal.youtube = 0; }
 
 // ---------- servidor web + websocket hacia el panel ----------
 const app = express();
@@ -177,7 +188,13 @@ function broadcast(msg) {
   const s = JSON.stringify(msg);
   wss.clients.forEach(c => c.readyState === WebSocket.OPEN && c.send(s));
 }
-const pushState = () => broadcast({ type: 'state', state });
+// los datos del directo se mandan como mucho 4 veces por segundo: en un directo con muchos likes llegaban decenas por segundo
+// a cada pantalla (OBS, Multichat, móvil). El primer cambio sale al momento; los que llegan justo después van juntos
+let estadoT = null, estadoUlt = 0;
+const pushState = () => {
+  if (estadoT) return;
+  estadoT = setTimeout(() => { estadoT = null; estadoUlt = Date.now(); broadcast({ type: 'state', state }); }, Math.max(0, 250 - (Date.now() - estadoUlt)));
+};
 // guardamos lo último (chat y regalos) para que un panel recién abierto, p. ej. el móvil, no empiece vacío
 const history = [], giftHistory = [];
 const pushEvent = ev => {
@@ -200,6 +217,7 @@ const pushEventNow = ev => {
   const h = event.kind === 'gift' ? giftHistory : history;
   if (!event.test) { h.push(event); if (h.length > 150) h.shift(); }
   if (event.kind === 'gift' && event.value > 0 && !event.test) { addDonation(event); pushState(); }
+  if (contarMeta(event)) { saveProgress(); pushState(); }
   if (event.bot) return broadcast({ type: 'event', event }); // lo que dice el bot: solo se enseña
   if (!event.regla) try { RECOMPENSAS.aplicar(event); } catch (e) { console.log('[recompensas]', e.message); }
   broadcast({ type: 'event', event });
@@ -426,6 +444,24 @@ app.post('/api/reset', (req, res) => {
   resetDonations(); resetLikes(); saveProgress(true);
   pushState(); res.json({ ok: true });
 });
+// el top de donadores o de likes: verlo entero, quitar a una persona (p. ej. de un directo de prueba) o vaciarlo. La meta no se toca
+app.get('/api/top', (req, res) => res.json({ donadores: [...donors.values()].sort((a, b) => b.points - a.points).slice(0, 30), likes: [...likers.values()].sort((a, b) => b.likes - a.likes).slice(0, 30) }));
+app.post('/api/top/borrar', (req, res) => {
+  if (!esEstePC(req)) return res.status(403).json({ error: 'Solo desde este PC' });
+  const { cual, user, platform } = req.body || {};
+  if (cual === 'likes') {
+    if (user) likers.delete(String(user)); else likers.clear();
+    state.topLikes = [...likers.values()].sort((a, b) => b.likes - a.likes).slice(0, 10);
+  } else if (cual === 'donadores') {
+    if (user) donors.delete(platform + ':' + user); else donors.clear();
+    refreshTop();
+    const fuera = l => l && (!user || (l.user === user && l.platform === platform)); // «Última donación» de quien se quita, también fuera
+    if (fuera(state.last)) state.last = null;
+    for (const p in state.lastBy) if (fuera(state.lastBy[p])) state.lastBy[p] = null;
+    saveProgress(true);
+  } else return res.status(400).json({ error: 'cual: donadores o likes' });
+  pushState(); res.json({ ok: true });
+});
 // reiniciar solo la meta y el top de donadores (p. ej. al empezar una meta nueva)
 app.post('/api/goal/reset', (req, res) => {
   resetDonations(); saveProgress(true); pushState(); res.json({ ok: true });
@@ -565,7 +601,7 @@ app.post('/api/test-alert', (req, res) => {
     { platform: 'youtube', regalo: 'Super Chat', text: 'envió un Super Chat: “¡saludos!”', amount: '5,00 US$', value: 500 },
     { platform: 'youtube', sub: 1, text: 'se hizo miembro', value: 500 },
     { platform: 'twitch', sub: 1, text: 'se suscribió (6 meses)', value: 500 },
-    { platform: 'tiktok', sub: 1, text: 'se suscribió', value: 500 },
+    { platform: 'tiktok', sub: 1, text: 'se hizo superfan', value: 500 },
     { platform: 'tiktok', kind: 'follow', type: 'follow', text: 'te empezó a seguir' },
     { platform: 'kick', kind: 'follow', type: 'host', viewers: 42, text: 'te hostea con 42 espectadores' },
     { platform: 'kick', kind: 'follow', type: 'reward', reward: 'Elige el siguiente juego', note: 'Minecraft', text: 'canjeó «Elige el siguiente juego»: Minecraft' },
@@ -727,7 +763,17 @@ function connectTikTok(user) {
     pushState();
   });
   conn.on(WebcastEvent.FOLLOW, d => pushEvent({ platform: 'tiktok', kind: 'follow', type: 'follow', user: who(d), avatar: av(d), text: 'te empezó a seguir' }));
-  conn.on(WebcastEvent.SUBSCRIBE, d => pushEvent({ platform: 'tiktok', kind: 'gift', user: who(d), avatar: av(d), sub: 1, text: 'se suscribió', value: subValue() }));
+  // superfans (la suscripción de TikTok). Esta versión de la librería ya no tiene «subscribe» (escuchaba algo que no existe):
+  // llegan como superFanJoin (aviso en el chat) y/o subNotify. Un solo aviso por persona aunque lleguen los dos
+  const yaFan = new Map();
+  const superfan = (u, meses) => {
+    const user = u && who({ user: u }); if (!user || user === '?') return;
+    if (Date.now() - (yaFan.get(user) || 0) < 120000) return; yaFan.set(user, Date.now());
+    pushEvent({ platform: 'tiktok', kind: 'gift', user, avatar: av({ user: u }), sub: 1, text: meses > 1 ? `se hizo superfan (${meses} meses)` : 'se hizo superfan', value: subValue() });
+  };
+  const userDeAviso = d => [...(d.content?.pieces || []), ...(d.commonBarrageContent?.pieces || [])].map(p => p.userValue?.user).find(Boolean) || d.user;
+  conn.on(WebcastEvent.SUPER_FAN_JOIN, d => superfan(userDeAviso(d), 0));
+  conn.on(WebcastEvent.SUB_NOTIFY, d => superfan(d.user, Number(d.subMonth) || 0));
   conn.on(WebcastEvent.STREAM_END, () => { state.tiktok.status = 'live terminado'; state.tiktok.viewers = null; state.tiktok.stream = null; pushState(); log('tiktok', 'El live terminó.'); retry(60); });
   conn.on(ControlEvent.DISCONNECTED, () => {
     if (tt !== conn) return;
@@ -797,6 +843,17 @@ async function connectKick(slug, manualChatroomId) {
   if (apiOk) kickPoll = setInterval(async () => {
     try { applyKickLive(await kickChannelInfo(slug)); } catch {}
   }, 30000);
+  // kick.com bloqueado (403): si hay una cuenta de Kick conectada en el bot, se pregunta a la API oficial si estás en directo.
+  // Esa API no da el vídeo, así que se ve con el reproductor oficial de Kick (sin medidor de audio ni calidades)
+  const oficial = async () => {
+    const c = await CHATBOT.kickCanal(slug); if (!c || gen !== kickGen) return false;
+    const vivo = !!c.stream?.is_live;
+    state.kick.status = vivo ? 'en vivo' : 'no está en vivo';
+    state.kick.viewers = vivo ? c.stream.viewer_count ?? null : null;
+    state.kick.stream = vivo ? state.kick.stream || { liveId: 'oficial', hls: '', embed: `https://player.kick.com/${encodeURIComponent(slug)}?muted=true&autoplay=true`, qualities: [] } : null;
+    pushState(); return true;
+  };
+  if (!apiOk && await oficial()) kickPoll = setInterval(oficial, 30000);
 
   const pusherUrl = await kickPusherUrl(channelId || chatroomId);
   if (gen !== kickGen) return;

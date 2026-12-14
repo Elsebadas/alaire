@@ -52,7 +52,7 @@ module.exports = function patrocinios({ app, state, DATA_DIR, esEstePC }) {
     // media total: la suma de las plataformas a la vez (si emites en varias, se suman)
     const mediaTotal = ss.length ? Math.round(ss.reduce((a, s) => a + Object.values(s.pl).reduce((b, x) => b + (x.min ? x.suma / x.min : 0), 0), 0) / ss.length) : 0;
     return { dias, directos: ss.length, horas: Math.round(minutos / 6) / 10, mediaTotal, plataformas: pl,
-      ultimos: ss.slice(-8).reverse().map(s => ({ inicio: s.inicio, minutos: s.minutos, pl: Object.fromEntries(Object.entries(s.pl).map(([p, x]) => [p, { media: Math.round(x.suma / x.min), pico: x.pico }])) })) };
+      ultimos: ss.slice(-20).reverse().map(s => ({ inicio: s.inicio, minutos: s.minutos, pl: Object.fromEntries(Object.entries(s.pl).map(([p, x]) => [p, { media: Math.round(x.suma / x.min), pico: x.pico }])) })) };
   }
 
   // ---- patrocinador: el overlay avisa cuando sale ----
@@ -81,6 +81,13 @@ module.exports = function patrocinios({ app, state, DATA_DIR, esEstePC }) {
     if (!esEstePC(req)) return res.status(403).json({ error: 'Solo desde este PC' });
     const dias = Math.max(1, Math.min(365, Number(req.query.dias) || 30));
     res.json({ resumen: resumen(dias), impresiones: D.impresiones });
+  });
+  // borrar un directo (p. ej. uno de prueba) o todas las estadísticas
+  app.post('/api/estadisticas/borrar', (req, res) => {
+    if (!esEstePC(req)) return res.status(403).json({ error: 'Solo desde este PC' });
+    const inicio = Number(req.body?.inicio);
+    D.sesiones = inicio ? D.sesiones.filter(s => s.inicio !== inicio) : [];
+    guardar(); res.json({ ok: true });
   });
   // empezar de cero el informe de una marca (p. ej. al empezar otra campaña)
   app.post('/api/patrocinio/borrar', (req, res) => {

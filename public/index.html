@@ -114,6 +114,8 @@
   .player { background:#000; border-radius:12px; border:1px solid var(--line); overflow:hidden; aspect-ratio:16/9; max-height:34vh; width:100%; display:flex; align-items:center; justify-content:center; color:var(--mut); font-size:13px; text-align:center; }
   /* directo vertical: el recuadro se hace alto y estrecho, centrado */
   .player.portrait { width:auto; height:46vh; max-height:none; margin:0 auto; }
+  .shead .sub { margin-left:auto; } .agrandar { font:inherit; font-size:.75rem; font-weight:600; padding:3px 9px; border-radius:8px; border:1px solid var(--line); background:transparent; color:inherit; cursor:pointer; }
+  .player:fullscreen { max-height:none; height:100vh; width:100vw; aspect-ratio:auto !important; border-radius:0; border:0; margin:0; }
   .player video, .player iframe { width:100%; height:100%; border:0; object-fit:contain; background:#000; }
   .qual { display:flex; flex-wrap:wrap; gap:5px; margin-top:7px; }
   .chip { background:var(--bg-2); border:1px solid var(--line); border-radius:99px; padding:2px 7px; font-size:12px; color:var(--mut); white-space:nowrap; }
@@ -310,7 +312,7 @@
     <div class="streams">
       <p class="sin-directo" id="sinDirecto" hidden>Ahora mismo no estás en directo en TikTok ni en Kick. Cuando empieces, tu directo sale aquí solo.</p>
       <div class="scard">
-        <div class="shead"><span><span class="tag tiktok">TT</span><span id="stTT">TikTok</span></span><span class="sub" id="lsTT"></span></div>
+        <div class="shead"><span><span class="tag tiktok">TT</span><span id="stTT">TikTok</span></span><span class="sub" id="lsTT"></span><button class="agrandar" onclick="agrandar('TT')" title="Ver el directo en grande (Esc para salir)">⛶ Agrandar</button></div>
         <div class="player" id="pTT">TikTok no está en vivo</div>
         <div class="audio">
           <button id="abTT" onclick="toggleListen('TT')">🎧 Escuchar</button>
@@ -325,7 +327,7 @@
         <div class="qual" id="qTT"></div>
       </div>
       <div class="scard">
-        <div class="shead"><span><span class="tag kick">KICK</span><span id="stKK">Kick</span></span><span class="sub" id="lsKK"></span></div>
+        <div class="shead"><span><span class="tag kick">KICK</span><span id="stKK">Kick</span></span><span class="sub" id="lsKK"></span><button class="agrandar" onclick="agrandar('KK')" title="Ver el directo en grande (Esc para salir)">⛶ Agrandar</button></div>
         <div class="player" id="pKK">Kick no está en vivo</div>
         <div class="audio">
           <button id="abKK" onclick="toggleListen('KK')">🎧 Escuchar</button>
@@ -405,7 +407,13 @@ function toggleStreams() {
   updatePlayers();
 }
 // los vídeos solo se cargan cuando se ven, para no gastar datos
-const streamsVisible = () => isMobile() || streamsOpenDesktop; // en el móvil se ve solo cuando estás en directo
+// en el panel del PC, si estás en otra sección o la ventana está minimizada, los vídeos se paran (menos CPU e internet)…
+// …salvo que estés escuchando uno con «🎧 Escuchar»
+let paginaOn = true;
+addEventListener('message', e => { if (e.origin !== location.origin || e.data?.tipo !== 'pagina') return; paginaOn = !!e.data.on; updatePlayers(); });
+document.addEventListener('visibilitychange', () => updatePlayers());
+const seVe = () => (paginaOn && !document.hidden) || !!listening;
+const streamsVisible = () => (isMobile() || streamsOpenDesktop) && seVe(); // en el móvil se ve solo cuando estás en directo
 
 function verdict(q, platform) {
   if (!q) return '';
@@ -433,7 +441,9 @@ function stopPlayer(id) {
   clearInterval(p.timer); p.key = null; p.video = null; $('ls' + id).textContent = '';
   const box = $('p' + id); box.style.aspectRatio = ''; box.classList.remove('portrait');
 }
-const streamKey = st => st && (st.hls || st.flv) || '';
+// pantalla completa del recuadro del directo (vale también para el reproductor oficial de Kick)
+const agrandar = id => $('p' + id).requestFullscreen?.().catch(() => {});
+const streamKey = st => st && (st.hls || st.flv || st.embed) || ''; // solo embed: Kick sin vídeo propio (kick.com bloqueado)
 // mode: 'hls' (lo normal) o 'flv' (TikTok cuando no ofrece HLS, típico de directos desde el móvil)
 function startPlayer(id, st, mode) {
   mode = mode || (st.hls ? 'hls' : 'flv');
@@ -455,6 +465,7 @@ function startPlayer(id, st, mode) {
       $('ls' + id).textContent = 'reproductor oficial (sin medidor de audio)';
     } else { box.textContent = 'No se pudo cargar el vídeo de este directo'; $('ls' + id).textContent = '⚠️'; }
   };
+  if (!url) return fail(); // sin vídeo propio: directamente el reproductor oficial
   if (mode === 'flv') {
     if (!(window.mpegts && mpegts.getFeatureList().mseLivePlayback)) return fail();
     const mp = mpegts.createPlayer({ type: 'flv', isLive: true, url }, { enableWorker: true, liveBufferLatencyChasing: true, liveBufferLatencyMaxLatency: 6, liveBufferLatencyMinRemain: 1.5, lazyLoad: false });
@@ -764,8 +775,9 @@ function conectarWS() {
       // historial reciente para que el móvil no empiece vacío
       $('chat').innerHTML = ''; $('gifts').innerHTML = ''; nMsgs = 0; nGifts = 0;
       cargando = true;
-      (d.history || []).forEach(e => renderEvent(e, false));
-      cargando = false; SEGUIR.chat = SEGUIR.gifts = true; NUEVOS.chat = NUEVOS.gifts = 0;
+      // un mensaje raro no puede dejar «cargando» puesto: si no, el chat ya no bajaría solo nunca más
+      (d.history || []).forEach(e => { try { renderEvent(e, false); } catch (err) { console.warn('historial', err); } });
+      cargando = false; SEGUIR.chat = SEGUIR.gifts = true; NUEVOS.chat = NUEVOS.gifts = 0; alFinal('chat'); alFinal('gifts');
       renderState(d.state);
       tab(currentTab);
     }

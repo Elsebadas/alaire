@@ -1,3 +1,23 @@
+## Novedades de la versión 0.3.4
+
+- **Las tarjetas de Estilo enseñan cada tema de verdad**: los temas instalados desde Módulos (Cristal, Hielo, Glitch…) ya no salen todos iguales; cada uno muestra su Meta con sus colores, letra y barra.
+- **Metas: por plataforma o en total**. De serie, cada directo cuenta solo sus seguidores y subs (el de TikTok, los de TikTok). Con «🌐 En los 4 directos» las juntas todas, igual que en la Meta. Si un enlace junta varias plataformas, debajo de cada barra sale cuántos hay de cada una.
+- **Metas sigue tu tema**: letra, etiqueta, tarjeta y barras salen como en la Meta con cada tema (Cristal, Neón, Noir, Digital…), y la barra toma el color principal del tema. Arriba de cada meta va su etiqueta («Meta de subs») y el título es opcional.
+- **Color de la barra en Meta y en Metas**: nueva opción «Color de la barra» para poner el color que quieras. Apagada, cada plataforma usa el suyo, como hasta ahora.
+- **Menú de regalos: modo «Cinta que pasa»**. Todos tus regalos y recompensas van pasando sin parar, como una cinta de noticias, con los dibujos flotando. En la cinta sale el regalo y lo que hace, enteros y sin el precio. Elige la velocidad: lenta, normal o rápida. El modo por páginas sigue igual.
+- **Metas: «Una cada vez»**. Sale una meta y, a los segundos que elijas, se va y entra la siguiente, con 5 animaciones (deslizar, subir, fundido, zoom y girar). «Una al lado» ahora queda ordenada: títulos enteros y números y barras a la misma altura.
+- **Más ligera en directos con mucho movimiento**: los datos del directo (meta, tops, espectadores…) se mandan a OBS, al Multichat y al móvil como mucho 4 veces por segundo, en vez de una vez por cada like. Se sigue viendo todo al momento.
+- **Multichat: los vídeos de tus directos se paran cuando estás en otra sección del panel o con la ventana minimizada** (menos CPU e internet). Si estás escuchando uno con «🎧 Escuchar», sigue sonando.
+- **Estadísticas: quita los directos de prueba**. Nueva lista «Tus últimos directos» con un botón «Quitar» en cada uno, y «Borrar todas las estadísticas» para empezar de cero. Tu ficha para marcas se recalcula sola.
+- **Top de donadores y Top likes: «Ver y quitar» y «Reiniciar top»** (en Overlays, en las opciones de cada uno). Quita a una persona que donó en otro directo o vacía el top sin tocar la meta.
+- **Multichat: ya sale tu directo de Kick aunque kick.com bloquee a la app**. Si tienes tu cuenta de Kick conectada en el Bot, AlAire pregunta a Kick por la vía oficial si estás en directo y te enseña el reproductor de Kick (también vuelven los espectadores de Kick).
+- **Botón «⛶ Agrandar»** en cada directo del Multichat: lo ves en pantalla completa (Esc para salir).
+- **Arreglo: el chat del Multichat vuelve a bajar solo** aunque algún mensaje antiguo diera problemas al abrirlo.
+- **Nuevo overlay: Metas (subs, seguidores y likes)**. Barras que se llenan con los subs y los seguidores nuevos del directo, y con los likes de tu directo de TikTok. Eliges cuáles salen y cómo (una encima de otra, una al lado o una cada vez), con tu objetivo y tu título. Está en «Puedes añadir». «Poner meta a cero» las vuelve a empezar.
+- **Top likes de TikTok**: ahora los likes salen con un corazón (❤️ 1.234). Puedes elegir «1.234 likes» o solo el número. En vertical ya no lleva los espectadores (para eso está el Contador de espectadores).
+- **Las vistas previas de Overlays vuelven a moverse todas**: nuevo interruptor «Todas en movimiento» en la barra de la vista previa, encendido de serie. Si tu PC va justo, apágalo: solo se mueve el overlay que eliges y gasta mucha menos CPU. A OBS no le afecta.
+- **Arreglo: los superfans de TikTok ya salen en las alertas**. AlAire no los estaba recibiendo: TikTok ahora los manda de otra forma. Salen como «se hizo superfan», en horizontal y en vertical, y también cuentan para tus recompensas de subs.
+
 ## Novedades de la versión 0.3.3
 
 - **La página Overlays gasta mucha menos CPU** (unas 3 veces menos): la tarjeta «Overlays a tu medida» ya no redibuja la página a la velocidad del monitor, y la vista previa de las pantallas se congela mientras no la ves. Se ve igual que antes.

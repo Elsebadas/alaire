@@ -19,6 +19,19 @@ function pintarPatrocinios() {
     ? `<table><tr><th>Plataforma</th><th>Directos</th><th>Horas</th><th>Media</th><th>Pico</th></tr>${pl.map(([p, x]) => `<tr><td>${PAT_NOM[p] || p}</td><td>${x.directos}</td><td>${(Math.round(x.minutos / 6) / 10).toString().replace('.', ',')}</td><td>${patNum(x.media)}</td><td>${patNum(x.pico)}</td></tr>`).join('')}</table>`
     : '<p class="pat-nota" style="margin:0">Todavía no hay directos apuntados en estos días. Se empiezan a contar desde esta versión: haz un directo con AlAire abierto y conectado en Inicio.</p>';
   pintarFicha();
+  // últimos directos: se puede quitar uno (de prueba) o borrarlo todo
+  $('patUltimos').innerHTML = (r.ultimos || []).length ? r.ultimos.map(u => `<div class="pat-marca"><div class="tx"><b>${patFecha(u.inicio)} · ${new Date(u.inicio).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })}</b>
+      <span>${Math.round(u.minutos)} min · ${Object.entries(u.pl).map(([p, x]) => `${PAT_NOM[p] || p}: media ${patNum(x.media)}, pico ${patNum(x.pico)}`).join(' · ')}</span></div>
+      <button class="btn danger" data-quitar="${u.inicio}">Quitar</button></div>`).join('')
+    : '<p class="pat-nota" style="margin:0">No hay directos apuntados en estos días.</p>';
+  $('patUltimos').querySelectorAll('[data-quitar]').forEach(b => b.onclick = async () => {
+    if (!confirm('¿Quitar este directo de tus estadísticas? No se puede deshacer.')) return;
+    await api('/api/estadisticas/borrar', { inicio: Number(b.dataset.quitar) }); cargarPatrocinios();
+  });
+  $('patBorrarTodo').onclick = async () => {
+    if (!confirm('¿Borrar TODAS tus estadísticas (directos, horas, medias y picos)? El informe de tus patrocinadores no se toca. No se puede deshacer.')) return;
+    await api('/api/estadisticas/borrar', {}); cargarPatrocinios();
+  };
   // informe por marca
   const ms = Object.entries(PAT.impresiones || {}).sort((a, b) => b[1].ultima - a[1].ultima);
   $('patMarcas').innerHTML = ms.length ? ms.map(([m, x]) => `<div class="pat-marca"><div class="tx"><b>${esc(m)}</b>

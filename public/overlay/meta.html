@@ -15,7 +15,7 @@
   .nums b { color: var(--ink); font-size: 1.35rem; font-weight: 700; }
   .bar { display: flex; gap: 2px; height: 8px; margin-top: 12px; border-radius: 4px; background: var(--track); overflow: hidden; }
   .seg { height: 100%; width: 0; transition: width 1s var(--ease); }
-  .seg { background: var(--pc); }
+  .seg { background: var(--barra, var(--pc)); }
   .seg:first-child { border-radius: 4px 0 0 4px; }
   .legend { display: flex; gap: 16px; margin-top: 9px; font-size: .8rem; color: var(--ink-2); }
   .legend span { display: inline-flex; align-items: center; gap: 6px; }
@@ -38,6 +38,8 @@
 <script>
 // Parámetros: ?titulo=Nueva webcam (sustituye al título del panel) · ?leyenda=0 (sin el reparto TikTok/Kick)
 // ?solo=tiktok | kick: la meta solo cuenta lo de esa plataforma
+// ?color=ff8800: la barra de ese color en vez del de la plataforma
+if (/^[0-9a-f]{3,8}$/i.test(param('color', ''))) document.documentElement.style.setProperty('--barra', '#' + param('color', ''));
 const SOLO = param('solo', '').split(',').filter(p => ['tiktok', 'kick', 'twitch', 'youtube'].includes(p));
 if (param('leyenda', '1') === '0') document.querySelector('.legend').remove();
 const $ = id => document.getElementById(id);

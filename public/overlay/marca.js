@@ -193,7 +193,7 @@ if (param('demo', '0') === '1') {
     { platform: 'youtube', user: 'santi_07', text: 'se hizo miembro', sub: 1, value: 500 },
   ];
   const state = {
-    tiktok: { viewers: 1243 }, kick: { viewers: 387 },
+    tiktok: { viewers: 1243, likes: 6420 }, kick: { viewers: 387 },
     goal: { title: 'Nueva webcam', target: 5000, current: 3120, tiktok: 1870, kick: 1250 },
     top: [
       { platform: 'tiktok', user: 'lu_ma', points: 2400 },
@@ -203,6 +203,7 @@ if (param('demo', '0') === '1') {
       { platform: 'tiktok', user: 'mari.ok', points: 95 },
     ],
     last: { platform: 'kick', user: 'NicoPlays', text: 'envió Full Send', value: 100, amount: '100 KICKS' },
+    metas: { subs: { tiktok: 2, kick: 4, twitch: 1, youtube: 0 }, seguidores: { tiktok: 18, kick: 9, twitch: 4, youtube: 2 } },
     topLikes: [
       { platform: 'tiktok', user: 'mari.ok', likes: 4820 },
       { platform: 'tiktok', user: 'santi_07', likes: 2315 },

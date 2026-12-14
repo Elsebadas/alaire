@@ -30,7 +30,7 @@
 
   const PX = { h: [1920, 1080], v: [1080, 1920] };
   const NOMBRES = { alertas: 'alertas', chat: 'chat', meta: 'meta', top: 'top', likes: 'likes', musica: 'música', redes: 'redes', regalos: 'regalos',
-    encuesta: 'encuesta', sorteo: 'sorteo', cola: 'cola', lector: 'lector', espectadores: 'espectadores' };
+    encuesta: 'encuesta', sorteo: 'sorteo', cola: 'cola', lector: 'lector', espectadores: 'espectadores', metas: 'metas' };
   const POS = { centro: [.5, .5], arriba: [.5, 0], abajo: [.5, 1], izquierda: [0, .5], derecha: [1, .5], 'arriba-izq': [0, 0], 'arriba-der': [1, 0], 'abajo-izq': [0, 1], 'abajo-der': [1, 1] };
   let escena = null;
   const cargarEscena = () => escena || (escena = fetch('/api/escena').then(r => r.json()).then(j => j.escena || {}).catch(() => ({})));

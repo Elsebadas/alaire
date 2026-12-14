@@ -67,6 +67,8 @@
   .plegable[open] > summary { border-bottom: 1px solid var(--line); }
   .plegable > .opv { margin: 0; border: 0; background: none; }
   .plegable > .links { margin: 0; padding: 12px 16px; }
+  .gente { display: flex; flex-direction: column; gap: 4px; margin: 2px 0 8px; max-height: 260px; overflow-y: auto; }
+  .gente div { display: flex; align-items: center; gap: 8px; font-size: 12px; } .gente b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .gente .btn { padding: 2px 8px; font-size: 11px; }
   .btn { background: #1d1f26; color: var(--txt); border: 1px solid var(--line); padding: 6px 11px; border-radius: 7px; cursor: pointer; font: inherit; }
   .scene { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 8px; }
   /* guías al mover: márgenes, centro y bordes de los demás */
@@ -342,6 +344,9 @@
   .tcard .mini .barra { height: 7px; border-radius: var(--rad, 99px); background: rgba(255, 255, 255, .12); overflow: hidden; transform: skewX(var(--skew, 0)); }
   .tcard .mini .barra i { display: block; width: 62%; height: 100%; background: linear-gradient(90deg, var(--c1), var(--c2)); box-shadow: var(--glow, none); }
   .tcard .nom { display: block; padding: 8px 12px 9px; font-weight: 700; }
+  /* temas instalados: la Meta de verdad con ese tema, en pequeño */
+  .tcard .mini.vivo { padding: 0; position: relative; overflow: hidden; background: #0d0f14; }
+  .tcard .mini.vivo iframe { position: absolute; left: 0; top: -4px; width: 420px; height: 170px; border: 0; transform: scale(.45); transform-origin: 0 0; pointer-events: none; }
   .tcard .nom small { display: block; color: var(--mut); font-weight: 400; font-size: 11.5px; margin-top: 1px; }
   .temas .claro-osc { margin-left: auto; }
   body.captura .temas { display: none; }
@@ -646,8 +651,10 @@
         <option value="twitch">Solo Twitch</option><option value="youtube">Solo YouTube</option><option value="kick,twitch,youtube">Kick + Twitch + YouTube</option></select></div>
       <div class="f"><span>Separar por plataforma</span><input type="checkbox" data-k="agrupar" data-o="regalos" title="Cada página enseña una sola plataforma, con su logo en el título"></div>
       <div class="f"><span>Título</span><input type="text" data-k="titulo" data-o="regalos" value="Regalos especiales" maxlength="30"></div>
+      <div class="f"><span>Cómo se mueven</span><div class="seg" data-k="modo" data-o="regalos"><button data-v="paginas" class="on">Por páginas</button><button data-v="cinta">Cinta que pasa</button></div></div>
+      <div class="f"><span>Velocidad de la cinta</span><div class="seg" data-k="velocidad" data-o="regalos"><button data-v="lenta">Lenta</button><button data-v="normal" class="on">Normal</button><button data-v="rapida">Rápida</button></div></div>
       <div class="f"><span>Cambia de página cada (s)</span><div class="ctl"><input type="range" data-k="segundos" data-o="regalos" min="3" max="20" step="1" value="6"><output></output></div></div>
-      <p class="hint">«Las de este formato» sigue lo que elegiste arriba (por ejemplo, TikTok en vertical y Kick en horizontal). Las recompensas que valen para todas las plataformas, como las subs, salen siempre.</p>
+      <p class="hint">«Cinta que pasa»: todos los regalos van pasando sin parar (no hay páginas; «Separar por plataforma» no se usa y cada uno lleva su logo). «Las de este formato» sigue lo que elegiste arriba (por ejemplo, TikTok en vertical y Kick en horizontal). Las recompensas que valen para todas las plataformas, como las subs, salen siempre.</p>
     </fieldset>
 
     <fieldset data-ov="encuesta"><legend>Encuesta</legend>
@@ -677,6 +684,7 @@
       <div class="f"><span class="mut" id="gOk">1 💎 = 1 Kick = 1 punto</span><button class="btn" onclick="saveGoal()">Guardar meta</button></div>
       <div class="f"><span class="mut">Empezar una meta nueva</span><button class="btn" onclick="resetGoal()">Poner meta a cero</button></div>
       <div class="f"><span>Reparto por plataforma</span><input type="checkbox" data-k="leyenda" data-o="meta" checked></div>
+      <div class="f"><span>Color de la barra</span><div class="ctl colp"><input type="checkbox" title="Apagado: el color de cada plataforma"><input type="color" value="#7c5cff"><input type="hidden" data-k="color" data-o="meta"></div></div>
     </fieldset>
 
     <fieldset data-ov="espectadores"><legend>Contador de espectadores</legend>
@@ -701,12 +709,34 @@
       <div class="f"><span>Espectadores</span><input type="checkbox" data-k="espectadores" data-o="top" checked></div>
       <div class="f"><span>Top donadores</span><input type="checkbox" data-k="top" data-o="top" checked></div>
       <div class="f"><span>Última donación</span><input type="checkbox" data-k="ultimo" data-o="top" checked></div>
+      <div class="f"><span class="mut">Quién está en el top</span><div class="ctl"><button class="btn" onclick="verTop('donadores')">Ver y quitar</button><button class="btn" onclick="borrarTop('donadores')">Reiniciar top</button></div></div>
+      <div class="gente" id="gente-donadores" hidden></div>
+    </fieldset>
+
+    <fieldset data-ov="metas"><legend>Metas de subs, seguidores y likes</legend>
+      <p class="desc">Barras que se llenan con los subs y los seguidores nuevos, y con los likes de tu directo de TikTok. «Poner meta a cero» (en Meta) las vuelve a empezar.</p>
+      <div class="f"><span>Meta de subs</span><input type="checkbox" data-k="msubs" data-o="metas" checked></div>
+      <div class="f"><span>Meta de seguidores</span><input type="checkbox" data-k="mseg" data-o="metas" checked></div>
+      <div class="f"><span>Meta de likes (TikTok)</span><input type="checkbox" data-k="mlikes" data-o="metas"></div>
+      <div class="f"><span>Color de la barra</span><div class="ctl colp"><input type="checkbox" title="Apagado: el color de cada plataforma"><input type="color" value="#7c5cff"><input type="hidden" data-k="color" data-o="metas"></div></div>
+      <div class="f"><span>Si hay varias</span><div class="seg" data-k="juntas" data-o="metas"><button data-v="arriba" class="on">Una encima de otra</button><button data-v="lado">Una al lado</button><button data-v="alternar">Una cada vez</button></div></div>
+      <div class="f"><span>«Una cada vez»: cambia cada (s)</span><div class="ctl"><input type="range" data-k="cada" data-o="metas" min="3" max="60" step="1" value="10"><output></output></div></div>
+      <div class="f"><span>Animación al cambiar</span><select data-k="anim" data-o="metas"><option value="deslizar">Deslizar</option><option value="subir">Subir</option><option value="fundido">Fundido</option><option value="zoom">Zoom</option><option value="girar">Girar</option></select></div>
+      <div class="f"><span>Objetivo de subs</span><input type="number" data-k="osubs" data-o="metas" value="10" min="1" max="100000"></div>
+      <div class="f"><span>Título (subs)</span><input type="text" data-k="tsubs" data-o="metas" placeholder="Opcional, p. ej. Webcam nueva" maxlength="40"></div>
+      <div class="f"><span>Objetivo de seguidores</span><input type="number" data-k="oseg" data-o="metas" value="50" min="1" max="100000"></div>
+      <div class="f"><span>Título (seguidores)</span><input type="text" data-k="tseg" data-o="metas" placeholder="Opcional, p. ej. Camino a los 1.000" maxlength="40"></div>
+      <div class="f"><span>Objetivo de likes</span><input type="number" data-k="olikes" data-o="metas" value="10000" min="1" max="100000000"></div>
+      <div class="f"><span>Título (likes)</span><input type="text" data-k="tlikes" data-o="metas" placeholder="Opcional" maxlength="40"></div>
     </fieldset>
 
     <fieldset data-ov="likes"><legend>Top likes (TikTok)</legend>
       <p class="desc">Quién ha dado más likes en TikTok.</p>
       <div class="f"><span>Cuántos</span><div class="ctl"><input type="range" data-k="nlikes" data-o="likes" min="1" max="10" step="1" value="5"><output></output></div></div>
+      <div class="f"><span>Cómo se ven los likes</span><div class="seg" data-k="formato" data-o="likes"><button data-v="corazon" class="on">❤️ 1.234</button><button data-v="texto">1.234 likes</button><button data-v="numero">Solo el número</button></div></div>
       <div class="f"><span>Diseño de la tabla</span><select data-k="vista" data-o="likes"><option value="lista">📋 Lista</option><option value="podio">🏆 Podio</option><option value="barras">📊 Barras</option><option value="tarjetas">🃏 Tarjetas</option><option value="rotar">🔄 Uno cada vez</option></select></div>
+      <div class="f"><span class="mut">Quién está en el top</span><div class="ctl"><button class="btn" onclick="verTop('likes')">Ver y quitar</button><button class="btn" onclick="borrarTop('likes')">Reiniciar top</button></div></div>
+      <div class="gente" id="gente-likes" hidden></div>
       <div class="f"><span>Si es «Uno cada vez»: cambia cada (s)</span><div class="ctl"><input type="range" data-k="cada" data-o="likes" min="2" max="15" step="1" value="5"><output></output></div></div>
     </fieldset>
   </aside>
@@ -781,6 +811,7 @@
         <button class="btn pri" id="obsGuardar" type="button">Guardar</button> <span id="obsEstado"></span>
       </div></div>
     <div class="bar vp"><span class="lbvp">👁 Vista previa</span><div class="seg" id="data"><button data-v="demo" class="on">Datos de ejemplo</button><button data-v="vivo">En vivo</button></div><div class="seg" id="bg"><button data-v="oscuro" class="on">Fondo oscuro</button><button data-v="claro">Fondo claro</button></div><label class="chk" title="Enseña el recuadro y el nombre de cada overlay en la vista previa"><input type="checkbox" id="marcos" class="nolink" checked> Ver marcos</label>
+      <label class="chk" title="Quítalo si tu PC va justo: solo se mueve el overlay que eliges y los demás se quedan quietos (gasta mucha menos CPU). A OBS no le afecta"><input type="checkbox" id="vpAnim" class="nolink"> Todas en movimiento</label>
       <label class="chk" title="Guías en la vista previa, se pega solo a márgenes, centro y a los demás, y botones para centrar y alinear"><input type="checkbox" id="ayudaCol" class="nolink" checked> Ayuda para colocar</label>
       <label class="lienzo" title="La resolución de tu OBS o TikTok LIVE Studio (Ajustes → Vídeo → Resolución base)">Lienzo <select id="lienzoSel" class="nolink"></select>
         <span id="lienzoLibre" hidden><input type="number" id="lienzoW" class="nolink" min="320" max="7680" step="2"> × <input type="number" id="lienzoH" class="nolink" min="320" max="7680" step="2"></span></label>
@@ -850,6 +881,7 @@ const LAYOUTS = {
     { f: 'alertas', name: 'Alertas', x: 660, y: 16, w: 600, h: 240 },
     { f: 'chat', name: 'Chat', x: 1484, y: 632, w: 420, h: 434, q: 'escala=1.1&max=6' },
     { f: 'meta', name: 'Meta', x: 16, y: 16, w: 400, h: 150 },
+    { f: 'metas', name: 'Metas (subs, seguidores y likes)', x: 1484, y: 16, w: 420, h: 230 },
     { f: 'top', name: 'Top y espectadores', x: 16, y: 176, w: 400, h: 300, q: 'n=3&ultimo=0' },
     { f: 'espectadores', name: 'Contador de espectadores', x: 1440, y: 16, w: 460, h: 170 },
     { f: 'likes', file: 'top', name: 'Top likes (TikTok)', x: 1504, y: 16, w: 400, h: 210, q: 'espectadores=0&top=0&ultimo=0&likes=1&nlikes=3' },
@@ -869,7 +901,8 @@ const LAYOUTS = {
     { f: 'meta', name: 'Meta', x: 20, y: 222, w: 400, h: 150, q: 'escala=1.05' },
     { f: 'top', name: 'Top donadores', x: 20, y: 382, w: 400, h: 210, q: 'escala=1.05&n=3&espectadores=0&ultimo=0' },
     { f: 'espectadores', name: 'Contador de espectadores', x: 440, y: 222, w: 420, h: 150, q: 'escala=1.05' },
-    { f: 'likes', file: 'top', name: 'Top likes y espectadores', x: 660, y: 222, w: 400, h: 305, q: 'escala=1.05&top=0&ultimo=0&likes=1&nlikes=3' },
+    { f: 'likes', file: 'top', name: 'Top likes (TikTok)', x: 660, y: 222, w: 400, h: 210, q: 'escala=1.05&espectadores=0&top=0&ultimo=0&likes=1&nlikes=3' },
+    { f: 'metas', name: 'Metas (subs, seguidores y likes)', x: 640, y: 380, w: 420, h: 230, q: 'escala=1.05' },
     { f: 'chat', name: 'Chat (Kick, Twitch y YouTube: TikTok ya muestra el suyo)', x: 20, y: 1130, w: 620, h: 260, q: 'escala=1.15&plataforma=kick,twitch,youtube&max=4' },
     { f: 'alertas', name: 'Alertas (salen un momento sobre la franja de arriba)', x: 190, y: 222, w: 700, h: 280, q: 'escala=1.05' },
     { f: 'musica', name: 'Música · ahora suena', x: 20, y: 604, w: 620, h: 160, q: 'escala=1.2' },
@@ -897,8 +930,8 @@ let BOTV = (() => { const q = new URLSearchParams(location.search);
 let PLATV = BOTV === 'tiktokh' ? 'tiktok' : BOTV;
 let fmtV = BOTV === 'tiktok' ? 'v' : 'h';
 // lo que se puede juntar «en los 4 directos» (el resto, como las alertas, sale solo en su plataforma)
-const JUNTABLE = ['chat', 'top', 'espectadores', 'meta', 'regalos'];
-let JUNTO = { chat: true, top: true, espectadores: true, meta: false, regalos: false };
+const JUNTABLE = ['chat', 'top', 'espectadores', 'meta', 'metas', 'regalos'];
+let JUNTO = { chat: true, top: true, espectadores: true, meta: false, metas: false, regalos: false }; // metas: de serie, cada directo cuenta sus seguidores y subs
 let POS = {};                              // posiciones movidas a mano: { h | hd | v: { id: { x, y } } }
 let EFX = { h: {}, v: {} };                // opacidad y sombra de cada overlay: { h | v: { id: { op: 0.8, sombra: 12 } } }
 let TAMS = {};                             // tamaño propio de cada overlay: { h | hd | v: { id: 1.2 } }
@@ -993,8 +1026,8 @@ let mode = 'demo';
 // valores por defecto: no se ponen en el enlace
 const DEF = { diseno: 'clasico', icono: 'foto', tarjetas: '0', bordes: '0', sonido: 'cristal', sonidogrande: 'fanfarria', sonidosub: 'estrella', sonidofollow: 'pluck', sonidohost: 'llegada', sonidocanje: 'gota', follows: '1', hosts: '1', canjes: '1', animacion: 'suave', fotos: '1', nlikes: '5', tema: 'oscuro', opacidad: '0.9', esquinas: '10', escala: '1', fuente: 'moderna', animar: '1', logos: '1',
   max: '8', regalos: '1', volumen: '0.5', min: '0', grande: '1000', leyenda: '1', n: '5', espectadores: '1', top: '1', ultimo: '1',
-  'chat:segundos': '40', 'redes:segundos': '6', 'redes:estilo': 'tarjeta', 'redes:anim': 'subir', 'redes:resaltar': '1', modo: 'rotar', titulo: 'Sígueme en', pedir: '1', comando: '!play', 'alertas:segundos': '6', 'lector:subtitulo': '1', 'regalos:plataforma': 'auto', 'regalos:titulo': 'Regalos especiales', 'regalos:segundos': '6', 'encuesta:ocultar': '20', 'sorteo:ocultar': '30', 'cola:max': '4', 'espectadores:modo': 'fila', 'espectadores:dir': 'h', 'espectadores:texto': 'Espectadores', 'espectadores:etiqueta': '1', 'espectadores:vivo': '1', 'espectadores:total': '0', 'espectadores:cambio': '1', 'espectadores:cifras': '4',
-  'camara:estilo': 'degradado', 'camara:grosor': '6', 'camara:redondeo': '18', 'camara:donde': 'abajo-izq', 'camara:brillo': '1', 'camara:reaccion': '1', 'top:vista': 'lista', 'likes:vista': 'lista', 'top:cada': '5', 'likes:cada': '5', 'promo:frase': '0', 'promo:cada': '10', 'promo:dura': '12', 'patrocinador:cada': '15', 'patrocinador:dura': '15' };
+  'chat:segundos': '40', 'redes:segundos': '6', 'redes:estilo': 'tarjeta', 'redes:anim': 'subir', 'redes:resaltar': '1', modo: 'rotar', titulo: 'Sígueme en', pedir: '1', comando: '!play', 'alertas:segundos': '6', 'lector:subtitulo': '1', 'regalos:plataforma': 'auto', 'regalos:titulo': 'Regalos especiales', 'regalos:segundos': '6', 'regalos:modo': 'paginas', 'regalos:velocidad': 'normal', 'metas:cada': '10', 'metas:anim': 'deslizar', 'encuesta:ocultar': '20', 'sorteo:ocultar': '30', 'cola:max': '4', 'espectadores:modo': 'fila', 'espectadores:dir': 'h', 'espectadores:texto': 'Espectadores', 'espectadores:etiqueta': '1', 'espectadores:vivo': '1', 'espectadores:total': '0', 'espectadores:cambio': '1', 'espectadores:cifras': '4',
+  'camara:estilo': 'degradado', 'camara:grosor': '6', 'camara:redondeo': '18', 'camara:donde': 'abajo-izq', 'camara:brillo': '1', 'camara:reaccion': '1', 'top:vista': 'lista', 'likes:vista': 'lista', 'likes:formato': 'corazon', 'metas:ver': 'ambas', 'metas:msubs': '1', 'metas:mseg': '1', 'metas:mlikes': '0', 'metas:olikes': '10000', 'metas:juntas': 'arriba', 'metas:osubs': '10', 'metas:oseg': '50', 'top:cada': '5', 'likes:cada': '5', 'promo:frase': '0', 'promo:cada': '10', 'promo:dura': '12', 'patrocinador:cada': '15', 'patrocinador:dura': '15' };
 
 function readParams(ov) {
   const out = new URLSearchParams();
@@ -1027,7 +1060,7 @@ function urlFor(o, forPreview, plat = PLATV) {
     // plataforma: la de la pestaña (o, en el enlace viejo sin plataforma, lo de «Plataformas»). Lo marcado «en los 4 directos» no se filtra
     // «Todo en uno»: sin filtro, todo junto
     const todas = plat === 'todas', junto = todas || JUNTABLE.includes(o.f) && !!JUNTO[o.f], pl = todas ? '' : plat || SOLO[o.fmt] || '';
-    if (['meta', 'top', 'alertas', 'espectadores', 'patrocinador'].includes(o.f) && !junto && pl) p.set('solo', pl);
+    if (['meta', 'metas', 'top', 'alertas', 'espectadores', 'patrocinador'].includes(o.f) && !junto && pl) p.set('solo', pl);
     if (o.f === 'likes' && SOLO[o.fmt]) p.set('solo', SOLO[o.fmt]);
     // chat: en vertical TikTok ya muestra el suyo (por eso ahí, junto, va el de Kick, Twitch y YouTube)
     if (o.f === 'chat' && todas) p.delete('plataforma');
@@ -1053,10 +1086,14 @@ function urlFor(o, forPreview, plat = PLATV) {
 }
 let SHOW = { h: {}, v: {} }; // qué sale en «Todo en uno», por formato: { h | v: { id: false } }
 // el marco de la cámara empieza escondido: sale cuando pulsas «Poner»
-const OCULTOS = new Set(['camara', 'espectadores', 'patrocinador']); // estos empiezan escondidos: se encienden en su casilla
+const OCULTOS = new Set(['camara', 'espectadores', 'patrocinador', 'metas']); // estos empiezan escondidos: se encienden en su casilla
 const visible = (f, id) => { if (id === FIJO) return true; const v = (SHOW[f] || {})[id]; return v === undefined ? !(OCULTOS.has(id) || (id === 'likes' && layKey(f) === 'h')) : v !== false; };
 const host = () => `http://localhost:${location.port || 80}`;
 // ---- las previews que no estás tocando se congelan: mismo dibujo, sin gastar animaciones ni bucles ----
+// «Todas en movimiento» (barra de la vista previa): de serie, sí; quitado, solo se mueve el overlay elegido (ahorra CPU)
+let VP_ANIM = localStorage.getItem('vpAnim') !== '0';
+$('vpAnim').checked = VP_ANIM;
+$('vpAnim').addEventListener('change', e => { VP_ANIM = e.target.checked; localStorage.setItem('vpAnim', VP_ANIM ? '1' : '0'); scene.querySelectorAll('iframe').forEach(pausarPreview); });
 const PAUSA_CSS = '*,*::before,*::after{animation-play-state:paused!important;transition:none!important}';
 function pausarPreview(f) {
   let d, w;
@@ -1073,7 +1110,7 @@ function pausarPreview(f) {
         w.requestAnimationFrame = cb => w.__slCongelado ? w.setTimeout(() => cb(w.performance.now()), 330) : raf(cb);
       }
     }
-    const congelar = f.dataset.id !== SEL;
+    const congelar = !VP_ANIM && f.dataset.id !== SEL; // «Todas en movimiento»: ninguna se congela
     if (f.__estiloPausa) f.__estiloPausa.disabled = !congelar;
     w.__slCongelado = congelar;
   } catch {}
@@ -1251,7 +1288,7 @@ function pintarSel() {
   document.body.classList.toggle('editando', !!o);
   // dos grupos: lo que ya sale en tu directo y lo que puedes añadir (un toque lo pone)
   const SVG = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-  const ICONO = {alertas: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/>', chat: '<path d="M4 5h16v11H9l-5 4z"/>', meta: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".5"/>', top: '<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"/>', espectadores: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>', musica: '<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>', redes: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>', regalos: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12"/><path d="M12 8S10 4 7.5 5.5 9 8 12 8zm0 0s2-4 4.5-2.5S15 8 12 8z"/>', encuesta: '<path d="M6 20v-6M12 20V5M18 20v-9"/>', sorteo: '<path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z"/><path d="M15 7v10" stroke-dasharray="2 2"/>', cola: '<path d="M7 8h10a4 4 0 0 1 4 4.7l-.6 3.3a2.5 2.5 0 0 1-4.2 1.3L14.5 16h-5l-1.7 1.3a2.5 2.5 0 0 1-4.2-1.3L3 12.7A4 4 0 0 1 7 8z"/><path d="M8 11v3M6.5 12.5h3"/>', camara: '<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/>', likes: '<path d="M12 20s-7.5-4.5-7.5-10A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 7.5 3c0 5.5-7.5 10-7.5 10z"/>', lector: '<path d="M4 9h3l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/>', promo: '<path d="M5 6l5 6-5 6M12 18h7"/>', patrocinador: '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>', reloj: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/>', imagen: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>', otro: '<rect x="4" y="4" width="16" height="16" rx="3"/>' };
+  const ICONO = {metas: '<path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5"/>', alertas: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/>', chat: '<path d="M4 5h16v11H9l-5 4z"/>', meta: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".5"/>', top: '<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"/>', espectadores: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>', musica: '<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>', redes: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>', regalos: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12"/><path d="M12 8S10 4 7.5 5.5 9 8 12 8zm0 0s2-4 4.5-2.5S15 8 12 8z"/>', encuesta: '<path d="M6 20v-6M12 20V5M18 20v-9"/>', sorteo: '<path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z"/><path d="M15 7v10" stroke-dasharray="2 2"/>', cola: '<path d="M7 8h10a4 4 0 0 1 4 4.7l-.6 3.3a2.5 2.5 0 0 1-4.2 1.3L14.5 16h-5l-1.7 1.3a2.5 2.5 0 0 1-4.2-1.3L3 12.7A4 4 0 0 1 7 8z"/><path d="M8 11v3M6.5 12.5h3"/>', camara: '<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/>', likes: '<path d="M12 20s-7.5-4.5-7.5-10A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 7.5 3c0 5.5-7.5 10-7.5 10z"/>', lector: '<path d="M4 9h3l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/>', promo: '<path d="M5 6l5 6-5 6M12 18h7"/>', patrocinador: '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>', reloj: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/>', imagen: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>', otro: '<rect x="4" y="4" width="16" height="16" rx="3"/>' };
   const chip = x => `<button data-id="${x.f}" class="${x.f === SEL ? 'sel' : ''}${visible(fmtV, x.f) ? '' : ' off add'}${x.file === 'imagen' ? ' img' : ''}" title="${x.name}"><span class="ic">${SVG(x.file === 'imagen' ? ICONO.imagen : ICONO[x.f] || (/reloj/.test(x.f) ? ICONO.reloj : ICONO.otro))}</span>${corto(x)}${x.file === 'imagen' ? `<span class="x" data-quitar="${x.f}" title="Eliminar de la lista">✕</span>` :  x.f === FIJO ? `<span class="x fijo" title="Siempre puesto: así AlAire sigue siendo gratis">${SVG('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>')}</span>` : visible(fmtV, x.f) ? `<span class="x sacar" data-sacar="${x.f}" title="Quitar del directo (lo vuelves a poner desde «Puedes añadir»)">✕</span>` : ''}</button>`;
   const enDir = OVS.filter(x => visible(fmtV, x.f)), fuera = OVS.filter(x => !visible(fmtV, x.f));
   $('selChips').innerHTML = `<small class="gr">En tu directo</small>${enDir.map(chip).join('') || '<small class="mut">Nada todavía</small>'}`
@@ -1451,7 +1488,7 @@ function restoreUI(ui) {
   }
   ESC_ACT = ui.escAct || ''; if (ui.trans !== undefined) $('escTrans').dataset.v = ui.trans; pintarEscenas();
   ponerTemaAj(PORTEMA[temaAj] || Object.fromEntries(AJ.map(k => [k, c[':' + k]])));
-  pintarEspCol();
+  pintarEspCol(); pintarColp();
   if (ui.useAcc !== undefined) $('useAcc').checked = ui.useAcc;
   if (ui.acc) $('acc').value = ui.acc;
   if (ui.show) SHOW = ui.show.h || ui.show.v ? { h: { ...ui.show.h }, v: { ...ui.show.v } }
@@ -1478,7 +1515,7 @@ const relUrl = o => urlFor(o, false, null).replace(/^https?:\/\/[^/]+/, '');
 // «filtro»: qué parámetro cambia el enlace de cada plataforma (todo.html?plataforma=kick) para que salga solo lo suyo
 function filtroDe(o) {
   if (JUNTABLE.includes(o.f) && JUNTO[o.f]) return '';
-  if (['meta', 'top', 'alertas', 'espectadores', 'patrocinador'].includes(o.f)) return 'solo';
+  if (['meta', 'metas', 'top', 'alertas', 'espectadores', 'patrocinador'].includes(o.f)) return 'solo';
   if (o.f === 'chat') return 'plataforma';
   if (o.f === 'regalos') { const v = readParams('regalos').get('plataforma'); return !v || v === 'auto' ? 'plataforma' : ''; }
   return '';
@@ -1788,6 +1825,26 @@ async function borrarSonido(btn) {
 }
 // prueba una alerta de la plataforma que estás mirando (en «Todo en uno», de cualquiera)
 function testAlert(tipo) { fetch('/api/test-alert', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...(typeof tipo === 'string' ? { tipo } : {}), ...(PLATV !== 'todas' ? { plataforma: PLATV } : {}) }) }); }
+// el top de donadores o de likes: ver quién está, quitar a alguien (p. ej. de un directo de prueba) o vaciarlo (la meta no se toca)
+const NOMPL = { tiktok: 'TikTok', kick: 'Kick', twitch: 'Twitch', youtube: 'YouTube' };
+const escH = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+async function verTop(cual) {
+  const caja = $('gente-' + cual), lista = (await (await fetch('/api/top')).json())[cual] || [];
+  caja.hidden = false;
+  caja.innerHTML = lista.length ? lista.map((d, i) => `<div><b>${i + 1}. ${escH(d.user)}</b><span class="mut">${NOMPL[d.platform] || ''} · ${(d.points ?? d.likes ?? 0).toLocaleString('es')} ${cual === 'likes' ? 'likes' : 'pts'}</span><button class="btn" data-i="${i}">Quitar</button></div>`).join('')
+    : '<span class="mut">El top está vacío.</span>';
+  caja.querySelectorAll('[data-i]').forEach(b => b.onclick = async () => {
+    const d = lista[b.dataset.i];
+    if (!confirm(`¿Quitar a «${d.user}» del top? No se puede deshacer.`)) return;
+    await fetch('/api/top/borrar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cual, user: d.user, platform: d.platform }) });
+    verTop(cual);
+  });
+}
+async function borrarTop(cual) {
+  if (!confirm(cual === 'likes' ? '¿Vaciar el top de likes? No se puede deshacer.' : '¿Vaciar el top de donadores (y la «última donación»)? La meta no se toca. No se puede deshacer.')) return;
+  await fetch('/api/top/borrar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cual }) });
+  verTop(cual);
+}
 async function resetGoal() {
   if (!confirm('¿Poner la meta y el top de donadores a cero? No se puede deshacer.')) return;
   await fetch('/api/goal/reset', { method: 'POST' }); $('gOk').textContent = '✓ Meta a cero';
@@ -2006,6 +2063,7 @@ const TEMAS = {
   heroe: { d: 'Tipo cómic, inclinado', c1: '#ff9c1a', c2: '#3aa0ff', fondo: 'linear-gradient(150deg, #1a2140, #10162c)', letra: 'Impact, "Arial Black", sans-serif', skew: '-14deg' },
   noir: { d: 'Oscuro y elegante', c1: '#d4a64a', c2: '#efe4cc', fondo: 'linear-gradient(150deg, #1b1712, #0e0c09)', letra: 'Georgia, serif', rad: '0' },
 };
+const MINIS = new Map();
 const segDiseno = () => document.querySelector('.seg[data-k="diseno"]');
 function pintarTemas() {
   const seg = segDiseno(); if (!seg) return;
@@ -2016,9 +2074,21 @@ function pintarTemas() {
       const a = leerTemaAj(), f = window.Fuentes && Fuentes.buscar(a.fuentet || a.fuente);
       t = { ...t, ...(a.c1 && { c1: '#' + a.c1 }), ...(a.c2 && { c2: '#' + a.c2 }), ...(a.cfondo && { fondo: '#' + a.cfondo }), ...(a.ctexto && { tinta: '#' + a.ctexto }), ...(f && { letra: f.fam.replace(/"/g, "'") }) };
     }
+    // instalados: se ve el tema de verdad (antes todos salían igual); el elegido, con tus colores y letras
+    if (!TEMAS[b.dataset.v]) {
+      const a = b.classList.contains('on') && typeof leerTemaAj === 'function' ? leerTemaAj() : {};
+      const extra = ['c1', 'c2', 'cfondo', 'ctexto', 'fuente', 'fuentet'].filter(k => a[k] && a[k] !== 'moderna').map(k => `&${k}=${encodeURIComponent(a[k])}`).join('');
+      return `<button class="tcard${b.classList.contains('on') ? ' on' : ''}" data-v="${b.dataset.v}"><div class="mini vivo" data-src="/overlay/meta.html?demo=1&tarjetas=1&diseno=${encodeURIComponent(b.dataset.v)}${extra}"></div><span class="nom">${b.textContent}<small>${t.d}</small></span></button>`;
+    }
     const v = `--c1:${t.c1};--c2:${t.c2};--fondo:${t.fondo};${t.letra ? `--letra:${t.letra};` : ''}${t.rad ? `--rad:${t.rad};` : ''}${t.skew ? `--skew:${t.skew};` : ''}${t.glow ? `--glow:${t.glow};` : ''}`;
     return `<button class="tcard${b.classList.contains('on') ? ' on' : ''}" data-v="${b.dataset.v}" style='${v}'><div class="mini"><span class="l">Meta</span><span class="tit">Meta del directo</span><span class="barra"><i></i></span></div><span class="nom">${b.textContent}<small>${t.d}</small></span></button>`;
   }).join('') + `<button class="tcard mas" onclick="masEstilos()"><span class="mas-ic">＋</span><span class="nom">Más estilos<small>Gratis en Módulos, con vista previa</small></span></button>`;
+  // los iframes ya cargados se reutilizan (si no, parpadean todos cada vez que eliges uno)
+  $('tcards').querySelectorAll('.mini.vivo').forEach(m => {
+    let f = MINIS.get(m.dataset.src);
+    if (!f) { f = document.createElement('iframe'); f.tabIndex = -1; f.setAttribute('aria-hidden', 'true'); f.loading = 'lazy'; f.src = m.dataset.src; MINIS.set(m.dataset.src, f); }
+    m.append(f);
+  });
   $('tcards').querySelectorAll('.tcard:not(.mas)').forEach(c => c.onclick = () => { seg.querySelector(`button[data-v="${c.dataset.v}"]`)?.click(); pintarTemas(); });
   const on = seg.querySelector('.on'); $('temaAct').textContent = on ? on.textContent : 'Clásico';
 }
@@ -2087,6 +2157,13 @@ document.querySelectorAll('#temaAj .colc').forEach(c => {
 });
 document.querySelectorAll('#temaAj select').forEach(s => s.addEventListener('input', () => { later(); pintarTemas(); }));
 // contador de espectadores: «Color propio» (el valor va sin # en el campo oculto)
+// «Color de la barra» (Meta y Metas): casilla + color; el valor va sin # en el campo oculto
+function pintarColp() { document.querySelectorAll('.colp').forEach(c => { const [on, col, h] = c.querySelectorAll('input'); on.checked = !!h.value; if (h.value) col.value = '#' + h.value; }); }
+document.querySelectorAll('.colp').forEach(c => {
+  const [on, col, h] = c.querySelectorAll('input');
+  on.addEventListener('change', () => { h.value = on.checked ? col.value.slice(1) : ''; later(); });
+  col.addEventListener('input', () => { on.checked = true; h.value = col.value.slice(1); later(); });
+});
 function pintarEspCol() { const h = document.querySelector('[data-k=color][data-o=espectadores]'); $('espColOn').checked = !!h.value; if (h.value) $('espCol').value = '#' + h.value; }
 $('espColOn').addEventListener('change', () => { document.querySelector('[data-k=color][data-o=espectadores]').value = $('espColOn').checked ? $('espCol').value.slice(1) : ''; later(); });
 $('espCol').addEventListener('input', () => { $('espColOn').checked = true; document.querySelector('[data-k=color][data-o=espectadores]').value = $('espCol').value.slice(1); later(); });

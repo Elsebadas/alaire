@@ -186,5 +186,5 @@ module.exports = ({ app, DATA_DIR, PORT, config, state, pushEvent, esEstePC, twi
     res.json({ respuesta: resp, filtro });
   });
 
-  return { filtrar, evento };
+  return { filtrar, evento, kickCanal: slug => ENVIO.kickCanal(slug).catch(() => null) };
 };
