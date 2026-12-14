@@ -1,4 +1,4 @@
-## Novedades de la versión 0.3.4
+## Novedades de la versión 0.3.5
 
 - **Top likes: elige dónde van los likes**. «A la derecha» (como antes), «Junto al nombre» con el espacio que quieras, o «Debajo del nombre». Está en Overlays → Top likes.
 - **Arreglada la alerta de Superfan de TikTok** (y la de miembro de YouTube): salía como un regalo de 500 diamantes, así que con «Suscripción» apagada o con otro diseño no se veía bien, ni al probarla ni en directo. Ahora sale como lo que es. En la pestaña TikTok de Alertas, «Suscripción» ahora se llama «Superfan».
@@ -6,6 +6,9 @@
 - **Nuevo overlay «Reto de regalo (TikTok)»**, como el reto de TikTok: el dibujo del regalo en grande, tu texto («Mi reto») y la cuenta «0 / 50». Elige el regalo (Rose, Doughnut…) y cuántos quieres; cada vez que llegan, el número salta.
 - **Recompensas: sugerencias al buscar un regalo de TikTok**. Mientras escribes (por ejemplo «hea» o «dona») salen debajo los regalos que coinciden, con su dibujo y su precio, y lo eliges con un clic.
 - **Arreglado: buscar regalos nuevos de TikTok en Recompensas** no encontraba ninguno (la web de donde salen los precios y dibujos cambió). Ya vuelve a encontrarlos por su nombre en inglés.
+
+## Novedades de la versión 0.3.4
+
 - **Las tarjetas de Estilo enseñan cada tema de verdad**: los temas instalados desde Módulos (Cristal, Hielo, Glitch…) ya no salen todos iguales; cada uno muestra su Meta con sus colores, letra y barra.
 - **Metas: por plataforma o en total**. De serie, cada directo cuenta solo sus seguidores y subs (el de TikTok, los de TikTok). Con «🌐 En los 4 directos» las juntas todas, igual que en la Meta. Si un enlace junta varias plataformas, debajo de cada barra sale cuántos hay de cada una.
 - **Metas sigue tu tema**: letra, etiqueta, tarjeta y barras salen como en la Meta con cada tema (Cristal, Neón, Noir, Digital…), y la barra toma el color principal del tema. Arriba de cada meta va su etiqueta («Meta de subs») y el título es opcional.
