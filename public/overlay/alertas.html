@@ -214,7 +214,7 @@ function picture(e, glyph, c) {
 // qué tipo de aviso es y cómo se ve
 function describe(e) {
   if (e.kind === 'gift') {
-    const g = giftInfo(e), sub = /sub|suscri|renov/i.test(g.kind);
+    const g = giftInfo(e), sub = /sub|suscri|renov|superfan/i.test(g.kind);
     const meses = ((e.text || '').match(/\((\d+) mes/) || [])[1] || '';
     const kt = g.kind === 'Subs regaladas' ? 'subs' : sub ? 'sub' : 'gift';
     return { label: `${platName(e.platform)} · ${Marca.txt(kt, g.kind)}`,
@@ -363,7 +363,8 @@ if (VISTA) {
     onInit: cargar, // al volver a conectar, por si cambió mientras tanto
     onAlertas: a => { D = AlertasDiseno.limpiar(a); estilo(); },
     onEvent: e => {
-      if (SOLO.length && !SOLO.includes(e.platform) && !e.test) return;
+      // las pruebas de una plataforma (soloPl) solo salen en su lienzo; las de «Todas», en todos
+      if (SOLO.length && !SOLO.includes(e.platform) && !(e.test && !e.soloPl)) return;
       if (e.regla && e.regla.tarjeta === false) return; // esa recompensa sale solo como efecto a pantalla completa
       if (e.kind === 'gift') { if ((e.value || 0) < D.min) return; }
       else if (!(e.kind === 'follow' && ['follow', 'host', 'reward'].includes(e.type))) return;

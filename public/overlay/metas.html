@@ -17,6 +17,17 @@
   /* ?juntas=alternar: sale una, a los X segundos se va y entra la otra (?anim=deslizar | subir | fundido | zoom | girar) */
   #metas.alternar { display: grid; perspective: 600px; } #metas.alternar .goal { grid-area: 1 / 1; transition: opacity .6s, transform .7s var(--ease); }
   #metas.alternar .goal:not(.on) { opacity: 0; }
+  /* ?vista=reto: el reto de regalo como en TikTok, el dibujo grande, el texto y «0 / 50» */
+  #metas.reto { align-items: center; text-align: center; gap: 0; font-family: 'Lilita One', var(--font-display, system-ui), sans-serif; }
+  #metas.reto .big { height: 150px; width: auto; animation: flota 3s ease-in-out infinite; filter: drop-shadow(0 6px 10px rgba(0,0,0,.45)); }
+  #metas.reto .emo { font-size: 120px; line-height: 1.1; }
+  #metas.reto .t { color: #fff; font-size: 2.6rem; line-height: 1; margin-top: -14px; text-transform: lowercase; font-variant: small-caps; paint-order: stroke; -webkit-text-stroke: 6px rgba(0,0,0,.55); }
+  #metas.reto .n { color: var(--barra, #f6cf45); font-size: 2.6rem; line-height: 1.1; paint-order: stroke; -webkit-text-stroke: 6px rgba(0,0,0,.55); }
+  #metas.reto .n.pop { animation: pop .5s var(--ease, ease-out); }
+  #metas.reto .done .n { color: #4ade80; }
+  @keyframes flota { 50% { transform: translateY(-8px) rotate(-3deg); } }
+  @keyframes pop { 40% { transform: scale(1.35); } }
+  .label .ic-reg { height: 1.6em; width: auto; vertical-align: middle; margin: -.3em .35em -.3em 0; }
   .a-deslizar .goal:not(.on) { transform: translateX(70px); } .a-deslizar .goal.sale { transform: translateX(-70px); }
   .a-subir .goal:not(.on) { transform: translateY(40px); } .a-subir .goal.sale { transform: translateY(-40px); }
   .a-zoom .goal:not(.on) { transform: scale(.8); } .a-zoom .goal.sale { transform: scale(1.15); }
@@ -53,12 +64,18 @@ const SOLO = param('solo', '').split(',').filter(p => ['tiktok', 'kick', 'twitch
 // ?msubs=0 · ?mseg=0 · ?mlikes=1 (cuáles salen) · ?ver=subs | seguidores (el enlace viejo)
 // ?color=ff8800: la barra de ese color en vez del de la plataforma
 if (/^[0-9a-f]{3,8}$/i.test(param('color', ''))) document.documentElement.style.setProperty('--barra', '#' + param('color', ''));
-const VER = param('ver', 'ambas');
+const VER = param('ver', 'ambas'), RETO = param('vista', '') === 'reto';
+const RG = param('rg', '').trim() || (RETO ? 'Rose' : '');
 const METAS = [
   { k: 'subs', on: param('msubs', '1') !== '0', label: 'Meta de subs', titulo: param('tsubs', ''), obj: Math.max(1, numParam('osubs', 10)) },
   { k: 'seguidores', on: param('mseg', '1') !== '0', label: 'Meta de seguidores', titulo: param('tseg', ''), obj: Math.max(1, numParam('oseg', 50)) },
   { k: 'likes', on: param('mlikes', '0') === '1', label: 'Meta de likes', titulo: param('tlikes', ''), obj: Math.max(1, numParam('olikes', 10000)) },
+  // ?mreg=1&rg=Doughnut&oreg=5: cuántos de ese regalo de TikTok (su nombre en inglés, como llega)
+  { k: 'regalo', on: param('mreg', '0') === '1' && !!RG && (!SOLO.length || SOLO.includes('tiktok')), rg: RG, titulo: param('treg', ''), obj: Math.max(1, numParam('oreg', 5)) },
 ].filter(m => m.on && (VER === 'ambas' || VER === m.k));
+// el dibujo del regalo, si la app ya lo tiene guardado (se guarda al verlo en Recompensas)
+const slugReg = n => n.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/'/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+METAS.forEach(m => { if (m.k === 'regalo') m.label = `<img class="ic-reg" src="/recompensas/regalos-img/${slugReg(m.rg)}.png" alt="" onerror="this.remove()">Meta de ${esc(m.rg)}`; });
 const caja = document.getElementById('metas');
 const JUNTAS = param('juntas', ''), ALTERNA = JUNTAS === 'alternar' && METAS.length > 1;
 if (JUNTAS === 'lado' && METAS.length > 1) caja.classList.add('lado');
@@ -66,7 +83,15 @@ if (ALTERNA) caja.classList.add('alternar', 'a-' + (['deslizar', 'subir', 'fundi
 // arriba la etiqueta («Meta de subs»), debajo tu título (si pusiste uno) y los números, y la barra
 caja.innerHTML = METAS.map(m => `<div class="goal surface" id="g-${m.k}"><div class="row"><span class="label" id="l-${m.k}">${m.label}</span></div>
   <div class="row datos${m.titulo ? '' : ' sin-titulo'}">${m.titulo ? `<div class="title display">${esc(m.titulo)}</div>` : ''}<div class="nums num"><b id="c-${m.k}">0</b> / ${fmt(m.obj)}</div></div>
-  <div class="bar"><div class="seg m ${m.k === 'likes' ? 'tiktok' : SOLO.length === 1 ? SOLO[0] : ''}" id="b-${m.k}"></div></div><div class="legend num" id="r-${m.k}"></div></div>`).join('');
+  <div class="bar"><div class="seg m ${m.k === 'likes' || m.k === 'regalo' ? 'tiktok' : SOLO.length === 1 ? SOLO[0] : ''}" id="b-${m.k}"></div></div><div class="legend num" id="r-${m.k}"></div></div>`).join('');
+if (RETO && METAS.length) { // el reto: dibujo grande, tu texto y la cuenta (los id de siempre para que lo de abajo sirva igual)
+  const m = METAS[0];
+  document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="fuentes/extra/fuentes-extra.css">');
+  caja.classList.add('reto');
+  caja.innerHTML = `<div class="goal" id="g-regalo"><img class="big" src="/recompensas/regalos-img/${slugReg(m.rg)}.png" alt="" onerror="this.outerHTML='<div class=emo>🎁</div>'">
+    <div class="t">${esc(m.titulo || 'Mi reto')}</div><div class="n num"><b id="c-regalo">0</b> / ${fmt(m.obj)}</div>
+    <div hidden><span id="l-regalo"></span><div id="b-regalo"></div><div id="r-regalo"></div></div></div>`;
+}
 // ?leyenda=0: sin el reparto. Solo sale si este enlace junta varias plataformas (en el de TikTok solo cuentan los de TikTok)
 const REPARTO = param('leyenda', '1') !== '0' && SOLO.length !== 1;
 const antes = {};
@@ -82,15 +107,17 @@ conectar({
   onState: s => {
     if (!s.metas) return;
     for (const m of METAS) {
-      const por = m.k === 'likes' ? { tiktok: s.tiktok?.likes } : s.metas[m.k] || {}; // los likes: el total del directo de TikTok
-      const n = Object.entries(por).reduce((t, [p, v]) => t + (m.k === 'likes' || !SOLO.length || SOLO.includes(p) ? Number(v) || 0 : 0), 0);
+      // los likes: el total del directo de TikTok · el regalo: los de ese regalo en TikTok
+      const por = m.k === 'likes' ? { tiktok: s.tiktok?.likes } : m.k === 'regalo' ? { tiktok: s.metas.regalos?.[m.rg.toLowerCase()] } : s.metas[m.k] || {};
+      const n = Object.entries(por).reduce((t, [p, v]) => t + (m.k === 'likes' || m.k === 'regalo' || !SOLO.length || SOLO.includes(p) ? Number(v) || 0 : 0), 0);
       if (antes[m.k] !== n) countUp(document.getElementById('c-' + m.k), n, 800, antes[m.k] || 0);
+      if (RETO && antes[m.k] !== undefined && n > antes[m.k]) { const e = caja.querySelector('.n'); e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop'); }
       antes[m.k] = n;
-      if (REPARTO && m.k !== 'likes') document.getElementById('r-' + m.k).innerHTML = Object.entries(por).filter(([p, v]) => (!SOLO.length || SOLO.includes(p)) && v > 0)
+      if (REPARTO && m.k !== 'likes' && m.k !== 'regalo') document.getElementById('r-' + m.k).innerHTML = Object.entries(por).filter(([p, v]) => (!SOLO.length || SOLO.includes(p)) && v > 0)
         .map(([p, v]) => `<span>${mark(p)} ${platName(p)} <b>${fmt(v)}</b></span>`).join('');
       document.getElementById('b-' + m.k).style.width = Math.min(100, n / m.obj * 100) + '%';
       document.getElementById('g-' + m.k).classList.toggle('done', n >= m.obj);
-      document.getElementById('l-' + m.k).textContent = n >= m.obj ? 'Meta cumplida' : m.label;
+      document.getElementById('l-' + m.k).innerHTML = n >= m.obj ? 'Meta cumplida' : m.label;
     }
   },
 });

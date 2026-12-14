@@ -127,8 +127,8 @@ function cintaHTML(r, i) {
   const tile = (g, on) => `<button class="rg${on ? ' on' : ''}" data-g="${g ? esc(g.nombre) : ''}" onclick="elegirRegalo(${i}, this.dataset.g)" title="${g ? esc(g.es || g.nombre) + ' · ' + g.monedas + ' ' + ud : 'Cualquier regalo (puedes poner un mínimo)'}">
     <span class="ic">${g ? (g.imagen ? `<img src="${esc(g.imagen)}" alt="" loading="lazy">` : esc(g.emoji || '🎁')) : '✨'}</span>
     <b>${g ? esc(g.es || g.nombre) : 'Cualquiera'}</b><small>${g ? g.monedas.toLocaleString('es') + ' ' + (g.monedas === 1 ? ud.replace(/s$/, '') : ud) : 'con mínimo'}</small></button>`;
-  const buscar = r.tipo === 'regalo' ? `<div class="buscar-reg"><input type="text" placeholder="¿Otro regalo? Escribe su nombre en inglés (Perfume, Hearts…)" onkeydown="if(event.key==='Enter')buscarRegalo(${i}, this)">
-    <button class="btn" onclick="buscarRegalo(${i}, this.previousElementSibling)">🔍 Buscar</button><span class="nota-cinta">Los que te manden en directo también aparecen solos.</span></div>` : '';
+  const buscar = r.tipo === 'regalo' ? `<div class="buscar-reg"><input type="text" placeholder="¿Otro regalo? Escribe su nombre en inglés (Perfume, Hearts…)" oninput="sugerirRegalo(${i}, this)" onkeydown="if(event.key==='Enter')buscarRegalo(${i}, this)">
+    <button class="btn" onclick="buscarRegalo(${i}, this.previousElementSibling)">🔍 Buscar</button><span class="nota-cinta">Los que te manden en directo también aparecen solos.</span></div><div class="cinta-reg sug-reg" id="sug-${i}"></div>` : '';
   if (r.nombre && !REC_ABIERTA.has(r.id)) { // ya elegido: solo ese, y un botón para cambiarlo
     const g = lista.find(x => x.nombre === r.nombre) || { nombre: r.nombre, monedas: 0 };
     return `<div class="cinta-reg">${tile(g, true)}<button class="btn" style="align-self:center" onclick="REC_ABIERTA.add('${esc(r.id)}');pintarRec()">↺ Cambiar regalo</button></div>`;
@@ -136,6 +136,30 @@ function cintaHTML(r, i) {
   // los regalos que ya tienen su recompensa (del mismo tipo y temporada) no se repiten
   const usados = new Set(REC.reglas.filter(x => x !== r && x.tipo === r.tipo && x.nombre && (x.temporada || '') === (r.temporada || '')).map(x => x.nombre));
   return `<div class="cinta-reg">${tile(null, !r.nombre)}${lista.filter(g => !usados.has(g.nombre) || g.nombre === r.nombre).map(g => tile(g, g.nombre === r.nombre)).join('')}</div>${buscar}`;
+}
+// mientras escribes: debajo salen los regalos que se llaman así, con su dibujo y su precio
+let SUG_T = 0, SUG_N = 0;
+function sugerirRegalo(i, input) {
+  clearTimeout(SUG_T);
+  SUG_T = setTimeout(async () => {
+    const caja = $('sug-' + i), q = input.value.trim(), n = ++SUG_N;
+    if (q.length < 2) return void (caja.innerHTML = '');
+    caja.innerHTML = '<span class="nota-cinta">Buscando…</span>';
+    try {
+      const { lista } = await (await fetch('/api/recompensas/regalos/sugerir?q=' + encodeURIComponent(q))).json();
+      if (n !== SUG_N) return; // ya escribiste otra cosa
+      SUG[i] = lista;
+      caja.innerHTML = lista.length ? lista.map((g, k) => `<button class="rg" onclick="elegirSugerido(${i}, ${k})" title="${esc(g.es || g.nombre)} · ${g.monedas} monedas">
+        <span class="ic">${g.imagen ? `<img src="${esc(g.imagen)}" alt="" loading="lazy">` : esc(g.emoji || '🎁')}</span><b>${esc(g.es || g.nombre)}</b><small>${g.monedas.toLocaleString('es')} ${g.monedas === 1 ? 'moneda' : 'monedas'}</small></button>`).join('')
+        : '<span class="nota-cinta">Ninguno empieza así. Prueba con su nombre en inglés.</span>';
+    } catch { caja.innerHTML = ''; }
+  }, 350);
+}
+const SUG = {};
+function elegirSugerido(i, k) {
+  const g = SUG[i][k];
+  if (!REGALOS.tiktok.some(x => x.nombre === g.nombre)) { REGALOS.tiktok.push(g); REGALOS.tiktok.sort((a, b) => a.monedas - b.monedas); }
+  elegirRegalo(i, g.nombre);
 }
 async function buscarRegalo(i, input) {
   const n = input.value.trim(); if (!n) return input.focus();

@@ -139,6 +139,11 @@ function giftInfo(e) {
       what: mm && mm[1] !== '?' ? `${renew ? 'Lleva' : 'Suscrito'} ${mm[1]} ${mm[1] === '1' ? 'mes' : 'meses'}` : 'Nueva suscripción',
       qty: null, unit: '' };
   }
+  // superfan de TikTok y miembro de YouTube también son suscripciones (antes salían como un regalo de 500 diamantes)
+  if (e.sub && !e.regaladas) {
+    const mm = t.match(/\((\d+) meses?\)/), sf = e.platform === 'tiktok';
+    return { kind: sf ? 'Superfan' : 'Suscripción', what: sf ? (mm ? `Superfan ${mm[1]} meses` : 'Se hizo superfan') : t ? t.charAt(0).toUpperCase() + t.slice(1) : 'Nueva suscripción', qty: null, unit: '' };
+  }
   const g = t.match(/^envió (.+?)(?:: “(.*)”)?$/) || [];
   if (e.platform === 'youtube') return { kind: 'Regalo', what: (g[1] || t).replace(/^un /, '') + (e.amount ? ` · ${e.amount}` : ''), message: g[2] || '', qty: null, unit: '' };
   const qty = e.value || parseInt(e.amount) || 0;

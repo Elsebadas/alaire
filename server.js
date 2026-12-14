@@ -33,11 +33,13 @@ const subValue = () => Number(config.goal.subValue) || 500;
 state.goal = { title: config.goal.title, target: Number(config.goal.target) || 5000, current: 0, tiktok: 0, kick: 0, twitch: 0, youtube: 0 };
 // metas de subs y seguidores (overlay «Metas de subs y seguidores»): cuántos llevas, por plataforma
 const cerosPlat = () => ({ tiktok: 0, kick: 0, twitch: 0, youtube: 0 });
-state.metas = { subs: cerosPlat(), seguidores: cerosPlat() };
+// regalos: cuántos de cada regalo de TikTok (por su nombre en minúsculas), para la «Meta de un regalo»
+state.metas = { subs: cerosPlat(), seguidores: cerosPlat(), regalos: {} };
 function contarMeta(ev) {
   if (ev.test || !(ev.platform in state.metas.subs)) return false;
   if (ev.kind === 'gift' && ev.sub) state.metas.subs[ev.platform] += Number(ev.sub) || 1;
   else if (ev.kind === 'follow' && ev.type === 'follow') state.metas.seguidores[ev.platform] += 1;
+  else if (ev.kind === 'gift' && ev.platform === 'tiktok' && ev.regalo) { const k = ev.regalo.toLowerCase(); state.metas.regalos[k] = (state.metas.regalos[k] || 0) + (Number(ev.cantidad) || 1); }
   else return false;
   return true;
 }
@@ -70,6 +72,7 @@ function loadProgress() {
   let p; try { p = JSON.parse(fs.readFileSync(PROGRESS_FILE, 'utf8').replace(/^﻿/, '')); } catch { return; }
   if (p.goal) Object.assign(state.goal, { current: +p.goal.current || 0, tiktok: +p.goal.tiktok || 0, kick: +p.goal.kick || 0, twitch: +p.goal.twitch || 0, youtube: +p.goal.youtube || 0 });
   for (const k of ['subs', 'seguidores']) for (const pl in state.metas[k]) state.metas[k][pl] = +p.metas?.[k]?.[pl] || 0;
+  for (const [k, v] of Object.entries(p.metas?.regalos || {})) if (+v > 0) state.metas.regalos[k] = +v;
   for (const d of p.donors || []) if (d && d.user && d.platform) donors.set(d.platform + ':' + d.user, d);
   refreshTop();
   state.last = p.last || null;
@@ -125,7 +128,7 @@ function kickAvatar(user) {
 }
 const withTimeout = (p, ms) => Promise.race([p, new Promise(r => setTimeout(() => r(''), ms))]);
 
-function resetDonations() { donors.clear(); refreshTop(); state.last = null; state.lastBy = { tiktok: null, kick: null, twitch: null, youtube: null }; state.metas = { subs: cerosPlat(), seguidores: cerosPlat() }; state.goal.current = 0; state.goal.tiktok = 0; state.goal.kick = 0; state.goal.twitch = 0; state.goal.youtube = 0; }
+function resetDonations() { donors.clear(); refreshTop(); state.last = null; state.lastBy = { tiktok: null, kick: null, twitch: null, youtube: null }; state.metas = { subs: cerosPlat(), seguidores: cerosPlat(), regalos: {} }; state.goal.current = 0; state.goal.tiktok = 0; state.goal.kick = 0; state.goal.twitch = 0; state.goal.youtube = 0; }
 
 // ---------- servidor web + websocket hacia el panel ----------
 const app = express();
@@ -401,8 +404,8 @@ function demoTick() {
   const r = Math.random(), user = pick(demoUsers) + ' (prueba)';
   addLikes(pick(demoUsers) + ' (prueba)', '', 5 + Math.floor(Math.random() * 40));
   if (r < 0.4) {
-    const [name, d] = pick([['Rosa', 1], ['TikTok', 1], ['Corazón', 5], ['Dona', 30], ['Gorra', 99], ['Universo', 34999]]);
-    const n = name === 'Universo' ? 1 : 1 + Math.floor(Math.random() * 5);
+    const [name, d] = pick([['Rose', 1], ['TikTok', 1], ['Finger Heart', 5], ['Doughnut', 30], ['Cap', 99], ['TikTok Universe', 34999]]); // en inglés, como llegan de TikTok
+    const n = name === 'TikTok Universe' ? 1 : 1 + Math.floor(Math.random() * 5);
     state.tiktok.diamonds += d * n;
     pushEvent({ platform: 'tiktok', kind: 'gift', user, regalo: name, cantidad: n, text: `envió ${n}× ${name}`, amount: `${d * n} 💎`, value: d * n });
   } else if (r < 0.7) {
@@ -616,7 +619,7 @@ app.post('/api/test-alert', (req, res) => {
   if (!filtrada.length && PL && DE_TIPO[req.body?.tipo]) filtrada = tests.filter(DE_TIPO[req.body.tipo]).map(t => ({ ...t, platform: PL }));
   const lista = filtrada.length ? filtrada : dePl.length ? dePl : tests;
   const t = req.body?.kind != null ? tests[req.body.kind % tests.length] : pick(lista);
-  pushEvent({ kind: 'gift', ...t, user: 'Prueba', test: true });
+  pushEvent({ kind: 'gift', ...t, user: 'Prueba', test: true, soloPl: !!PL || undefined });
   res.json({ ok: true });
 });
 

@@ -6,6 +6,9 @@
   const PLATS = { tiktok: 'TikTok', kick: 'Kick', twitch: 'Twitch', youtube: 'YouTube' };
   const TIPOS_PLAT = { tiktok: ['follow', 'gift', 'big', 'sub'], kick: ['follow', 'gift', 'big', 'sub', 'subs', 'host', 'reward'],
     twitch: ['gift', 'big', 'sub', 'subs', 'host', 'reward'], youtube: ['gift', 'big', 'sub', 'subs'] };
+  // nombre del tipo en cada plataforma, si allí se llama distinto (en TikTok la sub es «Superfan»)
+  const NOMBRE_PLAT = { tiktok: { sub: 'Superfan' } };
+  const nombreTipo = (k, pl) => (NOMBRE_PLAT[pl] || {})[k] || TIPOS[k];
   const ICONOS = { follow: '👤', gift: '🎁', big: '💎', sub: '⭐', subs: '🎉', host: '🚀', reward: '🏆' };
   // huecos que se pueden poner en el mensaje de cada tipo
   const HUECOS = { follow: '{user}', gift: '{user} {regalo} {cantidad}', big: '{user} {regalo} {cantidad}', sub: '{user} {meses}', subs: '{user} {cantidad}', host: '{user} {espectadores}', reward: '{user} {recompensa}' };
@@ -79,6 +82,6 @@
   }
   // el diseño que toca a un aviso de esa plataforma
   const tipoDe = (d, k, pl) => (d.plat && d.plat[pl] && d.plat[pl].propio ? d.plat[pl].tipos[k] : d.tipos[k]) || d.tipos[k];
-  const API = { TIPOS, PLATS, TIPOS_PLAT, tipoDe, ICONOS, HUECOS, EJEMPLOS, ETIQUETA, IDEAS, FORMATOS, FONDOS, MEDIOS, ANIMS, SALIDAS, EFECTOS, porDefecto, tipoPorDefecto, limpiar };
+  const API = { TIPOS, nombreTipo, PLATS, TIPOS_PLAT, tipoDe, ICONOS, HUECOS, EJEMPLOS, ETIQUETA, IDEAS, FORMATOS, FONDOS, MEDIOS, ANIMS, SALIDAS, EFECTOS, porDefecto, tipoPorDefecto, limpiar };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else raiz.AlertasDiseno = API;
 })(this);

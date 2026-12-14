@@ -95,7 +95,7 @@ function pintarTiposAl() {
   const lista = AL_PLAT ? AD.TIPOS_PLAT[AL_PLAT] : Object.keys(AD.TIPOS), T = tiposAl();
   if (!lista.includes(AL_TIPO)) AL_TIPO = lista[0];
   $('alTipos').innerHTML = lista.map(k => `<button data-t="${k}" class="${k === AL_TIPO ? 'on' : ''} ${T[k].on ? '' : 'off'}">
-    <span>${AD.ICONOS[k]}</span>${AD.TIPOS[k]}${T[k].on ? '' : ' <small>apagada</small>'}</button>`).join('');
+    <span>${AD.ICONOS[k]}</span>${AD.nombreTipo(k, AL_PLAT)}${T[k].on ? '' : ' <small>apagada</small>'}</button>`).join('');
   $('alTipos').querySelectorAll('button').forEach(b => b.onclick = () => { AL_TIPO = b.dataset.t; localStorage.setItem('alTipo', AL_TIPO); pintarTiposAl(); pintarEditorAl(); vistaAl(); });
 }
 
@@ -111,7 +111,7 @@ function pintarEditorAl() {
   const c = tiposAl()[AL_TIPO], k = AL_TIPO;
   const rango = (id, min, max, step, v, txt) => `<div class="ctl"><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${v}"><output>${txt}</output></div>`;
   $('alEd').innerHTML = `
-    <div class="al-cab"><span class="al-ic">${AD.ICONOS[k]}</span><b>${AD.TIPOS[k]}</b>
+    <div class="al-cab"><span class="al-ic">${AD.ICONOS[k]}</span><b>${AD.nombreTipo(k, AL_PLAT)}</b>
       <span class="al-on">${c.on ? 'Encendida' : 'Apagada'}</span><div class="interruptor ${c.on ? 'on' : ''}" id="alOn" title="Encender / apagar este aviso"></div></div>
 
     <div class="al-sec">Forma</div>
@@ -196,7 +196,7 @@ function pintarEditorAl() {
     for (const t of Object.values(tiposAl())) for (const p of ['formato', 'tamano', 'fondo', 'color', 'texto', 'acento', 'media', 'archivo', 'mediaTam', 'anim', 'salida', 'efecto']) t[p] = c[p];
     cambioAl(); toast('✓ Todas las alertas tienen ahora esta forma');
   };
-  $('alReset').onclick = () => { tiposAl()[k] = AD.tipoPorDefecto(k); cambioAl(true); toast('↺ ' + AD.TIPOS[k] + ' como venía'); };
+  $('alReset').onclick = () => { tiposAl()[k] = AD.tipoPorDefecto(k); cambioAl(true); toast('↺ ' + AD.nombreTipo(k, AL_PLAT) + ' como venía'); };
 }
 
 // borrar una imagen subida (de la galería de todos): los avisos que la usaban vuelven a su icono
