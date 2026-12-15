@@ -35,6 +35,13 @@ state.goal = { title: config.goal.title, target: Number(config.goal.target) || 5
 const cerosPlat = () => ({ tiktok: 0, kick: 0, twitch: 0, youtube: 0 });
 // regalos: cuántos de cada regalo de TikTok (por su nombre en minúsculas), para la «Meta de un regalo»
 state.metas = { subs: cerosPlat(), seguidores: cerosPlat(), regalos: {} };
+// seguidores totales de cada cuenta (para la meta «desde el total») y cuántos nuevos llevábamos cuando se leyó:
+// total ahora = cuenta + (nuevos desde entonces). Se vuelve a leer al conectar y, en Kick y Twitch, cada poco
+state.cuenta = { tiktok: null, kick: null, twitch: null, youtube: null }; state.cuentaDesde = cerosPlat();
+function fijarCuenta(p, n) {
+  n = Number(n); if (!(n >= 0) || !(p in state.cuenta)) return;
+  state.cuenta[p] = n; state.cuentaDesde[p] = state.metas.seguidores[p]; pushState();
+}
 function contarMeta(ev) {
   if (ev.test || !(ev.platform in state.metas.subs)) return false;
   if (ev.kind === 'gift' && ev.sub) state.metas.subs[ev.platform] += Number(ev.sub) || 1;
@@ -232,14 +239,14 @@ const pushEventNow = ev => {
 };
 const log = (platform, text) => { console.log(`[${platform}] ${text}`); pushEvent({ platform, kind: 'system', text }); };
 // Twitch: chat como invitado (no hace falta cuenta), bits, subs, raids y canjes
-const TWITCH = require('./twitch')({ state, pushState, pushEvent, log, subValue });
+const TWITCH = require('./twitch')({ state, pushState, pushEvent, log, subValue, fijarCuenta });
 // YouTube: con la API oficial y la clave de API del usuario (no se manda a los overlays ni al móvil)
 // encuestas y sorteos: el chat de todas las plataformas vota o se apunta
 const DINAMICAS = require('./dinamicas')({ app, broadcast: (...a) => broadcast(...a), log: (...a) => log(...a) });
 // pantallas de pausa, cola de partidas con viewers, resumen del directo y botonera del móvil
-const OBS = require('./obs')({ app, config, saveConfig, broadcast: (...a) => broadcast(...a), log: (...a) => log(...a) });
+const OBS = require('./obs')({ app, config, saveConfig, broadcast: (...a) => broadcast(...a), log: (...a) => log(...a), PORT });
 const DIRECTO = require('./directo')({ app, state, config, saveConfig, broadcast: (...a) => broadcast(...a), log: (...a) => log(...a), DATA_DIR, PORT });
-const YOUTUBE = require('./youtube')({ state, pushState, pushEvent, log, subValue, DATA_DIR });
+const YOUTUBE = require('./youtube')({ state, pushState, pushEvent, log, subValue, DATA_DIR, fijarCuenta });
 // tus letras (fuentes) subidas desde la app
 require('./fuentes')({ app, DATA_DIR });
 // diseño de las alertas (página 🔔 Alertas)
@@ -592,6 +599,8 @@ app.delete('/api/sonidos/:nombre', (req, res) => {
 });
 
 // alerta de prueba: sale en los overlays pero no cuenta para la meta ni el ranking
+// «Probar la animación» de meta cumplida: la lanzan Meta y Metas (en OBS y en la vista previa)
+app.post('/api/fiesta', (req, res) => { broadcast({ type: 'fiesta' }); res.json({ ok: true }); });
 app.post('/api/test-alert', (req, res) => {
   const tests = [
     { platform: 'tiktok', regalo: 'Universo', cantidad: 1, text: 'envió 1× Universo', amount: '34999 💎', value: 34999 },
@@ -688,6 +697,7 @@ function connectTikTok(user) {
     .then(s => {
       state.tiktok.status = 'en vivo';
       state.tiktok.stream = tiktokStreamInfo(conn.roomInfo);
+      fijarCuenta('tiktok', conn.roomInfo?.data?.owner?.follow_info?.follower_count);
       pushState(); log('tiktok', `Conectado al live de @${user} (sala ${s.roomId})`);
       // lista de regalos de TikTok (nombre, monedas y dibujo) para la página de Recompensas
       conn.fetchAvailableGifts().then(g => RECOMPENSAS.guardarCatalogo(g)).catch(() => {});
@@ -887,6 +897,7 @@ async function connectKick(slug, manualChatroomId) {
 }
 
 function applyKickLive(info) {
+  fijarCuenta('kick', info.followers_count ?? info.followersCount);
   const live = info.livestream;
   state.kick.status = live?.is_live ? 'en vivo' : 'no está en vivo';
   state.kick.viewers = live?.is_live ? (live.viewer_count ?? live.viewers ?? null) : null;

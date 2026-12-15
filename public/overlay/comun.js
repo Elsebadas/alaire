@@ -7,6 +7,13 @@ const numParam = (name, def) => { const v = Number(param(name, def)); return isN
 const ES_ALAIRE = /\/anuncio\.html$/.test(location.pathname) && param('tipo', 'alaire') !== 'marca';
 if (ES_ALAIRE) { Q.set('escala', String(Math.max(0.9, numParam('escala', 1)))); Q.delete('opacidad'); Q.delete('opa'); }
 document.documentElement.style.fontSize = (16 * numParam('escala', 1)) + 'px';
+// OBS 30 o más viejo trae un navegador de 2022 que no entiende color-mix(): las tarjetas de los temas salían transparentes sin avisar
+if (window.CSS && !CSS.supports('color', 'color-mix(in srgb, red 50%, blue)')) {
+  const aviso = () => { const d = document.createElement('div'); d.textContent = '⚠ Actualiza OBS (versión 31 o más nueva) o tu programa de directo para ver bien este overlay';
+    d.style.cssText = 'position:fixed;left:8px;top:8px;right:8px;z-index:2147483647;padding:8px 12px;border-radius:8px;background:#c62828;color:#fff;font:600 16px/1.3 sans-serif';
+    document.body.appendChild(d); setTimeout(() => d.remove(), 30000); };
+  document.readyState === 'loading' ? addEventListener('DOMContentLoaded', aviso) : aviso();
+}
 // ?opa=0.8 (todo el overlay más transparente; ?opacidad= es solo el fondo de las tarjetas) · ?sombra=12 (sombra detrás de lo que se ve): se eligen en 🎨 Overlays para cada uno
 (() => {
   const op = ES_ALAIRE ? 1 : Math.max(0.05, Math.min(1, numParam('opa', 1))), so = Math.max(0, Math.min(40, numParam('sombra', 0)));
@@ -81,6 +88,7 @@ function conectar({ onInit, onState, onEvent, onMusica, onEspectro, onAlertas })
     if (d.type === 'event') onEvent?.(d.event);
     if (d.type === 'espectro') onEspectro?.(d.b);
     if (d.type === 'alertas') onAlertas?.(d.alertas);
+    if (d.type === 'fiesta') dispatchEvent(new Event('fiesta')); // probar la animación de meta cumplida
   };
   ws.onclose = () => setTimeout(() => conectar({ onInit, onState, onEvent, onMusica, onEspectro, onAlertas }), 2000);
 }

@@ -3,7 +3,7 @@
 // Si estás en directo, los espectadores y las fotos de perfil salen de decapi.me (API pública).
 const WebSocket = require('ws');
 
-module.exports = function twitch({ state, pushState, pushEvent, log, subValue }) {
+module.exports = function twitch({ state, pushState, pushEvent, log, subValue, fijarCuenta }) {
   if (!state.twitch) state.twitch = { user: '', status: 'desconectado', viewers: null, bits: 0, subs: 0 };
   let ws = null, gen = 0, retry = null, poll = null, ping = null;
   const fotos = new Map();
@@ -104,6 +104,9 @@ module.exports = function twitch({ state, pushState, pushEvent, log, subValue })
           stream: { embed: `https://player.twitch.tv/?channel=${encodeURIComponent(canal)}&parent=localhost&muted=true&autoplay=true` } });
       } else if (/offline/i.test(txt)) Object.assign(state.twitch, { status: 'no está en vivo', viewers: null, stream: null });
       pushState();
+      // seguidores totales del canal (para la meta «desde el total»)
+      const f = (await (await fetch('https://decapi.me/twitch/followcount/' + encodeURIComponent(canal), { signal: AbortSignal.timeout(8000) })).text()).trim();
+      if (/^\d+$/.test(f)) fijarCuenta('twitch', Number(f));
     } catch {}
   }
 

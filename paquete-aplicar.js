@@ -49,7 +49,7 @@ module.exports = function paqueteAplicar({ app, config, saveConfig, broadcast, A
   function conTusTextos(nuevo, mio) {
     const r = { ...nuevo, tema: '', tipos: { ...(nuevo.tipos || {}) }, plat: { ...(nuevo.plat || {}) } }; // tema '' = el mismo que los overlays
     const tuyo = (base, m) => {
-      const t = { ...(base || {}), on: m.on, etiqueta: m.etiqueta, titulo: m.titulo, mensaje: m.mensaje };
+      const t = { ...(base || {}), on: m.on, etiqueta: m.etiqueta || base?.etiqueta || '', titulo: m.titulo || base?.titulo || '', mensaje: m.mensaje || base?.mensaje || '' }; // vacío = no escribiste nada: va el del paquete
       if (m.media === 'propia' && m.archivo) Object.assign(t, { media: 'propia', archivo: m.archivo });
       if (/^f:/.test(m.sonido || '')) Object.assign(t, { sonido: m.sonido, volumen: m.volumen });
       return t;

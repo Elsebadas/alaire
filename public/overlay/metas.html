@@ -25,8 +25,13 @@
   #metas.reto .n { color: var(--barra, #f6cf45); font-size: 2.6rem; line-height: 1.1; paint-order: stroke; -webkit-text-stroke: 6px rgba(0,0,0,.55); }
   #metas.reto .n.pop { animation: pop .5s var(--ease, ease-out); }
   #metas.reto .done .n { color: #4ade80; }
+  /* con un tema (los de serie o de Módulos y paquetes): la letra de títulos y el color principal del tema, no los de TikTok */
+  html[class^="d-"] #metas.reto, html[class*=" d-"] #metas.reto { font-family: var(--font-display, 'Lilita One'), sans-serif; }
+  html[class^="d-"] #metas.reto .n, html[class*=" d-"] #metas.reto .n { color: var(--barra, var(--tema1, var(--accent))); text-shadow: 0 0 14px color-mix(in srgb, var(--barra, var(--tema1, var(--accent))) 55%, transparent); }
   @keyframes flota { 50% { transform: translateY(-8px) rotate(-3deg); } }
   @keyframes pop { 40% { transform: scale(1.35); } }
+  /* ?grosor=: alto de la barra en px (de serie 12) */
+  #metas .bar { height: var(--grosor, 12px); }
   .label .ic-reg { height: 1.6em; width: auto; vertical-align: middle; margin: -.3em .35em -.3em 0; }
   .a-deslizar .goal:not(.on) { transform: translateX(70px); } .a-deslizar .goal.sale { transform: translateX(-70px); }
   .a-subir .goal:not(.on) { transform: translateY(40px); } .a-subir .goal.sale { transform: translateY(-40px); }
@@ -42,8 +47,6 @@
   .seg { height: 100%; width: 0; border-radius: 4px; transition: width 1s var(--ease); }
   .seg.m { --pc2: var(--barra, var(--pc, var(--accent))); background: var(--pc2); }
   /* con un tema puesto, la barra toma el color principal del tema (salvo que elijas «Color de la barra») */
-  html.d-digital { --tema1: var(--digital); } html.d-neon { --tema1: var(--n1); } html.d-pop { --tema1: var(--pop-1); }
-  html.d-tactico { --tema1: var(--vr); } html.d-heroe { --tema1: var(--ow); } html.d-noir { --tema1: var(--oro); }
   html[class^="d-"] .seg.m, html[class*=" d-"] .seg.m { --pc: var(--barra, var(--tema1, var(--accent))); background: var(--pc); }
   .row.sin-titulo { justify-content: flex-start; } .row.sin-titulo .nums b { font-size: 1.45rem; }
   .done .label { color: var(--ink); }
@@ -57,6 +60,7 @@
 <script src="comun.js"></script>
 <script src="fuentes-lista.js"></script>
 <script src="marca.js"></script>
+<script src="sonidos.js"></script>
 <script>
 // Parámetros: ?ver=ambas | subs | seguidores · ?juntas=lado (una al lado de la otra) | alternar (una cada vez, ?cada=10 s, ?anim=) · de serie, una encima de otra
 // ?osubs=10 · ?oseg=50 (objetivos) · ?tsubs= · ?tseg= (títulos) · ?solo=tiktok | kick (solo cuenta esa plataforma)
@@ -64,6 +68,9 @@ const SOLO = param('solo', '').split(',').filter(p => ['tiktok', 'kick', 'twitch
 // ?msubs=0 · ?mseg=0 · ?mlikes=1 (cuáles salen) · ?ver=subs | seguidores (el enlace viejo)
 // ?color=ff8800: la barra de ese color en vez del de la plataforma
 if (/^[0-9a-f]{3,8}$/i.test(param('color', ''))) document.documentElement.style.setProperty('--barra', '#' + param('color', ''));
+document.documentElement.style.setProperty('--grosor', Math.min(40, Math.max(2, numParam('grosor', 12))) + 'px');
+// ?cseg=cuenta: la meta de seguidores cuenta desde los que ya tiene la cuenta (no desde cero)
+const CUENTA = param('cseg', '') === 'cuenta';
 const VER = param('ver', 'ambas'), RETO = param('vista', '') === 'reto';
 const RG = param('rg', '').trim() || (RETO ? 'Rose' : '');
 const METAS = [
@@ -103,15 +110,19 @@ if (ALTERNA) { // una cada vez: la que está se va y entra la siguiente
     setTimeout(() => vieja.classList.remove('sale'), 750);
   }, Math.max(3, numParam('cada', 10)) * 1000);
 }
+// «Probar la animación» del panel: la de la meta que se ve ahora
+addEventListener('fiesta', () => celebrar(caja.querySelector('.goal.on') || caja.querySelector('.goal')));
 conectar({
   onState: s => {
     if (!s.metas) return;
     for (const m of METAS) {
       // los likes: el total del directo de TikTok · el regalo: los de ese regalo en TikTok
-      const por = m.k === 'likes' ? { tiktok: s.tiktok?.likes } : m.k === 'regalo' ? { tiktok: s.metas.regalos?.[m.rg.toLowerCase()] } : s.metas[m.k] || {};
+      const por = m.k === 'likes' ? { tiktok: s.tiktok?.likes } : m.k === 'regalo' ? { tiktok: s.metas.regalos?.[m.rg.toLowerCase()] } : { ...s.metas[m.k] };
+      if (m.k === 'seguidores' && CUENTA && s.cuenta) for (const p in por) if (s.cuenta[p] != null) por[p] = s.cuenta[p] + Math.max(0, (por[p] || 0) - (s.cuentaDesde?.[p] || 0));
       const n = Object.entries(por).reduce((t, [p, v]) => t + (m.k === 'likes' || m.k === 'regalo' || !SOLO.length || SOLO.includes(p) ? Number(v) || 0 : 0), 0);
       if (antes[m.k] !== n) countUp(document.getElementById('c-' + m.k), n, 800, antes[m.k] || 0);
       if (RETO && antes[m.k] !== undefined && n > antes[m.k]) { const e = caja.querySelector('.n'); e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop'); }
+      if (antes[m.k] !== undefined && antes[m.k] < m.obj && n >= m.obj) celebrar(document.getElementById('g-' + m.k)); // acaba de llegar
       antes[m.k] = n;
       if (REPARTO && m.k !== 'likes' && m.k !== 'regalo') document.getElementById('r-' + m.k).innerHTML = Object.entries(por).filter(([p, v]) => (!SOLO.length || SOLO.includes(p)) && v > 0)
         .map(([p, v]) => `<span>${mark(p)} ${platName(p)} <b>${fmt(v)}</b></span>`).join('');

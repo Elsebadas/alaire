@@ -12,7 +12,7 @@ const CENT = { USD: 100, EUR: 108, GBP: 127, CAD: 73, AUD: 66, MXN: 5.5, COP: .0
   PYG: .013, GTQ: 13, CRC: .2, DOP: 1.7, HNL: 4, NIO: 2.7, VES: 2.7, JPY: .67, KRW: .074, INR: 1.2, CHF: 112, PLN: 25 };
 const LIMITE = 10000, CHAT_MS = 8000;
 
-module.exports = function youtube({ state, pushState, pushEvent, log, subValue, DATA_DIR }) {
+module.exports = function youtube({ state, pushState, pushEvent, log, subValue, DATA_DIR, fijarCuenta }) {
   if (!state.youtube) state.youtube = { user: '', status: 'desconectado', viewers: null, superchats: 0, miembros: 0 };
   let gen = 0, timer = null, vTimer = null, clave = '', canalId = '', videoId = '', chatId = '', pagina = '';
 
@@ -172,10 +172,11 @@ module.exports = function youtube({ state, pushState, pushEvent, log, subValue, 
       if (e.video) videoId = e.video;
       else if (e.canal) canalId = e.canal;
       else {
-        const c = await api('channels', { part: 'id,snippet', forHandle: e.handle }, 1);
+        const c = await api('channels', { part: 'id,snippet,statistics', forHandle: e.handle }, 1);
         if (g !== gen) return;
         if (!c.items?.length) return estado('ese canal no existe');
         canalId = c.items[0].id; state.youtube.user = (c.items[0].snippet?.customUrl || e.handle).replace(/^@/, '');
+        if (!c.items[0].statistics?.hiddenSubscriberCount) fijarCuenta('youtube', c.items[0].statistics?.subscriberCount); // suscriptores = sus «seguidores»
       }
     } catch (err) { return estado(explicar(err)); }
     buscarDirecto(g);

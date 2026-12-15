@@ -685,6 +685,11 @@
       <div class="f"><span class="mut">Empezar una meta nueva</span><button class="btn" onclick="resetGoal()">Poner meta a cero</button></div>
       <div class="f"><span>Reparto por plataforma</span><input type="checkbox" data-k="leyenda" data-o="meta" checked></div>
       <div class="f"><span>Color de la barra</span><div class="ctl colp"><input type="checkbox" title="Apagado: el color de cada plataforma"><input type="color" value="#7c5cff"><input type="hidden" data-k="color" data-o="meta"></div></div>
+      <div class="f"><span>Al llegar a la meta</span><div class="seg" data-k="fiesta" data-o="meta"><button data-v="confeti" class="on">🎉 Cartel y confeti</button><button data-v="brillo">✨ Solo cartel</button><button data-v="no">Nada</button></div></div>
+      <div class="f snd"><span>Sonido de meta cumplida</span><div class="ctl"><select data-k="fsonido" data-o="meta" data-snd="meta"></select><button class="btn play" onclick="probar(this)" title="Escuchar">▶</button></div></div>
+      <div class="f"><span>Volumen de ese sonido</span><div class="ctl"><input type="range" data-k="fvol" data-o="meta" min="0" max="100" step="5" value="60"><output></output></div></div>
+      <div class="f"><span>Texto del cartel</span><input type="text" data-k="ftexto" data-o="meta" placeholder="¡Meta cumplida!" maxlength="30"></div>
+      <div class="f"><span class="mut">Verla ahora (en la vista previa y en OBS)</span><button class="btn" onclick="fetch('/api/fiesta', { method: 'POST' })">🎉 Probar la animación</button></div>
     </fieldset>
 
     <fieldset data-ov="espectadores"><legend>Contador de espectadores</legend>
@@ -725,6 +730,13 @@
       <div class="f"><span>Objetivo de subs</span><input type="number" data-k="osubs" data-o="metas" value="10" min="1" max="100000"></div>
       <div class="f"><span>Título (subs)</span><input type="text" data-k="tsubs" data-o="metas" placeholder="Opcional, p. ej. Webcam nueva" maxlength="40"></div>
       <div class="f"><span>Objetivo de seguidores</span><input type="number" data-k="oseg" data-o="metas" value="50" min="1" max="100000"></div>
+      <div class="f"><span>Seguidores: contar</span><div class="seg" data-k="cseg" data-o="metas"><button data-v="directo" class="on">Solo los nuevos</button><button data-v="cuenta">Desde el total de la cuenta</button></div></div>
+      <div class="f"><span>Al llegar a la meta</span><div class="seg" data-k="fiesta" data-o="metas"><button data-v="confeti" class="on">🎉 Cartel y confeti</button><button data-v="brillo">✨ Solo cartel</button><button data-v="no">Nada</button></div></div>
+      <div class="f snd"><span>Sonido de meta cumplida</span><div class="ctl"><select data-k="fsonido" data-o="metas" data-snd="meta"></select><button class="btn play" onclick="probar(this)" title="Escuchar">▶</button></div></div>
+      <div class="f"><span>Volumen de ese sonido</span><div class="ctl"><input type="range" data-k="fvol" data-o="metas" min="0" max="100" step="5" value="60"><output></output></div></div>
+      <div class="f"><span>Texto del cartel</span><input type="text" data-k="ftexto" data-o="metas" placeholder="¡Meta cumplida!" maxlength="30"></div>
+      <div class="f"><span class="mut">Verla ahora (en la vista previa y en OBS)</span><button class="btn" onclick="fetch('/api/fiesta', { method: 'POST' })">🎉 Probar la animación</button></div>
+      <div class="f"><span>Grosor de la barra (px)</span><div class="ctl"><input type="range" data-k="grosor" data-o="metas" min="2" max="40" step="1" value="12"><output></output></div></div>
       <div class="f"><span>Título (seguidores)</span><input type="text" data-k="tseg" data-o="metas" placeholder="Opcional, p. ej. Camino a los 1.000" maxlength="40"></div>
       <div class="f"><span>Objetivo de likes</span><input type="number" data-k="olikes" data-o="metas" value="10000" min="1" max="100000000"></div>
       <div class="f"><span>Título (likes)</span><input type="text" data-k="tlikes" data-o="metas" placeholder="Opcional" maxlength="40"></div>
@@ -1038,7 +1050,7 @@ let mode = 'demo';
 const DEF = { diseno: 'clasico', icono: 'foto', tarjetas: '0', bordes: '0', sonido: 'cristal', sonidogrande: 'fanfarria', sonidosub: 'estrella', sonidofollow: 'pluck', sonidohost: 'llegada', sonidocanje: 'gota', follows: '1', hosts: '1', canjes: '1', animacion: 'suave', fotos: '1', nlikes: '5', tema: 'oscuro', opacidad: '0.9', esquinas: '10', escala: '1', fuente: 'moderna', animar: '1', logos: '1',
   max: '8', regalos: '1', volumen: '0.5', min: '0', grande: '1000', leyenda: '1', n: '5', espectadores: '1', top: '1', ultimo: '1',
   'chat:segundos': '40', 'redes:segundos': '6', 'redes:estilo': 'tarjeta', 'redes:anim': 'subir', 'redes:resaltar': '1', modo: 'rotar', titulo: 'Sígueme en', pedir: '1', comando: '!play', 'alertas:segundos': '6', 'lector:subtitulo': '1', 'regalos:plataforma': 'auto', 'regalos:titulo': 'Regalos especiales', 'regalos:segundos': '6', 'regalos:modo': 'paginas', 'regalos:velocidad': 'normal', 'metas:cada': '10', 'metas:anim': 'deslizar', 'encuesta:ocultar': '20', 'sorteo:ocultar': '30', 'cola:max': '4', 'espectadores:modo': 'fila', 'espectadores:dir': 'h', 'espectadores:texto': 'Espectadores', 'espectadores:etiqueta': '1', 'espectadores:vivo': '1', 'espectadores:total': '0', 'espectadores:cambio': '1', 'espectadores:cifras': '4',
-  'camara:estilo': 'degradado', 'camara:grosor': '6', 'camara:redondeo': '18', 'camara:donde': 'abajo-izq', 'camara:brillo': '1', 'camara:reaccion': '1', 'top:vista': 'lista', 'likes:vista': 'lista', 'likes:valor': 'lado', 'likes:sep': '12', 'likes:formato': 'corazon', 'metas:ver': 'ambas', 'metas:msubs': '1', 'metas:mseg': '1', 'metas:mlikes': '0', 'metas:olikes': '10000', 'reto:oreg': '5', 'metas:juntas': 'arriba', 'metas:osubs': '10', 'metas:oseg': '50', 'top:cada': '5', 'likes:cada': '5', 'promo:frase': '0', 'promo:cada': '10', 'promo:dura': '12', 'patrocinador:cada': '15', 'patrocinador:dura': '15' };
+  'camara:estilo': 'degradado', 'camara:grosor': '6', 'camara:redondeo': '18', 'camara:donde': 'abajo-izq', 'camara:brillo': '1', 'camara:reaccion': '1', 'top:vista': 'lista', 'likes:vista': 'lista', 'likes:valor': 'lado', 'likes:sep': '12', 'likes:formato': 'corazon', 'metas:ver': 'ambas', 'metas:msubs': '1', 'metas:mseg': '1', 'metas:mlikes': '0', 'metas:olikes': '10000', 'metas:cseg': 'directo', 'metas:grosor': '12', 'metas:fiesta': 'confeti', 'metas:fsonido': 'fanfarria', 'metas:fvol': '60', 'meta:fiesta': 'confeti', 'meta:fsonido': 'fanfarria', 'meta:fvol': '60', 'reto:oreg': '5', 'metas:juntas': 'arriba', 'metas:osubs': '10', 'metas:oseg': '50', 'top:cada': '5', 'likes:cada': '5', 'promo:frase': '0', 'promo:cada': '10', 'promo:dura': '12', 'patrocinador:cada': '15', 'patrocinador:dura': '15' };
 
 function readParams(ov) {
   const out = new URLSearchParams();
@@ -1789,8 +1801,8 @@ let t; const later = () => { clearTimeout(t); t = setTimeout(() => { render(); g
 document.querySelectorAll('input[type=range]:not(#selTam)').forEach(r => { const o = r.nextElementSibling; const upd = () => o.textContent = r.value; upd(); r.addEventListener('input', upd); });
 document.querySelectorAll('aside input:not(.nolink), aside select').forEach(i => i.addEventListener('input', later));
 // sonidos: listas con los sonidos incluidos + los que subiste
-const SND_DEF = { gift: 'cristal', big: 'fanfarria', sub: 'estrella', follow: 'pluck', host: 'llegada', reward: 'gota' };
-const SND_OPTS = { gift: ['cristal', 'moneda', 'burbuja', 'suave', 'arcade', 'lluvia'], big: ['fanfarria', 'lluvia', 'estrella', 'llegada', 'igual'],
+const SND_DEF = { meta: 'fanfarria', gift: 'cristal', big: 'fanfarria', sub: 'estrella', follow: 'pluck', host: 'llegada', reward: 'gota' };
+const SND_OPTS = { meta: ['fanfarria', 'estrella', 'lluvia', 'llegada', 'arcade', 'cristal', 'cascabeles'], gift: ['cristal', 'moneda', 'burbuja', 'suave', 'arcade', 'lluvia'], big: ['fanfarria', 'lluvia', 'estrella', 'llegada', 'igual'],
   sub: ['estrella', 'fanfarria', 'cristal', 'arcade', 'igual'], follow: ['pluck', 'gota', 'burbuja', 'suave'],
   host: ['llegada', 'fanfarria', 'estrella'], reward: ['gota', 'pluck', 'burbuja', 'moneda'] };
 let myFiles = [];

@@ -243,6 +243,7 @@ function construir(e) {
   const plantilla = !d.grupo && (c.mensaje || deGift.mensaje || '');
   if (plantilla) { d.line = rellenar(plantilla, e, d.datos); if (/\{user\}/.test(plantilla) && !titulo) d.sinNombre = true; }
   if (titulo) d.titulo = rellenar(titulo, e, d.datos);
+  if (titulo && !plantilla) d.line = `<b>${esc(e.user)}</b> · ${d.line}`; // tu título ocupa el sitio del nombre: el nombre va en la línea de abajo
   // etiqueta de arriba: la tuya, la de siempre o ninguna
   if (!c.verEtiqueta) d.label = '';
   else if (c.etiqueta) d.label = rellenar(c.etiqueta, e, { ...d.datos, tipo: AlertasDiseno.ETIQUETA[d.tipo] });
@@ -283,6 +284,7 @@ function construir(e) {
 function poner(el, tamano, efecto) {
   const stage = document.getElementById('stage'), zona = document.createElement('div');
   zona.className = 'zona' + (['pulso', 'flotar', 'balanceo', 'temblor', 'resplandor'].includes(efecto) ? ' ef-' + efecto : ''); zona.appendChild(el);
+  if (el.style.getPropertyValue('--pc')) zona.style.setProperty('--pc', el.style.getPropertyValue('--pc')); // el resplandor va en la zona: con el color de la alerta, no el morado de serie
   stage.innerHTML = ''; stage.appendChild(zona);
   const ajustar = () => {
     zona.style.zoom = 1;

@@ -35,6 +35,7 @@
 <script src="comun.js"></script>
 <script src="fuentes-lista.js"></script>
 <script src="marca.js"></script>
+<script src="sonidos.js"></script>
 <script>
 // Parámetros: ?titulo=Nueva webcam (sustituye al título del panel) · ?leyenda=0 (sin el reparto TikTok/Kick)
 // ?solo=tiktok | kick: la meta solo cuenta lo de esa plataforma
@@ -47,6 +48,7 @@ if (document.querySelector('.legend')) document.querySelector('.legend').innerHT
   ? `<span>${mark(SOLO[0])} Solo ${platName(SOLO[0])}</span><span class="pct" id="pct">0%</span>`
   : `<span>${mark('tiktok')} TikTok <b id="lTT">0</b></span><span>${mark('kick')} Kick <b id="lKK">0</b></span><span id="lTWs" style="display:none">${mark('twitch')} Twitch <b id="lTW">0</b></span><span id="lYTs" style="display:none">${mark('youtube')} YouTube <b id="lYT">0</b></span><span class="pct" id="pct">0%</span>`;
 let last = null;
+addEventListener('fiesta', () => celebrar($('goal'))); // «Probar la animación» del panel
 conectar({
   onState: s => {
     const g = s.goal; if (!g) return;
@@ -68,6 +70,7 @@ conectar({
     if ($('lTT')) { $('lTT').textContent = fmt(tt); $('lKK').textContent = fmt(kk); $('lTW').textContent = fmt(tw); $('lTWs').style.display = tw ? '' : 'none'; $('lYT').textContent = fmt(yt); $('lYTs').style.display = yt ? '' : 'none'; }
     if ($('pct')) $('pct').textContent = Math.floor(pct) + '%';
     const done = cur >= g.target;
+    if (done && last !== null && last < g.target) celebrar($('goal')); // acaba de llegar
     $('goal').classList.toggle('done', done);
     $('lbl').textContent = done ? 'Meta cumplida' : 'Meta';
     last = cur;

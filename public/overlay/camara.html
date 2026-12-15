@@ -10,7 +10,7 @@
      La forma (horizontal, vertical, cuadrada, círculo) y el sitio se eligen en 🎨 Overlays → Cámara, para cada formato. */
   @property --ang { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
   html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: transparent !important; }
-  :root { --c1: #7c5cff; --c2: #22d3ee; --g: 6px; --r: 18px; }
+  :root { --g: 6px; --r: 18px; } /* --c1 y --c2 los pone el script: aquí taparían el color del tema (var(--c1, …)) */
   .marco { position: absolute; inset: calc(var(--g) * 3 + 26px); /* margen: que el brillo y la sombra no se corten */ border-radius: var(--r); pointer-events: none; }
   .circulo .marco { border-radius: 50%; }
   /* estilos */
@@ -93,7 +93,11 @@ const st = document.documentElement.style;
 const luz = h => { if (!/^#[0-9a-f]{6}$/i.test(h)) return 0; const n = parseInt(h.slice(1), 16); return ((n >> 16) * .3 + ((n >> 8) & 255) * .59 + (n & 255) * .11) / 255; };
 const nombre = param('nombre', '').slice(0, 40), donde = param('donde', 'abajo-izq');
 if (nombre && donde !== 'ninguno') M.insertAdjacentHTML('beforeend', `<div class="chip p-${esc(donde)}">${esc(nombre)}</div>`);
+// --c1/--c2 son a la vez los colores del marco y los que eligió la persona para el tema (Marca): antes de leer el tema
+// se vuelven a poner los suyos; si no, un tema con «var(--c1, verde)» leía el morado de serie del marco
+const C0 = ['--c1', '--c2'].map(k => [k, st.getPropertyValue(k)]);
 function aplicar() {
+  C0.forEach(([k, v]) => v ? st.setProperty(k, v) : st.removeProperty(k));
   const cs = getComputedStyle(document.documentElement), v = k => DEL_TEMA ? cs.getPropertyValue('--cam-' + k).trim().replace(/^["']|["']$/g, '') : '';
   const T = { estilo: v('estilo'), c1: v('c1'), c2: v('c2'), g: v('g'), r: v('r'), brillo: v('brillo'), animar: v('animar'), chip: v('chip') };
   const delTema = DEL_TEMA && !!T.estilo; // el tema trae su marco

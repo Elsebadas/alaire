@@ -4,7 +4,7 @@
 const crypto = require('crypto');
 const WebSocket = require('ws');
 
-module.exports = function obs({ app, config, saveConfig, broadcast, log }) {
+module.exports = function obs({ app, config, saveConfig, broadcast, log, PORT }) {
   const cfg = () => (config.obs ||= { on: false, puerto: 4455, clave: '' });
   let ws = null, conectado = false, escenas = [], escenasV = [], actual = '', error = '', reintento = null, n = 0;
   const pendientes = new Map(), VERTICAL = 'aitum-vertical-canvas'; // el plugin Aitum Vertical (lienzo vertical para TikTok) recibe órdenes por el WebSocket de OBS
@@ -33,6 +33,22 @@ module.exports = function obs({ app, config, saveConfig, broadcast, log }) {
     } catch { escenasV = []; }
     avisar();
   }
+  // OBS abierto antes que AlAire: sus fuentes de navegador cargaron una página vacía (transparente) y no lo reintentan solas.
+  // Una vez por arranque de AlAire se recargan las que apuntan a este PC
+  let refrescado = false;
+  async function refrescarOverlays() {
+    let inputs = [];
+    try { inputs = (await pedir('GetInputList', { inputKind: 'browser_source' })).inputs || []; } catch { return; }
+    let n = 0;
+    for (const { inputName } of inputs) {
+      try {
+        const url = (await pedir('GetInputSettings', { inputName })).inputSettings?.url || '';
+        if (!new RegExp(`^https?://(localhost|127\\.0\\.0\\.1):${PORT}/`).test(url)) continue;
+        await pedir('PressInputPropertiesButton', { inputName, propertyName: 'refreshnocache' }); n++;
+      } catch {}
+    }
+    if (n) log?.(`🎬 ${n} overlays recargados en OBS`);
+  }
   function desconectar() {
     clearTimeout(reintento); reintento = null;
     if (ws) { ws.removeAllListeners(); ws.on('error', () => {}); try { ws.close(); } catch {} ws = null; } // sin escuchar 'error', cerrar a medio conectar tumbaría la app
@@ -49,7 +65,7 @@ module.exports = function obs({ app, config, saveConfig, broadcast, log }) {
         if (a) { if (!cfg().clave) { error = 'OBS pide contraseña: escríbela en AlAire'; avisar(); return s.close(); } d.authentication = sha(sha(cfg().clave + a.salt) + a.challenge); }
         s.send(JSON.stringify({ op: 1, d }));
       }
-      if (m.op === 2) { conectado = true; error = ''; log?.('🎬 OBS conectado'); leerEscenas(); }
+      if (m.op === 2) { conectado = true; error = ''; log?.('🎬 OBS conectado'); leerEscenas(); if (!refrescado) { refrescado = true; refrescarOverlays(); } }
       if (m.op === 7) { pendientes.get(m.d.requestId)?.(m.d); pendientes.delete(m.d.requestId); }
       if (m.op === 5 && /Scene/.test(m.d.eventType || '')) leerEscenas(); // creaste, borraste o cambiaste de escena en OBS
     });

@@ -151,6 +151,22 @@ function giftInfo(e) {
     qty, unit: e.platform === 'kick' ? (qty === 1 ? 'kick' : 'kicks') : e.platform === 'twitch' ? (qty === 1 ? 'bit' : 'bits') : (qty === 1 ? 'diamante' : 'diamantes') };
 }
 
+// ---------- meta cumplida: una fiesta encima de la tarjeta, con la tarjeta, la letra y el color del tema ----------
+// ?fiesta=confeti (de serie) | brillo (sin confeti) | no · ?fsonido=fanfarria | f:archivo.mp3 | 0 · ?fvol=60 · ?ftexto=¡Meta cumplida!
+// Un tema o un paquete la puede cambiar con .celebra (la tarjeta), .fiesta-txt (el cartel) y .fiesta i (el confeti)
+function celebrar(card) {
+  const modo = param('fiesta', 'confeti'); if (modo === 'no' || !card) return;
+  if (typeof Sonidos !== 'undefined' && param('mudo', '0') !== '1') Sonidos.any(param('fsonido', 'fanfarria'), Math.min(100, Math.max(0, numParam('fvol', 60))) / 100);
+  card.querySelector('.fiesta')?.remove();
+  card.classList.remove('celebra'); void card.offsetWidth; card.classList.add('celebra');
+  const r = (a, b) => (a + Math.random() * (b - a)).toFixed(0);
+  const f = document.createElement('div'); f.className = 'fiesta';
+  f.innerHTML = `<div class="fiesta-txt surface display">${esc(param('ftexto', '¡Meta cumplida!'))}</div>`
+    + (modo === 'confeti' ? Array.from({ length: 40 }, () => `<i style="--x:${r(5, 95)}%;--dx:${r(-90, 90)}px;--dy:${r(-130, -50)}px;--r:${r(-540, 540)}deg;--d:${(Math.random() * .35).toFixed(2)}s"></i>`).join('') : '');
+  card.appendChild(f);
+  clearTimeout(card._fiesta); card._fiesta = setTimeout(() => { f.remove(); card.classList.remove('celebra'); }, 4300);
+}
+
 // Animación de número que sube (p. ej. 0 → 34.999)
 function countUp(el, to, ms = 700, from = 0) {
   const t0 = performance.now();
@@ -221,6 +237,8 @@ if (param('demo', '0') === '1') {
   const chatEv = (c, i) => ({ platform: c[0], kind: 'chat', user: c[1], avatar: FACES[c[1]], text: c[2], time: now() - (chats.length - i) * 1500 });
   gifts.forEach(g => g.avatar = FACES[g.user]);
   conectar = ({ onInit, onState, onEvent }) => {
+    // la vista previa también escucha «Probar la animación» de meta cumplida (lo único que le llega del panel)
+    try { new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}`).onmessage = m => { if (JSON.parse(m.data).type === 'fiesta') dispatchEvent(new Event('fiesta')); }; } catch {}
     const history = chats.map(chatEv);
     history.splice(3, 0, { ...gifts[1], kind: 'gift', time: now() - 4000 });
     setTimeout(() => { onInit?.({ history, state }); onState?.(state); }, 50);
