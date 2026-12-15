@@ -1,10 +1,13 @@
-## Novedades de la versión 0.3.5
+## Novedades de la versión 0.3.6
 
 - **Overlays que salían transparentes en OBS**. Si abres OBS antes que AlAire, sus overlays se quedaban vacíos: ahora AlAire los recarga solo al conectarse con OBS (si lo conectaste en AlAire). Y si tu OBS es de la versión 30 o más vieja, el overlay avisa de que lo actualices, porque con esas versiones las tarjetas de los temas salían transparentes.
 - **Paquetes: arreglos al ponerlos**. El marco de la cámara ya sale con los colores del paquete (antes salía morado). Las alertas muestran los títulos del paquete (p. ej. «¡Nuevo tripulante a bordo!») si no escribiste los tuyos, y con título propio ya se ve quién fue. El resplandor de las alertas va con su color. El «Reto de regalo» usa la letra y el color de tu tema.
 - **Animación de «¡Meta cumplida!»** en Meta, Metas y Reto de regalo: al llegar al objetivo, la tarjeta late, sale un cartel y salta confeti, con los colores y la letra de tu tema (también los de Módulos y paquetes). Elige en Overlays: cartel y confeti, solo cartel o nada; el sonido (los de serie o los tuyos) y su volumen; y el texto del cartel. Con «🎉 Probar la animación» la ves en la vista previa y en OBS.
 - **Meta de seguidores desde el total de tu cuenta**. En Overlays → Metas, «Seguidores: contar» → «Desde el total de la cuenta»: empieza en los seguidores que ya tienes (por ejemplo 1.100 / 1.200) y suma los nuevos. Funciona con TikTok, Kick y Twitch, y con YouTube (suscriptores) si conectas con tu @canal. Pon un objetivo por encima de lo que ya tienes.
 - **Metas: barra más gruesa y grosor a elegir** (de 2 a 40 px; de serie, 12).
+
+## Novedades de la versión 0.3.5
+
 - **Top likes: elige dónde van los likes**. «A la derecha» (como antes), «Junto al nombre» con el espacio que quieras, o «Debajo del nombre». Está en Overlays → Top likes.
 - **Arreglada la alerta de Superfan de TikTok** (y la de miembro de YouTube): salía como un regalo de 500 diamantes, así que con «Suscripción» apagada o con otro diseño no se veía bien, ni al probarla ni en directo. Ahora sale como lo que es. En la pestaña TikTok de Alertas, «Suscripción» ahora se llama «Superfan».
 - **«Probar en el directo» solo sale en el lienzo de esa plataforma**: si pruebas en la pestaña TikTok, la alerta ya no salta también en el de Kick. Desde «Todas» se sigue probando en todos.
