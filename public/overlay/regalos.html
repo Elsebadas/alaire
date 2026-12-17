@@ -37,6 +37,7 @@
   .fila.corre .reg .acc { max-height: 2.6em; }
   .fila.corre .reg .acc { border-radius: 10px; padding: 3px 8px; }
   .fila.corre { transition: none; padding-right: 8px; width: max-content; animation: correr var(--dur, 20s) linear infinite; }
+  .fila.corre.pasos { animation: none; }
   @keyframes correr { to { transform: translateX(-50%); } }
   .fila.corre .reg .ico { animation: flota 2.4s ease-in-out infinite; } .fila.corre .reg:nth-child(2n) .ico { animation-delay: -1.2s; }
   @keyframes flota { 50% { transform: translateY(-3px) scale(1.06); } }
@@ -60,9 +61,12 @@ const SEG = numParam('segundos', 6), DEMO = param('demo', '0') === '1', AGRUPAR 
 const PLATS = param('plataforma', '').split(',').filter(p => ['tiktok', 'kick', 'twitch', 'youtube'].includes(p));
 const TITULO = param('titulo', 'Regalos especiales');
 // ?modo=paginas (de serie: va pasando de página) · cinta (todos pasando sin parar) · ?velocidad=lenta | normal | rapida (segundos por regalo)
-const CINTA = param('modo', '') === 'cinta', POR_REGALO = { lenta: 3.2, normal: 2.2, rapida: 1.3 }[param('velocidad', 'normal')] || 2.2;
+// ?velocidad=pasos: la cinta avanza de regalo en regalo y se para un momento. TikTok LIVE Studio graba los enlaces a otro ritmo que el directo
+// y un movimiento lento y continuo se ve a tirones; un salto corto cada pocos segundos casi no se nota
+const CINTA = param('modo', '') === 'cinta', PASOS = param('velocidad', '') === 'pasos', POR_REGALO = { lenta: 3.2, normal: 2.2, rapida: 1.3, pasos: 2.6 }[param('velocidad', 'normal')] || 2.2;
+const PRECIO = param('precio', '0') === '1'; // ?precio=1: el precio en monedas debajo del nombre (de serie no sale)
 const ES_PLAT = p => ['tiktok', 'kick', 'twitch', 'youtube'].includes(p);
-let items = [], paginas = [], pagina = 0, timer = null;
+let items = [], paginas = [], pagina = 0, timer = null, pasoT = null;
 // solo si aún no has puesto ninguna recompensa: ejemplos para ver cómo queda
 const EJEMPLO = { especial: '🎃 Halloween', items: [
   { plataforma: 'tiktok', titulo: 'Rosa', precio: '1 moneda', accion: '🎃 Calabazas', imagen: '/recompensas/regalos-img/rose.png' },
@@ -79,7 +83,7 @@ function icono(it) {
 }
 function tarjeta(it) {
   return `<div class="reg surface ${it.plataforma || ''}"><span class="ico">${icono(it)}</span><span class="tit">${esc(it.titulo)}</span>
-    ${CINTA ? '' : `<span class="pre">${ES_PLAT(it.plataforma) && !AGRUPAR ? mark(it.plataforma) : ''}${esc(it.precio || '')}</span>`}<span class="acc">${esc(it.accion)}</span></div>`;
+    ${CINTA ? '' : `<span class="pre">${ES_PLAT(it.plataforma) && !AGRUPAR ? mark(it.plataforma) : ''}${PRECIO ? esc(it.precio || '') : ''}</span>`}<span class="acc">${esc(it.accion)}</span></div>`;
 }
 // cuántas tarjetas caben a lo ancho y en qué páginas van
 function repartir() {
@@ -100,8 +104,15 @@ function pintarCinta() {
   let base = items; while (base.length * ancho < document.querySelector('.pista').clientWidth + ancho) base = base.concat(items);
   document.getElementById('titulo').innerHTML = esc(TITULO);
   document.getElementById('puntos').innerHTML = '';
-  fila.classList.add('corre'); fila.style.setProperty('--dur', (base.length * POR_REGALO) + 's');
+  fila.classList.add('corre'); fila.classList.toggle('pasos', PASOS); fila.style.setProperty('--dur', (base.length * POR_REGALO) + 's');
   fila.innerHTML = base.concat(base).map(tarjeta).join('');
+  clearInterval(pasoT); fila.style.transition = 'none'; fila.style.transform = '';
+  if (PASOS) { let paso = 0; pasoT = setInterval(() => {
+    const k = fila.children, w = k[1].offsetLeft - k[0].offsetLeft;
+    paso++; fila.style.transition = 'transform .8s var(--ease)'; fila.style.transform = `translateX(${-paso * w}px)`;
+    // al llegar a la copia, vuelve al principio sin que se note (las dos mitades son iguales)
+    if (paso >= base.length) setTimeout(() => { fila.style.transition = 'none'; fila.style.transform = ''; paso = 0; }, 850);
+  }, POR_REGALO * 1000); }
 }
 function pintar() {
   document.getElementById('cinta').style.display = items.length ? '' : 'none';

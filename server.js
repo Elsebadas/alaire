@@ -230,6 +230,11 @@ const pushEventNow = ev => {
   if (contarMeta(event)) { saveProgress(); pushState(); }
   if (event.bot) return broadcast({ type: 'event', event }); // lo que dice el bot: solo se enseña
   if (!event.regla) try { RECOMPENSAS.aplicar(event); } catch (e) { console.log('[recompensas]', e.message); }
+  // la recompensa tiene efecto pero no hay overlay de Efectos abierto: la alerta pone la tarjeta y el sonido, y se avisa (una vez cada 5 min)
+  if (event.regla && event.regla.efecto !== 'ninguno' && !efectosAbiertos) {
+    event.regla.sinEfectos = true;
+    if (Date.now() - avisoEfectos > 300000) { avisoEfectos = Date.now(); setTimeout(() => log(event.platform || 'app', `⚠ Llegó «${event.regla.nombre || event.regla.efecto}» con efecto y no tienes el overlay de Efectos puesto en OBS o TikTok LIVE Studio: sale dentro del de Alertas. Para verlo en toda la pantalla, pon el de Efectos (o usa «Todo en uno»). El enlace está en Recompensas.`), 0); }
+  }
   broadcast({ type: 'event', event });
   if (!event.filtrado) try { LECTOR.evento(event); } catch (e) { console.log('[lector]', e.message); }
   if (!event.test) try { CHATBOT.evento(event); } catch (e) { console.log('[chatbot]', e.message); }
@@ -239,7 +244,8 @@ const pushEventNow = ev => {
 };
 const log = (platform, text) => { console.log(`[${platform}] ${text}`); pushEvent({ platform, kind: 'system', text }); };
 // Twitch: chat como invitado (no hace falta cuenta), bits, subs, raids y canjes
-const TWITCH = require('./twitch')({ state, pushState, pushEvent, log, subValue, fijarCuenta });
+let TWITCH_EV = null; // seguidores y canjes de Twitch por la vía oficial (más abajo)
+const TWITCH = require('./twitch')({ state, pushState, pushEvent, log, subValue, fijarCuenta, canjesOficiales: () => !!TWITCH_EV?.canjes() });
 // YouTube: con la API oficial y la clave de API del usuario (no se manda a los overlays ni al móvil)
 // encuestas y sorteos: el chat de todas las plataformas vota o se apunta
 const DINAMICAS = require('./dinamicas')({ app, broadcast: (...a) => broadcast(...a), log: (...a) => log(...a) });
@@ -285,6 +291,9 @@ const CHATBOT = require('./chatbot')({ app, DATA_DIR, PORT, config, state, pushE
   twitchClientIdApp: () => (String(leerProyecto().twitchClientId || '').match(/^[a-z0-9]{20,40}$/i) || [''])[0],
   // la app de Kick de AlAire: su Client ID (público) y el servidor que guarda el secreto (servidor-kick/worker.js)
   kickAppAlaire: () => { const p = leerProyecto(), id = String(p.kickClientId || '').trim(), sv = urlOk(p.kickServidor).replace(/\/+$/, ''); return /^[\w.-]{8,200}$/.test(id) && sv ? { clientId: id, servidor: sv } : null; } });
+// Twitch: quién te sigue y todos los canjes de puntos (el chat no lo dice). El streamer pulsa «Conectar» una vez en Inicio
+TWITCH_EV = require('./twitch-eventos')({ app, DATA_DIR, canalTwitch: () => config.twitch, pushEvent: (...a) => pushEvent(...a), log: (...a) => log(...a), esEstePC,
+  clientIdApp: () => (String(leerProyecto().twitchClientId || '').match(/^[a-z0-9]{20,40}$/i) || [''])[0] });
 require('./actualizar')({ app, DATA_DIR, EDICION, broadcast: (...a) => broadcast(...a), esEstePC });
 // ---------- «Apoya el proyecto»: el enlace de donaciones (Ko-fi, PayPal…) ----------
 // Lo pone el creador de la app en su versión MÍO (Ajustes); se guarda en proyecto.json y viaja dentro del instalador.
@@ -331,7 +340,10 @@ const VERSION = String(Date.now());
 const OCULTA = '••••••••';
 const configPublica = () => ({ ...config, youtubeKey: config.youtubeKey ? OCULTA : '', pin: undefined, pinToken: undefined, obs: config.obs && { ...config.obs, clave: undefined } }); // la clave de YouTube y el PIN nunca salen del PC
 
+// overlays de Efectos abiertos en OBS o Live Studio: sin ninguno, el susto (o el efecto) de una recompensa no se vería ni sonaría
+let efectosAbiertos = 0, avisoEfectos = 0;
 wss.on('connection', (ws, req) => {
+  if (/[?&]ov=efectos\b/.test(req.url || '')) { efectosAbiertos++; ws.on('close', () => efectosAbiertos--); }
   ws.send(JSON.stringify({
     // version: cambia cada vez que se abre la app; los overlays que la ven distinta se recargan solos (así OBS siempre tiene lo último)
     type: 'init', version: VERSION, state, config: configPublica(), musica,
@@ -746,11 +758,25 @@ function connectTikTok(user) {
     if (list.length) pushEvent({ platform: 'tiktok', kind: 'chat', user: who(d), avatar: av(d), text: '', emotes: list.map(url => ({ index: 0, url })) });
   });
 
+  // regalos en racha (p. ej. 20 rosas seguidas): llegan uno a uno y TikTok avisa al final (repeatEnd). Si ese aviso no llega
+  // (pasa a veces), la racha se perdía entera: sin alerta, sin recompensa y sin contar. Ahora, a los 6 s sin novedades, se da por terminada
+  const rachas = new Map();
   conn.on(WebcastEvent.GIFT, d => {
     const g = d.gift || d.giftDetails || {};
     const type = g.type ?? g.giftType;
-    if (type === 1 && !d.repeatEnd) return; // racha en curso: esperamos al final
-    const count = d.repeatCount || 1;
+    if (type === 1) {
+      const k = [d.user?.id || who(d), g.id || d.giftId || g.name || g.giftName, d.groupId || ''].join(':'), n = d.repeatCount || 1;
+      const r = rachas.get(k) || { dado: 0 }; clearTimeout(r.t); rachas.set(k, r);
+      if (n < (r.ultimo || 0)) r.dado = 0; // la cuenta volvió a empezar: es una racha nueva del mismo regalo
+      r.ultimo = n;
+      const cerrar = () => { if (n > r.dado) darRegalo(d, g, n - r.dado); r.dado = Math.max(r.dado, n); };
+      if (d.repeatEnd) { cerrar(); rachas.delete(k); }
+      else r.t = setTimeout(() => { cerrar(); r.t = setTimeout(() => rachas.get(k) === r && rachas.delete(k), 60000); }, 6000);
+      return;
+    }
+    darRegalo(d, g, d.repeatCount || 1);
+  });
+  function darRegalo(d, g, count) {
     const diamonds = (g.diamondCount || 0) * count;
     state.tiktok.diamonds += diamonds;
     pushState();
@@ -762,7 +788,7 @@ function connectTikTok(user) {
       image: g.image?.urlList?.[0] || g.icon?.urlList?.[0] || g.giftPictureUrl || '', // dibujo del regalo
       avatar: av(d), // foto de quien dona
     });
-  });
+  }
 
   conn.on(WebcastEvent.ROOM_USER, d => {
     const v = num(d.total ?? d.viewerCount);

@@ -48,6 +48,8 @@
 // ?mudo=1 (vista previa: sin sonido) · ?volumen=1 (multiplica el volumen de las reglas)
 // ?probar=confeti|globos|fuegos|… (cualquiera de efectos-lista.js) (lanza el efecto al abrir, para ver cómo queda)
 const MUDO = param('mudo', '0') === '1', VOL = numParam('volumen', 1);
+// ?dentro=1: va metido en el overlay de Alertas y solo pone las recompensas que no tienen overlay de Efectos propio (sinEfectos)
+const DENTRO = param('dentro', '') === '1';
 const cv = document.getElementById('c'), g = cv.getContext('2d');
 const ajustar = () => { cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio; };
 addEventListener('resize', ajustar); ajustar();
@@ -212,6 +214,9 @@ function siguiente() {
   if (ocupado || !cola.length) return;
   ocupado = true;
   const { r, e } = cola.shift(), seg = r.segundos || (r.efecto === 'susto' ? 2 : 6);
+  // pase lo que pase con este efecto, el siguiente sale (un fallo dejaba la cola parada y ya no salía ninguno)
+  setTimeout(() => { ocupado = false; siguiente(); }, Math.min(seg, r.efecto === 'susto' ? 2 : 4) * 1000);
+  try {
   // el sonido suena aquí si hay efecto o si no hay tarjeta (si no, lo pone la alerta)
   if (!MUDO && r.sonido && (r.efecto !== 'ninguno' || !r.tarjeta)) Sonidos.any(r.sonido, Math.min(1, (r.volumen ?? .7) * VOL));
   if (r.efecto === 'susto') asustar(r.imagen, r);
@@ -223,19 +228,22 @@ function siguiente() {
     if (!r.tarjeta && r.imagen) mostrarFoto(r.imagen, seg, r.efecto === 'temblor', r);
     if (!r.tarjeta && (r.texto || e.user)) mostrarTexto((r.texto || '{user}').replace(/\{user\}/g, e.user || ''), seg);
   }
-  setTimeout(() => { ocupado = false; siguiente(); }, Math.min(seg, r.efecto === 'susto' ? 2 : 4) * 1000);
+  } catch (err) { console.error('[efectos]', err); }
 }
 
 conectar({ onEvent: e => {
   const r = e.regla;
   if (!r || (r.efecto === 'ninguno' && r.tarjeta)) return; // nada que hacer aquí: lo hace la alerta
-  if (cola.length > 10) return;
+  if (DENTRO && !r.sinEfectos) return; // ya hay un overlay de Efectos de verdad: lo pone él
+  if (cola.length > 50) return; // cada uno pagó su efecto: esperan su turno (antes, pasados 10 en cola, se perdían)
   cola.push({ r, e }); siguiente();
 } });
 
 // botonera (móvil o app): un efecto o un sonido suelto, sin tarjeta
-(function botonera() {
-  const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}`);
+// este overlay se apunta como «abierto» en OBS o Live Studio (no las vistas previas del panel): sin ninguno, la app avisa
+const DE_VERDAD = !MUDO && !param('probar', '') && (() => { try { return top.location.pathname.startsWith('/overlay/'); } catch { return true; } })();
+if (!DENTRO) (function botonera() { // el de dentro de Alertas no cuenta como abierto ni repite los botones
+  const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}${DE_VERDAD ? '/?ov=efectos' : ''}`);
   ws.onmessage = m => { const d = JSON.parse(m.data); if (d.type !== 'boton' || cola.length > 10) return;
     // solo sonido: no hace esperar al siguiente · con imagen o texto: se quedan los segundos del botón
     const solo = (!d.efecto || d.efecto === 'ninguno') && !d.imagen && !d.texto;

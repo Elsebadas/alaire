@@ -304,8 +304,9 @@ function next() {
     const more = queue.filter(x => x.type === 'follow' && x.platform === e.platform);
     if (more.length >= 2) { more.forEach(x => queue.splice(queue.indexOf(x), 1)); e = { ...e, extra: more.length }; }
   }
-  const { el, d, c } = construir(e), r = e.regla;
-  poner(el, c.tamano, c.efecto);
+  let el, d, c; const r = e.regla;
+  // un aviso raro que falle al dibujarse no puede dejar la cola parada (si no, ya no salía ninguno hasta recargar OBS)
+  try { ({ el, d, c } = construir(e)); poner(el, c.tamano, c.efecto); } catch (err) { console.error('[alertas]', err); busy = false; return next(); }
   if (!MUTE) {
     if (!r || !r.sonido) { if (c.sonido && c.sonido !== '0') Sonidos.any(c.sonido, c.volumen); } // regla sin sonido propio: el de su tipo
     else if (r.efecto === 'ninguno') Sonidos.any(r.sonido, r.volumen ?? c.volumen); // con efecto, el sonido lo pone el overlay de efectos
@@ -315,7 +316,7 @@ function next() {
 
 // salida: espera a que termine su animación y la quita
 function salir(el, luego) {
-  el.closest('.zona').style.animation = 'none'; // el efecto se para para que la salida se vea limpia
+  const z = el.closest('.zona'); if (z) z.style.animation = 'none'; // el efecto se para para que la salida se vea limpia
   el.classList.add('hide');
   const ms = (parseFloat(getComputedStyle(el).animationDuration) || .45) * 1000;
   setTimeout(() => { el.closest('.zona')?.remove(); luego && luego(); }, ms + 30);
@@ -367,15 +368,25 @@ if (VISTA) {
     onEvent: e => {
       // las pruebas de una plataforma (soloPl) solo salen en su lienzo; las de «Todas», en todos
       if (SOLO.length && !SOLO.includes(e.platform) && !(e.test && !e.soloPl)) return;
-      if (e.regla && e.regla.tarjeta === false) return; // esa recompensa sale solo como efecto a pantalla completa
-      if (e.kind === 'gift') { if ((e.value || 0) < D.min) return; }
+      if (e.regla && e.regla.tarjeta === false) return; // esa recompensa sale solo como efecto (en el overlay de Efectos o, si no lo hay, en el que va aquí dentro)
+      // una recompensa que pusiste (p. ej. «Susto» con la Rosa) sale siempre: antes la tapaba el mínimo de donación o tener ese tipo de aviso apagado
+      const premio = !!e.regla;
+      if (e.kind === 'gift') { if (!premio && (e.value || 0) < D.min) return; }
       else if (!(e.kind === 'follow' && ['follow', 'host', 'reward'].includes(e.type))) return;
-      if (!AlertasDiseno.tipoDe(D, describe(e).tipo, e.platform).on) return; // ese tipo de aviso está apagado
+      if (!premio && !AlertasDiseno.tipoDe(D, describe(e).tipo, e.platform).on) return; // ese tipo de aviso está apagado
       // si se acumulan muchos seguidores (p. ej. una lluvia en TikTok), no dejamos que tapen las donaciones
       if (e.kind === 'follow' && queue.filter(x => x.kind === 'follow').length > 20) return;
       queue.push(e); next();
     },
   });
+}
+// sin overlay de Efectos en OBS o Live Studio, las recompensas con efecto (susto, confeti…) salen aquí mismo, tal como son
+if (!VISTA && window === top) {
+  const f = document.createElement('iframe');
+  f.src = '/overlay/efectos.html?dentro=1' + (MUTE ? '&mudo=1' : '');
+  f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;background:transparent;pointer-events:none;z-index:10';
+  f.setAttribute('allowtransparency', 'true');
+  document.body.appendChild(f);
 }
 </script>
 </body>

@@ -3,7 +3,7 @@
 // Si estás en directo, los espectadores y las fotos de perfil salen de decapi.me (API pública).
 const WebSocket = require('ws');
 
-module.exports = function twitch({ state, pushState, pushEvent, log, subValue, fijarCuenta }) {
+module.exports = function twitch({ state, pushState, pushEvent, log, subValue, fijarCuenta, canjesOficiales = () => false }) {
   if (!state.twitch) state.twitch = { user: '', status: 'desconectado', viewers: null, bits: 0, subs: 0 };
   let ws = null, gen = 0, retry = null, poll = null, ping = null;
   const fotos = new Map();
@@ -64,7 +64,7 @@ module.exports = function twitch({ state, pushState, pushEvent, log, subValue, f
         return foto(user).then(avatar => pushEvent({ platform: 'twitch', kind: 'gift', user, avatar, regalo: 'Bits', text: `envió ${bits} bits${msg ? `: “${msg}”` : ''}`, amount: `${bits} BITS`, value: bits }));
       }
       // canje de puntos del canal (Twitch solo avisa en el chat de los que piden texto)
-      if (t['custom-reward-id']) return pushEvent({ platform: 'twitch', kind: 'follow', type: 'reward', reward: 'Recompensa del canal', note: m.texto, user, text: `canjeó una recompensa: ${m.texto}` });
+      if (t['custom-reward-id']) return canjesOficiales() ? undefined : pushEvent({ platform: 'twitch', kind: 'follow', type: 'reward', reward: 'Recompensa del canal', note: m.texto, user, text: `canjeó una recompensa: ${m.texto}` }); // conectado a Twitch en Inicio: el canje ya llega por ahí, con su nombre
       const { text, emotes } = conEmotes(m.texto, t.emotes);
       return pushEvent({ platform: 'twitch', kind: 'chat', user, color: t.color || undefined, text, emotes, avatar: fotos.get(user.toLowerCase()) || '',
         mod: t.mod === '1' || /(^|,)broadcaster\//.test(t.badges || ''),

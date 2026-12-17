@@ -315,6 +315,8 @@
   .din-gan .msgs { display: grid; gap: 3px; font-size: 13px; }
   .toast { position: fixed; bottom: 22px; left: 50%; transform: translate(-50%, 20px); background: #1f2330; border: 1px solid var(--line-2); padding: 10px 16px; border-radius: 10px; opacity: 0; transition: .3s var(--ease); pointer-events: none; font-weight: 600; z-index: 9; }
   .toast.on { opacity: 1; transform: translate(-50%, 0); }
+.twev { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 10px; border-radius: 10px; background: color-mix(in srgb, #9146ff 10%, transparent); font-size: 13px; }
+.twev .tx { flex: 1; min-width: 240px; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; } .twev .mut { color: var(--mut); } .twev .ok { color: #3ddc84; } .twev .err { color: #ff8a65; }
 .guias { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; } .guias .gt { color: var(--mut); font-size: 12.5px; } .guias .btn { padding: 5px 12px; }
 .guia { border: 1px solid var(--line-2, #2a2e3a); border-radius: 12px; padding: 10px 14px; background: rgba(255, 255, 255, .02); }
 .guia[open] { border-color: rgba(91, 141, 255, .45); background: rgba(91, 141, 255, .05); }
@@ -424,6 +426,7 @@
           <button class="btn" onclick="irBot('musica')"><i class="pt" style="--pc:#1db954"></i>Spotify</button>
           <span class="gt">TikTok y Twitch: solo tu usuario.</span>
         </div>
+        <div class="twev" id="twEv" style="grid-column:1/-1" hidden></div>
         <details class="guiaYT guia" id="guiaYTk" style="grid-column:1/-1">
           <summary><b>YouTube: conseguir tu clave de API</b> · gratis, unos 3 minutos, una sola vez</summary>
           <p class="gi">YouTube no deja leer el chat sin una «clave» tuya de Google. Es gratis y no hace falta tarjeta.</p>
@@ -1077,6 +1080,28 @@ let demo = false;
 function toggleDemo() { api('/api/demo', { on: !demo }); }
 // ---- guías para conectar ----
 function abrirWeb(url) { window.open(url, '_blank'); } // se abre en el navegador del PC
+// Twitch: quién te sigue y todos los canjes (el chat de Twitch no lo dice). Un clic, aceptar en Twitch y listo
+let TWEV = null, twEvT = null;
+async function cargarTwEv() {
+  try { const r = await fetch('/api/twitch-eventos'); if (!r.ok) return; TWEV = await r.json(); } catch { return; }
+  pintarTwEv(); clearTimeout(twEvT);
+  if (TWEV.codigo || (TWEV.conectado && !TWEV.escuchando && !TWEV.error)) twEvT = setTimeout(cargarTwEv, 2500); // esperando a que aceptes o a que Twitch conteste
+}
+function pintarTwEv() {
+  const s = TWEV, el = $('twEv'); if (!el || !s) return;
+  el.hidden = !s.disponible && !s.conectado; if (el.hidden) return;
+  const estado = s.conectado ? `<span class="ok">● Conectado como <b>${esc(s.login)}</b>${s.escuchando ? '' : ' (conectando…)'}</span>${s.otroCanal ? `<span class="err">⚠ Tu canal es «${esc(s.otroCanal)}»: conecta con esa cuenta</span>` : ''}`
+    : s.codigo ? `<span>Pulsa <b>Activar</b> en la página de Twitch que se abrió (código <b>${esc(s.codigo.codigo)}</b>)…</span>`
+    : '<span class="mut">El chat de Twitch no dice quién te sigue: conecta tu cuenta una vez para que salgan esas alertas (y todos los canjes de puntos).</span>';
+  el.innerHTML = `<span class="tx"><i class="pt" style="--pc:var(--twitch)"></i><b>Twitch · seguidores</b>${estado}${s.error ? `<span class="err">⚠ ${esc(s.error)}</span>` : ''}</span>`
+    + (s.conectado ? '<button class="btn" onclick="salirTwEv()">Desconectar</button>' : s.codigo ? `<button class="btn" onclick="abrirWeb('${esc(s.codigo.url)}')">↗ Abrir Twitch</button>` : '<button class="btn pri" onclick="entrarTwEv()">Conectar Twitch</button>');
+}
+async function entrarTwEv() {
+  const r = await api('/api/twitch-eventos/entrar'); if (r.error) return toast('⚠ ' + r.error);
+  TWEV = r; if (r.codigo) abrirWeb(r.codigo.url); pintarTwEv(); clearTimeout(twEvT); twEvT = setTimeout(cargarTwEv, 2500);
+}
+async function salirTwEv() { TWEV = await api('/api/twitch-eventos/salir'); pintarTwEv(); toast('Twitch desconectado'); }
+cargarTwEv();
 function abrirGuia(id) { const d = $(id); d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 function irBot(b) { // Bots → Bot de música, con la guía de Spotify abierta (si usas Spotify como reproductor)
   window.abrirBot?.(b); ir('bots');

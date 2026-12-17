@@ -1,3 +1,10 @@
+## Novedades de la versión 0.3.7
+
+- **Menú de regalos: velocidad «Por pasos» y precio a elegir**. En TikTok LIVE Studio la cinta lenta se veía a tirones: con «Por pasos» avanza de regalo en regalo con una pausa y se ve suave. Y el precio en monedas ya no sale de serie: márcalo en «Ver el precio» si lo quieres.
+- **Alertas y recompensas que no salían**. Una recompensa (por ejemplo «Susto» con la Rosa) no salía si el regalo valía menos que el mínimo de donación de Alertas o si ese tipo de aviso estaba apagado: ahora sale siempre. Los regalos en racha de TikTok se perdían enteros si TikTok no avisaba del final de la racha: ahora salen igual a los 6 segundos. Si llegaban más de 10 efectos seguidos, los demás se perdían: ahora esperan su turno. Y un aviso que fallara al dibujarse ya no deja parados todos los siguientes.
+- **Aviso si falta el overlay de Efectos**. Un «Susto» (o cualquier recompensa con efecto) solo se ve y suena con el overlay de Efectos puesto en OBS o TikTok LIVE Studio, o con «Todo en uno». Si no está, ahora sale igual, con su efecto, su sonido y su imagen, dentro del overlay de Alertas, y la app avisa en el chat de dónde está el enlace. Las recompensas ya no salen como una alerta normal.
+- **Alertas de seguidores de Twitch**. El chat de Twitch no dice quién te sigue: ahora, en Inicio, pulsa «Conectar Twitch» una vez, dale a «Activar» en la página de Twitch que se abre, y ya salen las alertas de cada nuevo seguidor con su nombre y su foto. De paso llegan todos los canjes de puntos, no solo los que piden escribir algo.
+
 ## Novedades de la versión 0.3.6
 
 - **Overlays que salían transparentes en OBS**. Si abres OBS antes que AlAire, sus overlays se quedaban vacíos: ahora AlAire los recarga solo al conectarse con OBS (si lo conectaste en AlAire). Y si tu OBS es de la versión 30 o más vieja, el overlay avisa de que lo actualices, porque con esas versiones las tarjetas de los temas salían transparentes.
