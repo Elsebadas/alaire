@@ -484,6 +484,16 @@ app.post('/api/top/borrar', (req, res) => {
   } else return res.status(400).json({ error: 'cual: donadores o likes' });
   pushState(); res.json({ ok: true });
 });
+// poner a mano a alguien en el top de donadores con sus puntos (o cambiar los que tiene). La meta no se toca
+app.post('/api/top/poner', (req, res) => {
+  if (!esEstePC(req)) return res.status(403).json({ error: 'Solo desde este PC' });
+  const user = String(req.body?.user || '').trim().replace(/^@/, '').slice(0, 60), points = Math.round(Number(req.body?.points));
+  const platform = ['tiktok', 'kick', 'twitch', 'youtube'].includes(req.body?.platform) ? req.body.platform : 'tiktok';
+  if (!user || !Number.isFinite(points) || points < 0) return res.status(400).json({ error: 'Pon un nombre y los puntos' });
+  const key = platform + ':' + user;
+  if (points === 0) donors.delete(key); else donors.set(key, { ...donors.get(key), user, platform, points });
+  refreshTop(); saveProgress(true); pushState(); res.json({ ok: true });
+});
 // reiniciar solo la meta y el top de donadores (p. ej. al empezar una meta nueva)
 app.post('/api/goal/reset', (req, res) => {
   resetDonations(); saveProgress(true); pushState(); res.json({ ok: true });

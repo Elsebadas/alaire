@@ -716,6 +716,8 @@
       <div class="f"><span>Top donadores</span><input type="checkbox" data-k="top" data-o="top" checked></div>
       <div class="f"><span>Última donación</span><input type="checkbox" data-k="ultimo" data-o="top" checked></div>
       <div class="f"><span class="mut">Quién está en el top</span><div class="ctl"><button class="btn" onclick="verTop('donadores')">Ver y quitar</button><button class="btn" onclick="borrarTop('donadores')">Reiniciar top</button></div></div>
+      <span class="mut" style="font-size:12px">Poner a alguien con sus puntos (con 0 se quita)</span>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px"><input id="tpNom" placeholder="Nombre o «nombre 500»" style="flex:1 1 100%;min-width:0"><input id="tpPts" type="number" min="0" placeholder="Puntos" style="flex:1;min-width:0"><select id="tpPl" style="flex:1;min-width:0"><option value="tiktok">TikTok</option><option value="kick">Kick</option><option value="twitch">Twitch</option><option value="youtube">YouTube</option></select><button class="btn" onclick="ponerTop()">Poner</button></div>
       <div class="gente" id="gente-donadores" hidden></div>
     </fieldset>
 
@@ -1863,6 +1865,15 @@ async function verTop(cual) {
     await fetch('/api/top/borrar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cual, user: d.user, platform: d.platform }) });
     verTop(cual);
   });
+}
+// a mano: nombre y puntos (si pegas «nombre 500» en el nombre, se separa solo). Con 0 puntos se quita
+async function ponerTop() {
+  let user = $('tpNom').value.trim(), pts = $('tpPts').value;
+  const m = user.match(/^(.+?)[\s:;,=\-]+([\d.]+)\s*(?:pts|puntos)?$/i);
+  if (m && pts === '') { user = m[1]; pts = m[2].replace(/\./g, ''); }
+  const r = await (await fetch('/api/top/poner', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user, points: pts === '' ? NaN : +pts, platform: $('tpPl').value }) })).json();
+  if (r.error) return alert(r.error);
+  $('tpNom').value = $('tpPts').value = ''; verTop('donadores');
 }
 async function borrarTop(cual) {
   if (!confirm(cual === 'likes' ? '¿Vaciar el top de likes? No se puede deshacer.' : '¿Vaciar el top de donadores (y la «última donación»)? La meta no se toca. No se puede deshacer.')) return;

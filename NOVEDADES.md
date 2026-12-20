@@ -1,5 +1,6 @@
 ## Novedades de la versión 0.3.8
 
+- **Top donadores: pon a alguien a mano con sus puntos**. En Overlays → Top y espectadores escribe el nombre y los puntos (o pega «nombre 500» y se separa solo), elige la plataforma y dale a «Poner». Sirve también para cambiar los puntos de alguien; con 0 se quita. La meta no se toca.
 - **Menú de regalos y Recompensas: vuelven los dibujos de los regalos de TikTok**. La web de donde salen los dibujos cambió y a algunos les salían emojis en vez del regalo: ya salen otra vez. Si un día esa web no responde, se queda el dibujo que ya tenías (antes se borraba). Y un regalo escrito en español («Rosa») ya no se confunde con otro de TikTok que se llama igual.
 
 ## Novedades de la versión 0.3.7
