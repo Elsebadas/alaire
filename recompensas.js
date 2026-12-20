@@ -190,7 +190,8 @@ module.exports = function recompensas({ app, express, broadcast, DATA_DIR, pushE
     // dibujos guardados en tu PC (de tik.tools) y los regalos que buscaste: van por encima (no caducan como los enlaces de TikTok)
     // (solo los de la lista, los que buscaste o usas: los que salen de sugerencia al escribir no llenan la cinta)
     const usados = new Set((cfg.reglas || []).filter(r => r.tipo === 'regalo' && r.nombre).map(r => norm(r.nombre)));
-    for (const g of Object.values(dibujos)) if (g.imagen && (g.buscado || mapa.has(norm(g.nombre)) || usados.has(norm(g.nombre)))) meter(g.nombre, g.monedas, g.imagen);
+    // (un regalo que se llama como el nombre en español de otro, p. ej. «Rosa» de 10 monedas, no pisa a la Rose de 1)
+    for (const g of Object.values(dibujos)) if (g.imagen && !porEs.has(norm(g.nombre)) && (g.buscado || mapa.has(norm(g.nombre)) || usados.has(norm(g.nombre)))) meter(g.nombre, g.monedas, g.imagen);
     return [...mapa.values()].sort((a, b) => a.monedas - b.monedas);
   }
 
@@ -207,21 +208,29 @@ module.exports = function recompensas({ app, express, broadcast, DATA_DIR, pushE
     const s = slug(nombre); if (!s) return Promise.resolve(null);
     const d = dibujos[s];
     // fallos: se reintenta al día siguiente (los de antes de v2 no cuentan: tik.tools cambió su título)
-    if (d && (d.imagen ? Date.now() - d.t < 30 * 864e5 : d.v === 2 && Date.now() - d.t < 864e5)) return Promise.resolve(d.imagen ? d : null);
+    if (d && (d.imagen ? Date.now() - d.t < 30 * 864e5 : d.v === 3 && Date.now() - d.t < 864e5)) return Promise.resolve(d.imagen ? d : null);
     if (enCurso.has(s)) return enCurso.get(s);
+    // si no se pudo: el dibujo que ya tenías se queda (antes se borraba y salía el emoji) y se vuelve a probar mañana
+    const fallo = () => {
+      if (d?.imagen && fs.existsSync(path.join(DIB_DIR, s + '.png'))) { d.t = Date.now() - 29 * 864e5; return d; }
+      dibujos[s] = { t: Date.now(), v: 3 }; return null;
+    };
     const p = (async () => {
       try {
         const r = await fetch('https://tik.tools/gifts/' + s, { headers: { 'User-Agent': 'Mozilla/5.0 AlAire' }, signal: AbortSignal.timeout(10000) });
         const h = r.ok ? await r.text() : '';
-        // título viejo «TikTok Rose Gift: 1 Coin» o nuevo «How Much Is Rose on TikTok? Price: 1 Coin»
-        const t = h.match(/<title>(?:TikTok (.+?) Gift|How Much Is (.+?) on TikTok\? Price): ([\d,]+) Coins?/), img = h.match(/https:\/\/cdn\.tik\.tools\/gifts\/[a-f0-9]+\.png/);
-        if (!t || !img) { dibujos[s] = { t: Date.now(), v: 2 }; return null; }
+        // tik.tools cambia su título cada cierto tiempo: «TikTok Rose Gift: 1 Coin», «How Much Is Rose on TikTok? Price: 1 Coin»,
+        // «Rose TikTok Gift Price: 1 Coin (~$0.01)»… se saca el nombre y las monedas de cualquiera de ellos
+        const tit = (h.match(/<title>([^<]+)/) || [])[1] || '', mon = tit.match(/([\d,]+) Coins?\b/);
+        const nom = (tit.match(/^How Much Is (.+?) on TikTok/) || tit.match(/^TikTok (.+?) Gift/) || tit.match(/^(.+?) TikTok Gift/) || [])[1];
+        const img = h.match(/https:\/\/cdn\.tik\.tools\/gifts\/[a-f0-9]+\.png/);
+        if (!nom || !mon || !img) return fallo();
         const png = await fetch(img[0], { signal: AbortSignal.timeout(15000) });
         if (!png.ok) throw new Error('sin dibujo');
         fs.writeFileSync(path.join(DIB_DIR, s + '.png'), Buffer.from(await png.arrayBuffer()));
-        dibujos[s] = { nombre: (t[1] || t[2]).replace(/&#39;/g, "'").replace(/&amp;/g, '&'), monedas: Number(t[3].replace(/,/g, '')), imagen: `/recompensas/regalos-img/${s}.png`, t: Date.now() };
+        dibujos[s] = { nombre: nom.replace(/&#39;/g, "'").replace(/&amp;/g, '&'), monedas: Number(mon[1].replace(/,/g, '')), imagen: `/recompensas/regalos-img/${s}.png`, t: Date.now() };
         return dibujos[s];
-      } catch { return null; } // sin internet: se queda el emoji
+      } catch { return fallo(); } // sin internet
       finally { enCurso.delete(s); clearTimeout(dibujoDe.t); dibujoDe.t = setTimeout(() => fs.writeFileSync(DIB_FILE, JSON.stringify(dibujos)), 500); }
     })();
     enCurso.set(s, p); return p;
@@ -282,7 +291,8 @@ module.exports = function recompensas({ app, express, broadcast, DATA_DIR, pushE
   app.get('/api/recompensas/menu', async (req, res) => {
     // los regalos de TikTok que usas: si aún no tenemos su dibujo, lo buscamos (máximo 5 s)
     const usados = cfg.reglas.filter(r => r.on && r.tipo === 'regalo' && r.nombre);
-    await conTiempo(Promise.allSettled(usados.map(r => dibujoDe(r.nombre))), 5000);
+    const enIngles = n => TT_BASE.find(g => norm(g.es) === norm(n))?.nombre || n; // «Rosa» → Rose (como la conoce tik.tools)
+    await conTiempo(Promise.allSettled(usados.map(r => dibujoDe(enIngles(r.nombre)))), 5000);
     const tt = regalosTikTok(), kk = await regalosKick();
     const buscarRegalo = (lista, r) => lista.find(g => [r.nombre, ...(r.alias || [])].some(n => n && (norm(g.nombre) === norm(n) || norm(g.es) === norm(n))));
     const items = cfg.reglas.filter(r => r.on && r.enMenu !== false && (!r.temporada || r.temporada === cfg.especial) && ['regalo', 'kicks', 'bits', 'superchat', 'canje', 'sub', 'subsregaladas'].includes(r.tipo))

@@ -41,6 +41,10 @@
     <td><img src="docs/capturas/musica.png" alt="Bot de música"><br><sub><b>Bot de música</b>: Spotify o Apple Music. Con Premium, el chat pide canciones.</sub></td>
     <td><img src="docs/capturas/lector.png" alt="Lector de chat"><br><sub><b>Lector de chat</b>: lee el chat en voz alta, con filtro de insultos.</sub></td>
   </tr>
+  <tr>
+    <td><img src="docs/capturas/metas.png" alt="Metas y retos"><br><sub><b>Metas y retos</b>: subs, seguidores, likes, reto de regalo y cinta de regalos.</sub></td>
+    <td><img src="docs/capturas/recompensas.png" alt="Recompensas"><br><sub><b>Recompensas</b>: un sonido, una imagen o un efecto para cada regalo.</sub></td>
+  </tr>
 </table>
 
 <table>
@@ -51,6 +55,7 @@
       Tus botones del directo en el móvil, con la misma WiFi que el PC:
       <ul>
         <li>Cambia de pantalla: «Empezamos pronto», «Vuelvo enseguida», «Fin».</li>
+        <li>Pon tus escenas de overlays con un toque.</li>
         <li>Lanza efectos y sonidos: confeti, nieve, fanfarria…</li>
         <li>Maneja la cola de partidas con viewers sin salir del juego.</li>
       </ul>

@@ -1,3 +1,7 @@
+## Novedades de la versión 0.3.8
+
+- **Menú de regalos y Recompensas: vuelven los dibujos de los regalos de TikTok**. La web de donde salen los dibujos cambió y a algunos les salían emojis en vez del regalo: ya salen otra vez. Si un día esa web no responde, se queda el dibujo que ya tenías (antes se borraba). Y un regalo escrito en español («Rosa») ya no se confunde con otro de TikTok que se llama igual.
+
 ## Novedades de la versión 0.3.7
 
 - **Menú de regalos: velocidad «Por pasos» y precio a elegir**. En TikTok LIVE Studio la cinta lenta se veía a tirones: con «Por pasos» avanza de regalo en regalo con una pausa y se ve suave. Y el precio en monedas ya no sale de serie: márcalo en «Ver el precio» si lo quieres.
