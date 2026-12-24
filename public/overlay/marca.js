@@ -154,9 +154,10 @@ function giftInfo(e) {
 // ---------- meta cumplida: una fiesta encima de la tarjeta, con la tarjeta, la letra y el color del tema ----------
 // ?fiesta=confeti (de serie) | brillo (sin confeti) | no · ?fsonido=fanfarria | f:archivo.mp3 | 0 · ?fvol=60 · ?ftexto=¡Meta cumplida!
 // Un tema o un paquete la puede cambiar con .celebra (la tarjeta), .fiesta-txt (el cartel) y .fiesta i (el confeti)
-function celebrar(card) {
+// con datos de ejemplo la meta se cumple sola cada par de minutos: ahí solo suena si pulsas «Probar la animación» (prueba)
+function celebrar(card, prueba) {
   const modo = param('fiesta', 'confeti'); if (modo === 'no' || !card) return;
-  if (typeof Sonidos !== 'undefined' && param('mudo', '0') !== '1') Sonidos.any(param('fsonido', 'fanfarria'), Math.min(100, Math.max(0, numParam('fvol', 60))) / 100);
+  if (typeof Sonidos !== 'undefined' && param('mudo', '0') !== '1' && (prueba || param('demo', '0') !== '1')) Sonidos.any(param('fsonido', 'fanfarria'), Math.min(100, Math.max(0, numParam('fvol', 60))) / 100);
   card.querySelector('.fiesta')?.remove();
   card.classList.remove('celebra'); void card.offsetWidth; card.classList.add('celebra');
   const r = (a, b) => (a + Math.random() * (b - a)).toFixed(0);

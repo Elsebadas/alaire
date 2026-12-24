@@ -101,7 +101,7 @@ if (RETO && METAS.length) { // el reto: dibujo grande, tu texto y la cuenta (los
 }
 // ?leyenda=0: sin el reparto. Solo sale si este enlace junta varias plataformas (en el de TikTok solo cuentan los de TikTok)
 const REPARTO = param('leyenda', '1') !== '0' && SOLO.length !== 1;
-const antes = {};
+const antes = {}; let cuentas = '';
 if (ALTERNA) { // una cada vez: la que está se va y entra la siguiente
   const gs = [...caja.querySelectorAll('.goal')]; let i = 0; gs[0].classList.add('on');
   setInterval(() => {
@@ -111,10 +111,13 @@ if (ALTERNA) { // una cada vez: la que está se va y entra la siguiente
   }, Math.max(3, numParam('cada', 10)) * 1000);
 }
 // «Probar la animación» del panel: la de la meta que se ve ahora
-addEventListener('fiesta', () => celebrar(caja.querySelector('.goal.on') || caja.querySelector('.goal')));
+addEventListener('fiesta', () => celebrar(caja.querySelector('.goal.on') || caja.querySelector('.goal'), true));
 conectar({
   onState: s => {
     if (!s.metas) return;
+    // acaba de llegar el total de la cuenta (0 → 1.200): no es que te hayan seguido, no se celebra
+    const cs = CUENTA && s.cuenta ? Object.keys(s.cuenta).filter(p => s.cuenta[p] != null).join() : '';
+    if (cs !== cuentas) { cuentas = cs; delete antes.seguidores; }
     for (const m of METAS) {
       // los likes: el total del directo de TikTok · el regalo: los de ese regalo en TikTok
       const por = m.k === 'likes' ? { tiktok: s.tiktok?.likes } : m.k === 'regalo' ? { tiktok: s.metas.regalos?.[m.rg.toLowerCase()] } : { ...s.metas[m.k] };
@@ -122,7 +125,8 @@ conectar({
       const n = Object.entries(por).reduce((t, [p, v]) => t + (m.k === 'likes' || m.k === 'regalo' || !SOLO.length || SOLO.includes(p) ? Number(v) || 0 : 0), 0);
       if (antes[m.k] !== n) countUp(document.getElementById('c-' + m.k), n, 800, antes[m.k] || 0);
       if (RETO && antes[m.k] !== undefined && n > antes[m.k]) { const e = caja.querySelector('.n'); e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop'); }
-      if (antes[m.k] !== undefined && antes[m.k] < m.obj && n >= m.obj) celebrar(document.getElementById('g-' + m.k)); // acaba de llegar
+      const llega = m.k === 'likes' && !antes.likes; // abriste la app con el directo empezado: los likes pasan de 0 al total de golpe
+      if (antes[m.k] !== undefined && !llega && antes[m.k] < m.obj && n >= m.obj) celebrar(document.getElementById('g-' + m.k)); // acaba de llegar
       antes[m.k] = n;
       if (REPARTO && m.k !== 'likes' && m.k !== 'regalo') document.getElementById('r-' + m.k).innerHTML = Object.entries(por).filter(([p, v]) => (!SOLO.length || SOLO.includes(p)) && v > 0)
         .map(([p, v]) => `<span>${mark(p)} ${platName(p)} <b>${fmt(v)}</b></span>`).join('');

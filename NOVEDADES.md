@@ -1,3 +1,8 @@
+## Novedades de la versión 0.3.9
+
+- **La app ya no suena sola**. Con la página de Overlays abierta, la meta de ejemplo de la vista previa se cumplía cada par de minutos y soltaba la fanfarria. Ahora ahí solo suena si pulsas «Probar la animación».
+- **«¡Meta cumplida!» ya no salta sin motivo** al abrir la app: ni al cargar el total de seguidores de tu cuenta, ni al llegar de golpe los likes de un directo ya empezado.
+
 ## Novedades de la versión 0.3.8
 
 - **Top donadores: pon a alguien a mano con sus puntos**. En Overlays → Top y espectadores escribe el nombre y los puntos (o pega «nombre 500» y se separa solo), elige la plataforma y dale a «Poner». Sirve también para cambiar los puntos de alguien; con 0 se quita. La meta no se toca.
